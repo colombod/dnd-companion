@@ -220,14 +220,16 @@ The dial allows each effect once per roll. Apply each qualifying die before sett
 
 ## Build a dice pool
 
-Tap **Dice** on any page of the character sheet, or tap the central **Dice tray** die on a check or save selector. All seven sizes are on one face. To build **3d6 + 1d8**, tap d6 three times and d8 once. The badges and center formula update as you touch.
+Tap **Dice** on any page of the character sheet, or tap the central **Dice tray** die on a check or save selector. The tray opens empty, with all seven sizes around the rim. To build **3d6 + 1d8**, tap d6 three times and d8 once. The badges and center formula update as you touch.
 
 - **Tap** adds one of that die in Add mode.
 - **Hold** removes one at 0.5 seconds and one every 0.5 seconds while you stay on the same die. Each removal gives a short pulse. Lift or slide off to stop. At zero, the pulse stops and releasing leaves the count at zero.
 - **− Remove** makes quick taps subtract one. Tap **+ Add** to resume adding.
-- **Tap the center or spin** to roll the whole pool once. Every throw animates a numbered d20. A faster spin turns the d20 faster and a little longer. Direction follows the ring. The selected dice determine the result. Tap the result total to edit, or swipe vertically through groups of six individual faces.
+- **Tap the center or spin** to roll the whole pool once. The dice you picked tumble together in the direction of the ring. A faster spin makes them turn faster and a little longer. A percentile die appears as a tens-and-units pair. Tap the result total to edit, or swipe vertically through groups of six individual faces.
 
-The tray holds up to 100 dice. Each character remembers their last **rolled** mix across restarts.
+Up to eight selected dice spin individually. For larger pools, one spinning die represents each selected type and a badge gives its quantity. The tray rolls every die, up to 100. To reuse a character’s last **rolled** mix, tap **Tap for last pool** in the empty tray, then spin. Returning from a result keeps the pool ready to edit.
+
+![Three green d6s and one blue d8 spinning together on the round display. Native firmware render.](screens/guide/pool-spin.webp)
 
 | Build the pool | Spin once and read every die |
 | --- | --- |

@@ -19,7 +19,7 @@ BUILD = ROOT / ".build"
 REPO = "colombod/dnd-companion"
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 GUIDE = ROOT / "guide"
-ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.png)\)")
+ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
 # Reviewed installation errata for firmware whose release tag is already public.
 INSTALL_REVISIONS = {
     "v0.1.5": "refs/tags/guide-v0.1.5-usb.1",
