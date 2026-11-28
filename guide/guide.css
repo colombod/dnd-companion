@@ -241,3 +241,10 @@ a:hover { color: #e5fff7; }
   border-inline-start: 2px solid #cd9c52;
   background: #1b2931;
 }
+
+.chapter{display:flex;align-items:center;justify-content:space-between;gap:clamp(1rem,4vw,4rem);padding:clamp(1.5rem,3.8vw,3.25rem) max(var(--gutter),calc((100% - var(--max))/2));background:linear-gradient(115deg,#1b2d33,#17242a 70%,#24343a);border-bottom:1px solid #455451}
+.chapter p{color:var(--gold);font-size:.85rem;margin:0 0 .55rem}
+.chapter h1{font-size:clamp(2.7rem,5.3vw,5.15rem);letter-spacing:-.027em;max-width:23ch}
+.chapter img{width:clamp(4rem,10vw,7rem);height:auto;flex:none;object-fit:contain}
+@media(max-width:41rem){.chapter{gap:.7rem}.chapter h1{font-size:clamp(2.38rem,8vw,3.15rem)}.chapter img{width:3.8rem}.masthead nav{justify-content:start}.contents{max-width:100%}}
+@media print{.chapter{color:black;background:white;border:0;padding:0}.chapter p{color:black}.chapter img{display:none}}

@@ -42,7 +42,7 @@ export async function verifyImage(image, target = release) {
   if (hex !== target.sha256) throw Error(`The file checksum differs from the approved ${target.version} image.`);
 }
 
-function words(...values) {
+export function words(...values) {
   const bytes = new Uint8Array(4 * values.length);
   const view = new DataView(bytes.buffer);
   values.forEach((n, i) => view.setUint32(i * 4, n, true));
@@ -91,17 +91,20 @@ async function readRecord(loader, address) {
   return block.slice(0, 32);
 }
 
-async function checkFlash(loader, address, size, expected, label) {
+export async function flashDigest(loader, address, size, label) {
   // The S3 ROM returns its MD5 as 32 ASCII digits. No flasher stub is uploaded.
   const result = await loader.checkCommand("verify " + label, 0x13, words(address, size, 0, 0), 0, 32, 30000);
-  if (new TextDecoder().decode(result).toLowerCase() !== expected)
+  const hash = new TextDecoder().decode(result).toLowerCase();
+  if (!/^[a-f0-9]{32}$/.test(hash)) throw Error("Could not verify " + label + ".");
+  return hash;
+}
+
+export async function checkFlash(loader, address, size, expected, label) {
+  if (await flashDigest(loader, address, size, label) !== expected)
     throw Error("The " + label + " checksum differs. USB update stopped.");
 }
 
-export async function install(loader, app, image, progress) {
-  const route = updateRoute(app);
-  if (!route) throw Error("The installed build is outside this USB update path.");
-  await verifyImage(image, route.target);
+export async function checkRom(loader) {
   if (loader.chip.CHIP_NAME !== "ESP32-S3" || loader.IS_STUB !== false) throw Error("Expected the ESP32-S3 ROM.");
   const security = await loader.getSecurityInfo();
   if (security.flashCryptCnt !== 0 || security.parsedFlags.SECURE_BOOT_EN !== false ||
@@ -110,6 +113,13 @@ export async function install(loader, app, image, progress) {
   if (await loader.detectFlashSize() !== "16MB") throw Error("Expected 16 MiB of flash.");
   // SPI_SET_PARAMS sets the detected chip geometry in ROM RAM before accessing app1.
   await loader.checkCommand("set flash geometry", 0x0b, words(0, 16 * 1024 * 1024, 65536, sector, 256, 0xffff));
+}
+
+export async function install(loader, app, image, progress) {
+  const route = updateRoute(app);
+  if (!route) throw Error("The installed build is outside this USB update path.");
+  await verifyImage(image, route.target);
+  await checkRom(loader);
   await checkFlash(loader, 0, 0x8000, "15bf2a1f056b4eabbc98313956c90ffd", "bootloader");
   await checkFlash(loader, 0x8000, sector, "e26072f13a22f8f614b8e8b48bd41d7a", "partition map");
   await checkFlash(loader, appAddress[slotIndex(app.slot)], route.source.size, route.source.md5, "running firmware");

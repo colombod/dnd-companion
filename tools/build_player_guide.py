@@ -156,15 +156,29 @@ def render_version(output, tag, latest_tag=None):
         dest = directory / asset
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
-    nav = (f'<span>{label}</span><a href="install.html">Install</a><a href="index.html">Manual</a>'
-           '<a href="features.html">Features</a><a href="rules.html">Rules coverage</a>'
-           '<a href="../../index.html#versions">Firmware guides</a>')
+    nav = ('<a href="install.html">Updates &amp; recovery</a><a href="index.html">Manual</a>'
+           '<a href="features.html">Features</a><a href="rules.html">Rules</a>'
+           )
     for filename, (title, text) in pages.items():
+        text = text.replace("](../usb/setup.html)", "](../../usb/setup.html)")
         for source, target, _, _ in guides:
             text = text.replace("](" + Path(source).name, "](" + target)
         html = subprocess.check_output(["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none",
                                         "--toc", "--toc-depth=3", "--template", str(GUIDE / "article.html")],
                                        input=text, text=True)
+        heading = re.search(r"<h1\b[^>]*>.*?</h1>", html, re.DOTALL)
+        if not heading:
+            raise ValueError(f"Missing player-facing title in {filename}")
+        chapter_image = {"index.html": "skills.png", "features.html": "spellbook.png",
+                         "rules.html": "saves.png"}.get(filename)
+        illustration = "../../usb/dial-end.svg"
+        if chapter_image and "screens/guide/" + chapter_image in assets:
+            illustration = "screens/guide/" + chapter_image
+        chapter = (f'<header class="chapter"><div><p>{escape(label)}</p>{heading.group()}</div>'
+                   f'<img src="{illustration}" width="112" height="112" alt=""></header>')
+        html = chapter + html[:heading.start()] + html[heading.end():]
+        if filename == "install.html" and tag and tag == latest_tag:
+            html = '<p class="archive-notice"><a href="../../usb/index.html">First install? Identify the dial and install in your browser.</a></p>' + html
         if tag and latest_tag and tag != latest_tag:
             html = (f'<p class="archive-notice">Archived guide for firmware {version}. '
                     f'<a href="../{latest_tag}/{filename}">See the current guide</a>.</p>' + html)
@@ -199,8 +213,7 @@ def main():
         home = Template((GUIDE / "home.html").read_text()).substitute(
             first=first, label=label, version=Path(first).name.removeprefix("v"), highlight=escape(highlight), archive=archive)
         page(output / "index.html", "", "Player guide", home,
-             '<a href="#release">What’s new</a><a href="#at-the-table">At the table</a>'
-             '<a href="#rules">Rules &amp; requests</a><a href="#hardware">Hardware</a>')
+             '<a href="#at-the-table">Play</a><a href="#hardware">Hardware</a>')
         (output / ".nojekyll").touch()
         check_links(output)
         if dest.exists():
