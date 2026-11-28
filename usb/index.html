@@ -1,41 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Check your dial · D&amp;D Companion</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./site.mjs"></script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a20">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Install on your dial · D&amp;D Companion</title>
+  <link rel="stylesheet" href="./style.css"><script type="module" src="./site.mjs"></script>
 </head>
 <body>
-  <main>
-    <header><img src="./dragon-eye.jpg" alt="" width="52" height="52"><p>D&amp;D Companion<br><a href="https://github.com/colombod/dnd-companion">GitHub repository</a></p></header>
-    <h1>Check your dial</h1>
-    <p>Connect your Waveshare ESP32-S3-Knob-Touch-LCD-1.8 with a USB data cable. The plug at the dial selects which of its two processors the computer sees.</p>
-    <section aria-live="polite" aria-atomic="true">
-      <h2 id="title">Find the main USB port</h2>
-      <p id="message">Choose <strong>Check my dial</strong>. In the browser list, select <strong>USB JTAG/serial debug unit</strong> (also called Espressif USB Serial/JTAG), then <strong>Connect</strong>.</p>
-    </section>
-    <button id="connect" disabled>Check my dial</button>
-    <button id="hardware" hidden>Restart and check processor</button>
-    <div id="update" hidden>
-      <h2>One-time USB update</h2>
-      <p>The checker selects the update for your installed build. Your characters, artwork and Wi-Fi settings stay on the dial.</p>
-      <label for="image">Choose the matching app-only firmware (.bin)</label>
-      <input id="image" type="file" accept=".bin">
-      <p id="preview" role="status"></p>
-      <button id="install" hidden>Install update</button>
+<a class="skip" href="#connection">Skip to USB connection</a>
+<header class="mast"><nav aria-label="Main navigation">
+  <a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">D&amp;D Companion</a>
+  <a href="../index.html">Player guide</a></nav></header>
+<main class="workbench">
+  <header class="scene"><div class="scene-copy">
+    <h1>Install on your <em>dial</em></h1>
+    <p>Connect your Waveshare dial to this computer with a USB data cable.</p>
+  </div><div class="dial" aria-hidden="true"><img src="./dice-tray.png" width="180" height="180" alt=""></div></header>
+  <div class="bench" id="connection">
+    <div class="workflow">
+      <ol class="steps" aria-label="Factory installation steps"><li aria-current="step">Connect</li><li>Back up</li><li>Install</li></ol>
+      <section aria-live="polite" aria-atomic="true"><h2 id="title">Find your dial</h2>
+        <p id="message">Choose its USB serial port. If several rows have the same name, unplug just the dial and select the row that returns when you reconnect it.</p>
+        <progress id="progress" aria-label="Current operation progress" hidden></progress>
+      </section>
+      <div class="actions">
+        <button id="connect" disabled>Choose dial</button>
+        <button id="hardware" hidden>Check this dial</button>
+        <button id="locate" class="quiet" hidden>Pulse this dial</button>
+        <a id="setup-link" class="primary" href="./setup.html" hidden>Open USB setup</a>
+        <button id="cancel-check" class="text-button" hidden>Cancel cable check</button>
+      </div>
+      <div id="factory">
+        <button id="backup" hidden>Save recovery backup</button>
+        <label id="recovery-label" class="file" hidden>Choose your saved recovery file<input id="recovery-file" type="file" accept=".bin"></label>
+        <button id="first-install" hidden>Install Companion 0.1.8</button>
+      </div>
+      <div id="update" hidden>
+        <label for="image">Choose the matching firmware file</label><input id="image" type="file" accept=".bin">
+        <p id="preview" role="status"></p><button id="install" hidden>Install update</button>
+      </div>
     </div>
-    <aside id="flip" aria-labelledby="flip-title">
-      <img src="./dial-end.svg" width="146" height="88" alt="Round dial and an unplugged USB-C plug. A curved arrow shows a half-turn around the cable’s long axis.">
-      <div><h2 id="flip-title">Empty port list?</h2>
-      <p>Close the list. Unplug <strong>at the dial</strong>, turn the plug over <strong>180°</strong>, and plug it back in. Leave the computer end connected. Choose <strong>Check my dial</strong> again.</p></div>
+    <aside class="hardware-note">
+      <img src="./dial-end.svg" width="146" height="88" alt="The USB-C plug can be flipped at the dial end.">
+      <h2>Which way round?</h2>
+      <p>Either way supplies power. Only one orientation connects to the dial’s main processor.</p>
+      <p id="flip" hidden>If the list is empty, turn the plug over <strong>at the dial</strong>, then choose its port again.</p>
+      <details id="both-ways"><summary>Cable &amp; browser help</summary>
+        <p>Use desktop Chrome or Edge on macOS, Windows or Linux. Close any serial monitor that has the port open. The screen can stay black during backup and installation. Leave the dial powered until its build is confirmed.</p>
+        <p>Supported board<br><strong>Waveshare ESP32-S3-Knob-Touch-LCD-1.8</strong></p>
+        <p id="chip-info" hidden>Matched chip<br><code id="chip-id"></code></p>
+        <a href="https://colombod.github.io/dnd-companion/guide/v0.1.5/install.html#first-installation-on-macos">USB recovery instructions</a>
+      </details>
     </aside>
-    <details id="both-ways"><summary>Already tried both ways?</summary>
-      <p>Use a cable that can transfer files and connect directly to the computer. Close Arduino Serial Monitor or other apps using the port, then try again in desktop Chrome or Edge.</p>
-    </details>
-    <footer>Checking the cable is read-only. Installation requires a separate confirmation.</footer>
-  </main>
-</body>
-</html>
+  </div>
+</main>
+<footer class="foot"><a href="../index.html">Player guide</a><a href="https://github.com/colombod/dnd-companion">GitHub</a></footer>
+</body></html>

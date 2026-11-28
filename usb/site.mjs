@@ -1,4 +1,5 @@
-import { readCompanion, readProcessor, withProcessor } from "./probe.mjs";
+import {factoryControls} from "./factory-ui.mjs";
+import { readCompanion, pulseCompanion, withProcessor } from "./probe.mjs";
 import { ESPLoader, Transport } from "./esptool.js";
 import { updateRoute, verifyImage, install, healthyTarget } from "./update.mjs";
 
@@ -14,7 +15,9 @@ const preview = document.querySelector("#preview");
 const confirm = document.querySelector("#install");
 const filter = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 let port;
-let paired;
+const locate=document.querySelector("#locate"), setupLink=document.querySelector("#setup-link");
+const withRom=(selected,action)=>withProcessor(selected,{ESPLoader,Transport},action);
+const factory=factoryControls({show,withRom,choose:connect,connectedPorts:()=>navigator.serial.getPorts()});
 let image;
 let route;
 
@@ -27,32 +30,39 @@ function clearUpdate() {
   preview.textContent = "";
 }
 
-async function refreshPaired() {
-  const ports = (await navigator.serial.getPorts()).filter(p => {
-    const info = p.getInfo();
-    return info.usbVendorId === filter.usbVendorId && info.usbProductId === filter.usbProductId;
+let currentStep = 0;
+function show(heading, detail, state = "reading", step = currentStep, fraction) {
+  currentStep = step;
+  const steps = document.querySelector(".steps");
+  steps.hidden = step < 0;
+  Array.from(steps.children).forEach((item,index) => {
+    item.classList.toggle("done",index < step);
+    if(index === step)item.setAttribute("aria-current","step");
+    else item.removeAttribute("aria-current");
   });
-  paired = ports.length === 1 ? ports[0] : null;
-}
-
-function show(heading, detail, state = "reading") {
-  title.textContent = heading;
-  message.textContent = detail;
+  const meter = document.getElementById("progress");
+  meter.hidden = fraction === undefined;
+  if(typeof fraction === "number")meter.value = fraction;
+  else meter.removeAttribute("value");
+  if (title.textContent !== heading) title.textContent = heading;
+  if (message.textContent !== detail) message.textContent = detail;
   title.parentElement.dataset.state = state;
   flip.hidden = state !== "choose";
-  bothWays.hidden = flip.hidden;
+  bothWays.hidden = false;
 }
 
 if (navigator.serial && window.isSecureContext) {
-  refreshPaired().catch(() => {}).finally(() => { connect.disabled = false; });
-  navigator.serial.addEventListener("connect", () => refreshPaired().catch(() => {}));
+  connect.disabled=false;
+  navigator.serial.addEventListener("connect",event=>factory.arrived(event.port || event.target));
   navigator.serial.addEventListener("disconnect", event => {
-    refreshPaired().catch(() => {});
-    if (event.target !== port) return;
+    const selected=event.port || event.target;
+    if(factory.lost(selected)){port=null;return;}
+    if(factory.busy || selected!==port)return;
+    locate.hidden=setupLink.hidden=true;
     clearUpdate();
     port = null;
     hardware.hidden = true;
-    show("Dial disconnected", "Reconnect the cable and choose Check my dial to verify this orientation.", "choose");
+    show("Dial disconnected", "Reconnect the cable and select Choose dial to verify this orientation.", "choose");
   });
 } else {
   show("Open in a desktop browser", "Open this page over HTTPS or localhost in Chrome or Edge on macOS, Windows or Linux.");
@@ -60,19 +70,20 @@ if (navigator.serial && window.isSecureContext) {
 
 connect.addEventListener("click", async () => {
   connect.disabled = true;
-  hardware.hidden = true;
+  locate.hidden = setupLink.hidden = true;
   port = null;
   clearUpdate();
-  show("Choose the dial’s port", "Select USB JTAG/serial debug unit and click Connect. If the list is empty, close it to try the other orientation.", "choose");
+  show("Choose the dial’s port", "If the names match, unplug the intended dial and choose the row that reappears when you reconnect.", "choose", 0);
   try {
-    const selected = paired || await navigator.serial.requestPort({ filters: [filter] });
-    port = selected;
+    const selected = await navigator.serial.requestPort({ filters: [filter] });
+    if(factory.reconnect(selected))return;
+    factory.reset();port = selected;
     show("Reading firmware…", "Keep the dial connected.");
     let app;
     try {
       app = await readCompanion(selected);
     } catch {
-      if (port === selected) show("Couldn’t read the port", "Close any serial monitor using the dial, reconnect it and choose Check my dial again.");
+      if (port === selected) show("Couldn’t read the port", "Close any serial monitor using the dial, reconnect it and select Choose dial again.");
       return;
     }
     if (port !== selected) return;
@@ -80,8 +91,10 @@ connect.addEventListener("click", async () => {
       show("Firmware update in progress", "The USB plug is the right way round. Leave the cable connected until the update finishes.", "confirmed");
     } else if (app) {
       const build = app.buildId ? ` · Build ID ${app.buildId}` : "";
-      show("Cable orientation confirmed", `Keep the plug this way. Companion ${app.version} (${app.channel}, ${app.slot})${build}.`, "confirmed");
-      hardware.hidden = false;
+      show("Cable orientation confirmed", `Keep the plug this way. Companion ${app.version} (${app.channel}, ${app.slot})${build}.`, "confirmed", -1);
+      locate.hidden=false;
+      const [major,minor,patch]=app.version.split(".").map(Number);
+      setupLink.hidden=major===0 && (minor<1 || (minor===1 && patch<9));
       route = updateRoute(app);
       update.hidden = !route;
       if (route) {
@@ -90,43 +103,29 @@ connect.addEventListener("click", async () => {
         confirm.textContent = `Install ${version}`;
       }
     } else {
-      show("Check the processor", "The port opened without a Companion reply. For a factory dial, keep the plug this way for now and choose Restart and check processor.");
-      hardware.hidden = false;
+      factory.begin(selected, await navigator.serial.getPorts());
     }
   } catch (error) {
     if (error.name === "NotFoundError") {
-      show("No port selected", "If the list was empty, follow the half-turn shown below. If you closed it by mistake, choose Check my dial again.", "choose");
+      show("No port selected", "If the list was empty, follow the half-turn shown below. If you closed it by mistake, select Choose dial again.", "choose");
     } else {
-      show("USB access unavailable", "Allow serial access in your desktop browser and choose Check my dial again.");
+      show("USB access unavailable", "Allow serial access in your desktop browser and select Choose dial again.");
     }
   } finally {
     connect.disabled = false;
   }
 });
 
-hardware.addEventListener("click", async () => {
-  if (!port) return;
-  const selected = port;
-  clearUpdate();
-  port = null; // The deliberate restart can disconnect and re-enumerate this port.
-  hardware.hidden = true;
-  connect.disabled = true;
-  show("Identifying processor…", "The screen may go dark briefly while the dial restarts.");
-  try {
-    const info = await readProcessor(selected, { ESPLoader, Transport });
-    if (info.chip !== "ESP32-S3") {
-      show(`${info.chip} detected`, "The dial needs its main ESP32-S3. Follow the half-turn below, reconnect and choose Check my dial again.", "choose");
-    } else if (info.flash !== "16MB") {
-      show("ESP32-S3 found", `Keep the plug this way. Verify flash capacity before installation. This model needs 16 MiB. Reported capacity is ${info.flash || "unknown"}.`);
-    } else {
-      show("Cable orientation confirmed", "ESP32-S3 · 16 MiB flash. Keep the plug this way. For a first install, check the Waveshare model name on the board or packaging.", "confirmed");
-    }
-  } catch {
-    show("Couldn’t finish the processor check", "Reconnect or power-cycle the dial, close any serial monitor and choose Check my dial again.");
-  } finally {
-    connect.disabled = false;
-  }
-});
+locate.onclick=async()=>{
+  if(!port)return;
+  const selected=port;locate.disabled=connect.disabled=true;
+  try{
+    if(!await readCompanion(selected))throw Error("Choose the dial again to read its identity.");
+    const felt=await pulseCompanion(selected);
+    show("Identify the dial",felt?"The selected Companion pulsed. Match the physical dial before continuing.":"Haptics unavailable on this dial.");
+  }catch(error){show("Choose the dial again",error.message);}
+  finally{locate.disabled=connect.disabled=false;}
+};
 
 fileInput.addEventListener("change", async () => {
   const file = fileInput.files[0];
@@ -173,7 +172,7 @@ confirm.addEventListener("click", async () => {
         return;
       }
     }
-    throw Error("The dial has not confirmed the new build. Choose Check my dial to read the installed version.");
+    throw Error("The dial has not confirmed the new build. Choose Choose dial to read the installed version.");
   } catch (error) {
     show("Recheck the dial", error.message + " Reconnect if needed, then check the cable and installed build.");
   } finally {

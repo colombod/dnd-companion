@@ -1,0 +1,163 @@
+import {current, backupFactory, digest, identifyFactory, loadKit, writeFactory} from "./factory.mjs";
+import {healthyTarget} from "./update.mjs";
+import {readCompanion} from "./probe.mjs";
+
+export function factoryControls({show, withRom, choose, connectedPorts}) {
+  const byId = id => document.getElementById(id);
+  const cancel = byId("cancel-check");
+  const hardware = byId("hardware");
+  const backup = byId("backup");
+  const file = byId("recovery-file");
+  const label = byId("recovery-label");
+  const install = byId("first-install");
+  let stage, mac, port, arrival, checksum;
+  let busy = false;
+  const otherPorts = new Set();
+
+  function reset() {
+    stage = "";
+    mac = port = arrival = checksum = null;
+    otherPorts.clear();
+    cancel.hidden = hardware.hidden = backup.hidden = label.hidden = install.hidden = true;
+    file.value = "";
+    choose.textContent = "Choose dial";
+    choose.hidden = false;
+    byId("chip-info").hidden = true;
+  }
+
+  function begin(selected, connected) {
+    reset();
+    stage = "waiting";
+    port = selected;
+    for (const device of connected) {
+      if (device !== selected) otherPorts.add(device);
+    }
+    cancel.hidden = false;
+    show("Unplug only this dial", "Unplug the dial at the computer and leave other devices connected. Wait for the page to say Dial disconnected, then reconnect it to the same socket.");
+  }
+
+  function lost(selected) {
+    if (busy || !stage) return false;
+    if (stage === "waiting" && selected === port) {
+      stage = "reconnect";
+      show("Dial disconnected", "Reconnect the same cable to the same socket. Keep the plug at the dial facing the same way.");
+      return true;
+    }
+    if (selected === port || selected === arrival || stage === "reconnect" || stage === "confirm") {
+      reset();
+      show("Repeat the cable check", "The USB devices changed again. Choose the dial and reconnect just its cable.");
+      return true;
+    }
+    return false;
+  }
+
+  async function arrived(selected) {
+    if (!["reconnect", "confirm", "plugged"].includes(stage)) return;
+    const {usbVendorId, usbProductId} = selected.getInfo();
+    if (usbVendorId !== 0x303a || usbProductId !== 0x1001) return;
+    if (otherPorts.has(selected) || (arrival && arrival !== selected)) {
+      reset();
+      show("Repeat the cable check", "Several devices changed. Choose the dial and reconnect only its cable.");
+      return;
+    }
+    // The USB serial service can create a fresh handle after unplugging the same board.
+    // All untouched grants must still be present and the arrival must be the sole addition.
+    arrival = selected;
+    stage = "confirm";
+    const connected = await connectedPorts().catch(() => []);
+    if (stage !== "confirm" || arrival !== selected) return;
+    if (connected.length !== otherPorts.size + 1 || !connected.includes(selected) ||
+        [...otherPorts].some(other => !connected.includes(other))) {
+      reset();
+      show("Repeat the cable check", "The connected ports changed. Keep the other devices plugged in and repeat the check.");
+      return;
+    }
+    port = selected;
+    stage = "plugged";
+    hardware.hidden = false;
+    choose.hidden = true;
+    show("Cable identified", "The dial you reconnected is ready for its hardware check.");
+  }
+
+  function reconnect(selected) {
+    if (!["reconnect", "confirm", "plugged"].includes(stage)) return false;
+    if (selected !== arrival || otherPorts.has(selected)) {
+      show("Device did not match", "Wait for the original dial to reconnect. You can cancel and start again if the cable moved to a different socket.");
+    }
+    return true;
+  }
+
+  cancel.onclick = () => {
+    if (busy) return;
+    reset();
+    show("Find your dial", "Choose its port to start the cable check again.");
+  };
+  hardware.onclick=async()=>{
+    if(stage!=="plugged" || !arrival || busy)return;
+    const selected=arrival;busy=true;cancel.hidden=hardware.hidden=choose.disabled=true;
+    try {
+      const connected = await connectedPorts();
+      if (connected.length !== otherPorts.size + 1 || !connected.includes(selected) ||
+          [...otherPorts].some(other => !connected.includes(other))) throw Error("USB devices changed since the cable check.");
+      show("Checking the dial", "Reading its chip ID and factory firmware signatures.");
+      mac=await withRom(selected,loader=>identifyFactory(loader));
+      port=selected;stage="matched";backup.hidden=false;
+      byId("chip-info").hidden = false;
+      byId("chip-id").textContent = mac;
+      show("Save a recovery copy","Your Waveshare dial is running its factory demo. Save a copy on this computer so you can restore it later. The file is 16 MiB.","confirmed",1);
+    }catch(error){reset();show("Factory dial unconfirmed",error.message+" Check the board model and cable orientation.","choose");}
+    finally{busy=false;choose.disabled=false;}
+  };
+  backup.onclick=async()=>{
+    if(stage!=="matched" || busy)return;
+    const selected=port;busy=true;choose.disabled=backup.disabled=true;
+    try{
+      show("Reading backup","Connecting to the dial. Its screen may go black during the backup.","reading",1,null);
+      const result=await withRom(selected,loader=>backupFactory(loader,mac,(step,n)=>show(step,Math.round(100*n)+"% · The screen can stay black. Keep the dial plugged in.","reading",1,n)));
+      checksum=result.sha;
+      const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([result.bytes]));
+      link.download="Companion-factory-"+mac.replaceAll(":","")+"-recovery.bin";link.click();
+      const url=link.href;setTimeout(()=>URL.revokeObjectURL(url),60000);
+      backup.hidden=true;label.hidden=false;stage="file";
+      show("Check your recovery file","Choose the backup you just saved. The browser checks the file locally.","reading",1);
+    }catch(error){show("Backup incomplete",error.message);}
+    finally{busy=false;choose.disabled=backup.disabled=false;}
+  };
+  file.onchange=async()=>{
+    const chosen=file.files[0],expected=checksum;
+    if(!chosen || stage!=="file")return;
+    let matches=false;
+    try {matches=chosen.size===16*1024*1024 && await digest(await chosen.arrayBuffer())===expected;}
+    catch { /* The file may have been moved since it was selected. */ }
+    if(!matches){
+      file.value="";show("Recovery file did not match","Choose the verified backup saved for this dial.");return;
+    }
+    if(stage!=="file" || checksum!==expected || file.files[0]!==chosen)return;
+    stage="ready";label.hidden=true;install.hidden=false;
+    show("Ready to replace the factory demo","Install Companion "+current.version+" on "+mac+". Keep the dial powered until it restarts.","reading",2);
+  };
+  install.onclick=async()=>{
+    if(stage!=="ready" || busy)return;
+    const selected=port;busy=true;choose.disabled=true;install.hidden=true;
+    try{
+      show("Checking firmware","Downloading and verifying the four installation files.","reading",2,null);
+      const images=await loadKit();
+      const labels = {"app.bin":"Firmware", "partitions.bin":"Flash layout", "selector.bin":"Boot selection", "bootloader.bin":"Startup software"};
+      await withRom(selected, loader => writeFactory(loader, mac, images, (name, pct) =>
+        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100)));
+      show("Checking first boot","Waiting for the dial to confirm its firmware and build.","reading",2,null);
+      for(let i=0;i<30;i++){
+        await new Promise(r=>setTimeout(r,850));
+        const app=await readCompanion(selected,1000).catch(()=>null);
+        if(healthyTarget(app,"app0",current)){
+          show("Companion is ready","Firmware "+app.version+" · Build "+app.buildId+". Open Phone setup on the dial to add your first character.","confirmed",3);
+          return;
+        }
+      }
+      throw Error("The dial has not confirmed its build. Choose it again to check.");
+    }catch(error){show("Installation needs attention",error.message+" Keep your recovery file.");}
+    finally{busy=false;reset();choose.disabled=false;}
+  };
+  reset();
+  return {reset,begin,lost,arrived,reconnect,get busy(){return busy;}};
+}
