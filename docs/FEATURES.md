@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.8
+## What’s new in 0.1.9
 
-Swipe up from your portrait for hit points, or tap Dice to roll. Phone setup lets you save a table network for later, reuse its password or forget it by name. Character refresh requests a smaller download from D&D Beyond and shows progress as it arrives.
+Configure Wi-Fi, character links, profile icons and cropped artwork from your computer over USB or your phone through the two setup codes. The dial looks for the strongest saved network after startup or a lost connection. Tap the top status arc to switch Wi-Fi on or off and see the measured supply voltage.
 
 ## What works today
 
@@ -11,7 +11,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 
 | At the table | On the dial |
 | --- | --- |
-| Bring your sheet | Scan the setup QR code, add up to 12 individual D&D Beyond links, edit or remove them, and crop optional character art on your phone. Sheets must open by link while signed out. [Phone setup](MANUAL.md#set-up-at-the-table) |
+| Bring your sheet | Use USB or the two phone QR codes to manage up to 12 individual D&D Beyond links. Crop optional art in either setup flow. Sheets must open by link while signed out. [USB setup](MANUAL.md#set-up-from-a-computer-over-usb) · [Phone setup](MANUAL.md#set-up-at-the-table) |
 | Update a character | Check a linked sheet over Wi-Fi and review changes before accepting. Cached characters remain playable offline. [Refresh a sheet](MANUAL.md#refresh-and-play-offline) |
 | Roll a check or save | Select one of 18 skills, six abilities or six saves. Choose advantage or disadvantage on the glass and spin to roll with the imported modifier. [Checks and saves](MANUAL.md#roll-a-check-or-a-save) |
 | Build a mixed roll | Tap dice around the rim to add them. Hold to remove one every half second. Spin to throw the pool and inspect each result. [Dice tray](MANUAL.md#build-a-dice-pool) |
@@ -19,7 +19,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Track a fight | Adjust HP and temporary HP, make death saves, stabilize, and track your action, bonus action and reaction. Record received Guidance or Bardic Inspiration for an eligible roll. [Health](MANUAL.md#hit-points-death-saves-and-stabilization) · [Turn](MANUAL.md#track-your-turn) |
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
-| Make the dial yours | Pick English, Italian or Spanish for controls and phone setup. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
+| Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
 | Update and return | Check for a firmware offer, confirm the install, and use **Previous firmware** to return to the verified earlier version. [Install and restore](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)

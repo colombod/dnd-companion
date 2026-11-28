@@ -24,7 +24,7 @@ The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the d
 | Open sheet | Swipe **up** for Health or **down** for the character picker. Start inside the screen, away from the rim, and keep contact until the end of the stroke. | Hit points or character selection |
 | Open sheet | Swipe left for the next pair or right for the previous pair. Turning the ring also pages. Tap a side shortcut to open it. | Checks/Saves → Spells/Actions → Magic/Rest → Health/Effects → Pack/Turn |
 | Open sheet | Tap the **Dice** control below the portrait’s center. | Mixed dice tray |
-| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap **Language** or **Firmware** for its controls. | Device status |
+| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. | Device status |
 | Bottom arc | Tap **Phone setup** on the picker or **Refresh sheet** on an open sheet. | Setup QR or an online check for this character |
 | Detail screen | Swipe right or tap the curved return caption. During a roll animation, wait for the result first. | The parent screen. On the character sheet, a right swipe pages the shortcuts instead. |
 
@@ -80,15 +80,26 @@ For a weapon attack, mark **Action** for the Attack action or **Reaction** for a
 
 ## Choose a language
 
-Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. The same selector appears at the top of phone setup. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
+Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. Both setup pages also offer **Language** under **Dial preferences**. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
 
 ## Which D&D Beyond characters work?
 
-**Each character must be accessible by its individual link while signed out of D&D Beyond.** Paste the character sheet’s share link into phone setup. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
+**Each character must be accessible by its individual link while signed out of D&D Beyond.** Paste the character sheet’s share link into either setup page. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
+
+## Set up from a computer over USB
+
+1. Plug the powered dial into the computer with a USB data cable. Open [USB setup](../usb/setup.html) in desktop Chrome or Edge and click **Choose dial**. Select the Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close other serial monitors first.
+2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code beside **USB connected** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Click **Scan nearby** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
+3. Paste individually accessible D&D Beyond links under **Your characters** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. Choose **Upload background** or **Replace background** under the character’s name to pan and zoom a 360 × 360 crop. You can also attach it to a single link before import. **Refresh profile icon** retrieves the icon from that character’s linked sheet over the dial’s table Wi-Fi. **Remove background** keeps the linked icon.
+4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
+
+![USB setup with an expanded character, saved network status and dial preferences. Browser preview with simulated data.](screens/guide/desktop-setup.png)
+
+![Round crop preview with a game illustration, zoom control and Use crop button in the USB setup page.](screens/guide/usb-art-crop.png)
 
 ## Set up at the table
 
-1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. If setup does not open automatically, scan the second QR after the phone joins.
+1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
 3. In **Your characters**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
 4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe down on the character sheet to return to Characters.
@@ -96,7 +107,7 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 | 1 · Start at the bottom rim | 2 · Open setup on your phone |
 | --- | --- |
 | ![Empty picker with Phone setup curved along the bottom of the dial](screens/guide/picker-empty.png) | ![Second QR screen labeled Open setup with Done at the bottom](screens/guide/setup-page.png) |
-| Tap **Phone setup** and scan the join code on **your own dial**. | Once connected, scan the **second** code on that same dial if the page has not opened. |
+| Tap **Phone setup** and scan the join code on **your own dial**. | Once connected, scan the **second** code on that same dial to open setup in your browser. |
 
 | 3 · Connect the dial to table Wi-Fi | 4 · Add the character |
 | --- | --- |
@@ -109,16 +120,16 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 ## Profile icon and alternate background
 
-The character’s D&D Beyond icon appears in a **128 × 128 circle at the center**. Phone setup prepares it from the character link. Keep the page open until the icon is saved. It then works offline. If the sheet has no usable icon, the dial shows that character’s initial in the circle.
+The character’s D&D Beyond icon appears in a **128 × 128 circle at the center**. Both setup pages prepare it from the character link. Keep the page open until the icon is saved. It then works offline. If the sheet has no usable icon, the dial shows that character’s initial in the circle.
 
-Each character can have **one replaceable background**. In phone setup, choose **Upload background** beside the character, or attach a picture when adding a single link. Drag the picture and adjust **Zoom** in the round preview, then tap **Use crop**. The initial crop already fills the screen. **Cancel** keeps the current artwork. **Replace background** and **Remove background** affect only that character. A sheet refresh preserves your background.
+Each character can have **one replaceable background**. In USB or phone setup, expand the character’s name and choose **Upload background**, or attach a picture when adding a single link. Drag the picture and adjust **Zoom** in the round preview, then tap **Use crop**. The initial crop already fills the screen. **Cancel** keeps the current artwork. **Replace background** and **Remove background** affect only that character. A sheet refresh preserves your background.
 
 | Artwork | What the dial stores |
 | --- | --- |
 | Profile icon from the link | 128 × 128 baseline JPEG, up to 12 KiB |
-| Background from your phone | 360 × 360 baseline JPEG, up to 40 KiB |
+| Background from your computer or phone | 360 × 360 baseline JPEG, up to 40 KiB |
 
-**360 × 360 pixels** is the full resolution of the round screen. Keep faces and important details inside the circle. You can choose a larger photo (up to 16 MiB) on the phone to give yourself room to crop. The phone resizes the selection and sends only the finished JPEG. Replacing an image releases the previous file after the new one saves.
+**360 × 360 pixels** is the full resolution of the round screen. Keep faces and important details inside the circle. You can choose a larger photo (up to 16 MiB) to give yourself room to crop. Your browser resizes the selection and sends only the finished JPEG. Replacing an image releases the previous file after the new one saves.
 
 Under **Character picker**, choose **Background + icon**, **Icon only**, or **Background only**. This setting applies across the picker and survives a restart. Choose **Background only** to give a character’s alternative illustration the whole face. Characters without uploaded art use the dial’s illustrated background when a background is visible. The character sheet continues to show both layers.
 
@@ -128,11 +139,15 @@ Drag the subject inside the circle before you tap **Use crop**. The phone discar
 
 ## Battery and Wi-Fi
 
-The top arc shows the Wi-Fi symbol and connected network name, or **Offline**. A long name shortens to leave room for power and the picker position. Tap the arc to read the full name and supply voltage. The bottom arc opens **Phone setup** in the picker or **Refresh sheet** on the character sheet. Both arcs accept taps up to 48 pixels inward. On the picker, tap the portrait to open the sheet. On the sheet, tap **Dice** to open the tray. **USB** means a
-USB host is connected. A high supply voltage without a host is shown as
-**External**. On battery, the percentage is a voltage-based estimate. The S3
-has no documented signal for actual charge current or completion, so the dial
-shows **Charging status unavailable** while plugged in.
+Tap the **top status arc** on the picker or sheet to see the full network name. **Turn Wi-Fi off** disables the radio, including phone setup. The dial remembers this choice across restarts. Tap **Turn Wi-Fi on** to reconnect. You can also reach this switch from **Wi-Fi settings** on the picker while offline with the radio off.
+
+At startup or after losing a connection, the dial scans for saved networks and tries the strongest visible one first. If it cannot join, it tries the others. It keeps searching when the table router appears later. A working connection stays in use. Hidden saved networks are tried in rotation when visible options are exhausted.
+
+| Connected to table Wi-Fi | Radio switched off |
+| --- | --- |
+| ![Device status with The Lantern connected, Turn Wi-Fi off and the USB supply voltage](screens/guide/device-wifi.png) | ![Device status with Wi-Fi off, Turn Wi-Fi on and battery supply voltage](screens/guide/device-wifi-off.png) |
+
+These host renders show the 360 × 360 dial controls. **USB** means a USB host is present. **External** indicates a high supply voltage without a detected host. On battery the top arc shows volts, and Device status shows the measured supply rail to two decimal places. The hardware cannot report the percentage remaining or whether charging has finished.
 
 ## Refresh and play offline
 

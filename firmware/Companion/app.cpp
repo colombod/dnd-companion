@@ -1,5 +1,6 @@
 #include "ui_language.h"
 #include "app.h"
+#include "usb_setup.h"
 #include "ota.h"
 #include "board.h"
 #include "play.h"
@@ -96,6 +97,8 @@ static bool redraw = true, wasOnline;
 static String networkName;
 static lv_obj_t *railLabel;
 static Page statusReturn=Page::Picker;
+static constexpr dial::Capsule wifiSwitch{180,122,192,44};
+static const char *wifiNotice=nullptr;
 const Sheet *getSheet(uint32_t id) { int i=library.find(id);return i>=0?&library.records[i]:nullptr; }
 void artworkChanged() {redraw=true;}
 bool setDisplayLanguage(const String &code){
@@ -233,12 +236,18 @@ static void render() {
     }
     if (page==Page::Device) {
         arcText(ui::tr("Device status"),ArcLabel::PlayTitle,gold);
-        textAt(WiFi.isConnected()?ui::tr("Wi-Fi connected"):ui::tr("Wi-Fi offline"),94,290,&lv_font_montserrat_20,paper);
-        if (WiFi.isConnected()) textAt(networkName,122,276,&lv_font_montserrat_14,teal,LV_LABEL_LONG_SCROLL_CIRCULAR);
+        String wifi=WiFi.isConnected()?networkName:String(ui::tr(networkEnabled()?"Wi-Fi offline":"Wi-Fi off"));
+        textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,79,242,&lv_font_montserrat_18,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
+        const char *action=networkEnabled()?"Turn Wi-Fi off":"Turn Wi-Fi on";
+        bool busy=fetching || ota::busy();
+        wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
-        textAt(power=="USB" ? ui::tr("USB connected") : power=="External" ? ui::tr("External power") : ui::tr("Battery ")+power,153,300,&lv_font_montserrat_20,paper);
-        railLabel=textAt(ui::tr("Supply rail ")+String(railMillivolts()/1000.0,2)+" V",185,280,&lv_font_montserrat_14,teal);
-        textAt(ui::tr("Charging status unavailable"),210,280,&lv_font_montserrat_14,paper);
+        const char *source=power=="USB"?"USB connected":power=="External"?"External power":power=="Power ?"?"Power unclear":"Battery power";
+        String powerTitle=ui::tr(source);
+        if (power=="USB") powerTitle+="  ·  "+String(dialCode());
+        textAt(powerTitle,155,288,&lv_font_montserrat_20,paper);
+        railLabel=textAt(String(ui::tr("Supply rail"))+" "+String(railMillivolts()/1000.0,2)+" V",183,280,&lv_font_montserrat_14,teal);
+        if (power=="USB" || power=="External") textAt(ui::tr("Charging status unavailable"),205,280,&lv_font_montserrat_14,paper);
         dial::Capsule{112,253,120,44}.draw(ui::tr("Language"),ink,gold);
         dial::Capsule{248,253,120,44}.draw(ui::tr("Firmware"),ink,gold);
         returnArc(statusReturn==Page::Picker?ui::tr("Back to library"):ui::tr("Back to sheet"));
@@ -288,7 +297,7 @@ static void render() {
         arcText(ui::tr("Device status"),ArcLabel::Status,paper);
         textAt(ui::tr("Your characters"),125,296,&lv_font_montserrat_28,paper);
         textAt(ui::tr("Add your first character by link"),184,296,&lv_font_montserrat_14,teal);
-        arcText(String(LV_SYMBOL_SETTINGS "  ")+ui::tr("Phone setup"),ArcLabel::Action,teal);
+        arcText(String(LV_SYMBOL_SETTINGS "  ")+ui::tr(networkEnabled()?"Phone setup":"Wi-Fi settings"),ArcLabel::Action,teal);
         return;
     }
     const auto &s = library.records[picking ? candidate : library.active];
@@ -330,9 +339,8 @@ static void render() {
     suffix+="  •  ";
     String power=powerSummary();
     if (power=="USB") suffix+=LV_SYMBOL_USB " ";
-    else if (power.startsWith("~")) suffix+=LV_SYMBOL_BATTERY_2 " ";
-    suffix+=power;
-    arcText(connectionArc(wasOnline?networkName:String(ui::tr("Offline")),suffix),ArcLabel::Status,paper);
+    suffix+=ui::tr(power.c_str());
+    arcText(connectionArc(wasOnline?networkName:String(ui::tr(networkEnabled()?"Offline":"Wi-Fi off")),suffix),ArcLabel::Status,paper);
     if (!picking) {
         String stats=ui::tr("Level ")+String(s.level)+ui::tr("  •  Proficiency +")+String(dnd::proficiencyBonus(s.level));
         arcText(stats,ArcLabel::Level,gold);
@@ -340,7 +348,7 @@ static void render() {
     arcText(s.name,ArcLabel::Name,paper);
     arcText(s.classes,ArcLabel::Classes,gold);
     if (picking) {
-        arcText(String(LV_SYMBOL_SETTINGS "  ")+ui::tr("Phone setup"),ArcLabel::Action,teal);
+        arcText(String(LV_SYMBOL_SETTINGS "  ")+ui::tr(networkEnabled()?"Phone setup":"Wi-Fi settings"),ArcLabel::Action,teal);
     } else {
         play::sheetLandmark(false,sheetPair);play::sheetLandmark(true,sheetPair);
         sheetDice.draw(ui::tr("Dice"),paper,ink);
@@ -386,6 +394,7 @@ static const char *beginFetch(uint32_t id, uint32_t oldId,bool forceBody=false) 
     if (fetching || reviewTicket) return "Finish the current refresh or review first.";
     int i=library.find(id);
     if (!oldId && i<0 && library.count==Library::capacity) return "Character library full";
+    if (!networkEnabled()) return "Wi-Fi off";
     if (!WiFi.isConnected()) return "Wi-Fi offline";
     auto now=time(nullptr);
     bool haveRolls=!forceBody && i>=0 && library.records[i].rolls.version && library.records[i].bookVersion==casting::version && library.records[i].bookHash;
@@ -522,6 +531,7 @@ String libraryStatus() {
         auto row = pending.add<JsonArray>();
         row.add(String(jobs[i].id));
         row.add(ui::tr(jobs[i].message.c_str()));
+        row.add(jobs[i].finished);
     }
     String response;
     serializeJson(doc, response);
@@ -605,7 +615,14 @@ static void gesture(int x, int y, int dx, int dy) {
         }
         return;
     }
-    if (page==Page::Device) { if(dial::Capsule{112,253,120,44}.contains(x,y)){page=Page::Language;redraw=true;}
+    if (page==Page::Device) {
+        if (wifiSwitch.contains(x,y)) {
+            if (!fetching && !ota::busy()) {
+                wifiNotice=setNetworkEnabled(!networkEnabled());
+                if (!wifiNotice) pulse();
+                redraw=true;
+            }
+        } else if(dial::Capsule{112,253,120,44}.contains(x,y)){page=Page::Language;redraw=true;}
         else if(dial::Capsule{248,253,120,44}.contains(x,y)){page=Page::Firmware;redraw=true;}
         else if (dial::inReturn(x,y)) {page=statusReturn;redraw=true;} }
     else if ((page==Page::Picker || page==Page::Sheet) && dial::inRim(x,y,Rim::Top)) {statusReturn=page;page=Page::Device;redraw=true;}
@@ -617,7 +634,8 @@ static void gesture(int x, int y, int dx, int dy) {
         else if (x>=79 && x<281 && y>=61 && y<263) { showPageCode = !showPageCode; redraw = true; }
     } else if (page == Page::Picker) {
         if (dial::inRim(x,y,Rim::Bottom)) {
-            if (setupOpen()) { phoneJoined = showPageCode = false; page = Page::Setup; redraw = true; }
+            if (!networkEnabled()) {statusReturn=Page::Picker;page=Page::Device;redraw=true;}
+            else if (setupOpen()) { phoneJoined = showPageCode = false; page = Page::Setup; redraw = true; }
         } else if (library.count && dial::inHub(x,y)) openSheet(candidate);
     } else if (page==Page::Sheet && dial::inRim(x,y,Rim::Bottom)) syncCurrent();
     else if(page==Page::Sheet && (play::hitsLandmark(x,y,false) || play::hitsLandmark(x,y,true))){
@@ -700,7 +718,8 @@ static void status() {
 }
 extern "C" void display_capture(lv_color_t *);
 static void command(const String &cmd) {
-    if (cmd == "STATUS") {status();if(page==Page::Play)play::describe(library.records[library.active]);if(page==Page::Book)bookui::describe();if(page==Page::Resources)resources::describe(library.records[library.active]);}
+    if (cmd.startsWith("DIALCFG ")) usbSetupRequest(cmd.c_str()+8);
+    else if (cmd == "STATUS") {status();if(page==Page::Play)play::describe(library.records[library.active]);if(page==Page::Book)bookui::describe();if(page==Page::Resources)resources::describe(library.records[library.active]);}
     else if(cmd.startsWith("GESTURE ")){
         int x,y,dx,dy;
         if(sscanf(cmd.c_str(),"GESTURE %d %d %d %d",&x,&y,&dx,&dy)==4 && x>=0 && x<360 && y>=0 && y<360)gesture(x,y,dx,dy);
@@ -781,11 +800,13 @@ static void command(const String &cmd) {
 }
 void appBegin() {
     ui::loadLanguage();
+    bootStart = millis();
+    render();
+    display_present_boot();
     library.begin();
     candidate = library.active;
     wifiBegin();
     bootStart = millis();
-    render();
     status();
 }
 void appLoop() {
@@ -879,13 +900,17 @@ void appLoop() {
     }
     if(page==Page::Health && healthui::tick(millis()))redraw=true;
     if(page==Page::Play && play::tick(millis()))redraw=true;
-    if (ota::poll() && page == Page::Firmware) redraw = true;
+    if (ota::poll() && (page == Page::Firmware || page == Page::Device)) redraw = true;
     runQueue();
     static String line;
+    static bool overflow;
     while (Serial.available()) {
         char c = Serial.read();
-        if (c == '\n') { line.trim(); command(line); line = ""; }
-        else if (line.length() < 96) line += c;
+        if (c == '\n') {
+            if (!overflow) {line.trim();command(line);}
+            line="";
+            overflow=false;
+        } else if (!overflow && (line.length()>=4096 || !line.concat(c))) overflow=true;
     }
     if (redraw) render();
     lv_timer_handler();

@@ -60,7 +60,8 @@ int main(){
     auto joined=[&](const char *ssid){WiFi.online=true;WiFi.associated=ssid;poll(1);};
     poll(0,false);
     assert(!legacy.isKey("pass") && WiFi.attempted.empty());
-    poll(400);
+    WiFi.found={{"Table",-72},{"Table",-45},{"Hidden Keep",-51}};
+    WiFi.scan=WiFi.found.size();poll(1,false);poll(1,false);poll(400,false);
     assert(WiFi.attempted=="Table" && WiFi.supplied=="test-only");
     joined("Table");
     assert(!connectNetwork("Table","bad",false));
@@ -79,11 +80,51 @@ int main(){
     assert(doc["saved"].size()==2 && doc["nearby"].size()==2);
     std::string response;serializeJson(doc,response);
     assert(response.find("second-test")==std::string::npos && response.find("test-only")==std::string::npos);
-    // Automatic recovery rotates beyond an unavailable preferred network.
-    WiFi.disconnect(false,false);poll(16000,false);poll(400,false);
+    // The preferred network is Tavern. A stronger Table AP after the first
+    // 20 visible entries must still win. Ignore unsaved networks at any RSSI.
+    WiFi.disconnect(false,false);
+    WiFi.found={{"Tavern",-60},{"Table",-80}};
+    for (int i=0;i<22;i++) WiFi.found.push_back({std::to_string(i),-20});
+    WiFi.found.push_back({"Table",-40});
+    poll(1,false);assert(WiFi.scan==WIFI_SCAN_RUNNING);
+    WiFi.scan=WiFi.found.size();poll(1,false);poll(1,false);poll(400,false);
+    assert(WiFi.attempted=="Table");
+    poll(21000,false);poll(400,false);
     assert(WiFi.attempted=="Tavern");
-    poll(21000,false);poll(16000,false);poll(400,false);
-    assert(WiFi.attempted=="Table");joined("Table");
+    WiFi.online=true;WiFi.associated="Tavern";poll(1,false);
+    int scans=WiFi.scans;poll(60000,false);assert(WiFi.scans==scans);
+
+    // Cold boot, two failed scans, then the saved SSID comes back. No setup input.
+    WiFi.disconnect(false,false);networksBegin();
+    WiFi.failScan=true;poll(0,false);poll(1,false);poll(400,false);
+    assert(WiFi.attempted=="Tavern"); // Hidden fallback starts with last explicit selection.
+    poll(20000,false);poll(1,false);poll(400,false);
+    assert(WiFi.attempted=="Table");
+    WiFi.failScan=false;poll(20000,false);
+    assert(WiFi.scan==WIFI_SCAN_RUNNING);
+    WiFi.scan=0;poll(1,false);poll(1,false);poll(400,false);poll(20000,false);
+    assert(WiFi.scan==WIFI_SCAN_RUNNING);
+    poll(16000,false); // A driver that stays busy also gets another round.
+    poll(1,false);poll(400,false);poll(20000,false);
+    assert(WiFi.scan==WIFI_SCAN_RUNNING);
+    WiFi.found={{"Table",-45},{"Tavern",-45}};
+    WiFi.scan=2;poll(1,false);poll(1,false);poll(400,false);
+    assert(WiFi.attempted=="Tavern"); // Tie goes to last explicit selection.
+    WiFi.online=true;WiFi.associated="Tavern";poll(1,false);
+
+    Preferences::failKey="radioOn";
+    assert(setNetworkEnabled(false) && networkEnabled() && WiFi.radioMode==WIFI_STA);
+    Preferences::failKey.clear();
+    assert(!setNetworkEnabled(false));
+    networksBegin();
+    assert(!networkEnabled() && WiFi.radioMode==WIFI_OFF && connectNetwork("Table","",true));
+    int joins=WiFi.joins;scans=WiFi.scans;
+    scanNetworks();poll(60000,false);poll(60000,true);
+    assert(WiFi.joins==joins && WiFi.scans==scans);
+    assert(!setNetworkEnabled(true));networksBegin();poll(1,false);
+    assert(networkEnabled() && WiFi.scan==WIFI_SCAN_RUNNING);
+    WiFi.found={{"Table",-45}};WiFi.scan=1;poll(1,false);poll(1,false);poll(400,false);
+    assert(WiFi.attempted=="Table" && WiFi.supplied=="test-only");joined("Table");
     Preferences::failKey="networks2";
     assert(forgetNetwork("Table") && WiFi.online);
     Preferences::failKey.clear();

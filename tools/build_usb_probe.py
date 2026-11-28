@@ -1,4 +1,5 @@
 """Build the static USB connection checker in .build/usb-site."""
+from setup_assets import write_usb_settings
 import hashlib
 import shutil
 import tarfile
@@ -52,12 +53,13 @@ def build_site(output):
         for member, filename in [("bundle.js", "esptool.js"), ("LICENSE", "esptool-LICENSE")]:
             with archive.extractfile("package/" + member) as source:
                 (output / filename).write_bytes(source.read())
-    for name in ["index.html", "setup.html", "setup.mjs", "setup-port.mjs", "factory.mjs", "factory-ui.mjs", "probe.mjs", "site.mjs", "update.mjs", "style.css", "dial-end.svg"]:
+    for name in ["index.html", "setup.html", "setup.mjs", "setup-port.mjs", "settings-api.mjs", "factory.mjs", "factory-ui.mjs", "probe.mjs", "site.mjs", "update.mjs", "style.css", "dial-end.svg"]:
         shutil.copyfile(ROOT / "usb" / name, output / name)
     for source in ["guide-hero.webp", "fonts/instrument-serif.woff2", "fonts/instrument-serif-italic.woff2", "fonts/OFL-InstrumentSerif.txt"]:
         shutil.copyfile(ROOT / "guide" / source, output / Path(source).name)
     for source, name in [("pool-total.png","dice-tray.png"), ("picker-empty.png","character-picker.png")]:
         shutil.copyfile(ROOT / "docs/screens/guide" / source, output / name)
+    write_usb_settings(ROOT, output)
     copy_first_install(output / "firmware", build)
     shutil.copyfile(ROOT / "docs/screens/art/dragon-eye.jpg", output / "dragon-eye.jpg")
     print(f"USB connection checker built in {output}")

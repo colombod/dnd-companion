@@ -1,6 +1,7 @@
 #include "networks.h"
 #include <WiFi.h>
 #include <Preferences.h>
+#include <algorithm>
 
 namespace {
 struct Credential { char ssid[33], password[65]; };
@@ -9,9 +10,13 @@ Store store{};
 Credential trying{};
 Preferences nv;
 String message;
-uint32_t started, queuedAt, lastAttempt;
+uint32_t started, queuedAt, lastScan, scanStarted;
 bool joining, disconnectPending, scanRequested, scanning;
-int nextSaved;
+bool enabled=true, ranked=false, wasOnline=false, wasSetup=false, automaticJoin=false;
+int strongest[8];
+uint8_t attempted;
+unsigned hiddenCursor;
+constexpr int unseen=-128;
 constexpr uint32_t retryDelay = 15000;
 struct Seen { String ssid; int signal; bool locked; };
 Seen nearby[20];
@@ -44,11 +49,73 @@ bool remember(const Credential &entry,bool prefer) {
     if (prefer || !next.preferred[0]) strlcpy(next.preferred,entry.ssid,sizeof(next.preferred));
     return !memcmp(&next,&store,sizeof(next)) || save(next);
 }
+bool hasSavedNetwork() {
+    for (const auto &entry:store.saved) if (entry.ssid[0]) return true;
+    return false;
+}
+void restartSearch(uint32_t now) {
+    ranked=false;
+    attempted=0;
+    lastScan=now-retryDelay;
+}
+void clearWork() {
+    trying={};
+    joining=automaticJoin=disconnectPending=scanRequested=scanning=false;
+    seenCount=0;
+    wasOnline=wasSetup=false;
+    restartSearch(millis());
+}
+void joinNext(uint32_t now) {
+    int best=-1;
+    for (int i=0;i<8;++i) {
+        if (!store.saved[i].ssid[0] || (attempted & (1u<<i)) || strongest[i]==unseen) continue;
+        if (best<0 || strongest[i]>strongest[best] ||
+            (strongest[i]==strongest[best] && !strcmp(store.saved[i].ssid,store.preferred))) best=i;
+    }
+    if (best>=0) attempted |= 1u<<best;
+    else {
+        // Hidden SSIDs have no measured signal. Probe one per round, rotating
+        // through the saved entries so new arrivals still get a fresh scan.
+        ranked=false;
+        lastScan=now;
+        for (unsigned n=0;n<8;++n) {
+            unsigned i=hiddenCursor;
+            hiddenCursor=(i+1)%8;
+            if (store.saved[i].ssid[0] && strongest[i]==unseen) { best=i;break; }
+        }
+    }
+    if (best>=0 && !connectNetwork(store.saved[best].ssid,"",true)) automaticJoin=true;
+}
+void finishScan(int count) {
+    seenCount=0;
+    std::fill_n(strongest,8,unseen);
+    for (int i=0;i<count && i<256;++i) {
+        String name=WiFi.SSID(i);
+        if (!name.length()) continue;
+        int signal=WiFi.RSSI(i);
+        int saved=locate(name);
+        if (saved>=0) strongest[saved]=std::max(strongest[saved],signal);
+        int j=0;
+        while (j<seenCount && nearby[j].ssid!=name) ++j;
+        if (j==seenCount) {
+            if (seenCount==20) continue;
+            ++seenCount;
+        } else if (nearby[j].signal>=signal) continue;
+        nearby[j]={name,signal,WiFi.encryptionType(i)!=WIFI_AUTH_OPEN};
+    }
+    WiFi.scanDelete();
+    attempted=0;
+    ranked=true;
+}
+
 }
 void networksBegin() {
+    store={};
+    message="";
     nv.begin("dnd-network1");
     WiFi.persistent(false);
-    WiFi.mode(WIFI_STA);
+    enabled=nv.getUChar("radioOn",1)!=0;
+    WiFi.mode(enabled ? WIFI_STA : WIFI_OFF);
     if (nv.getBytesLength("networks2") == sizeof(store)) nv.getBytes("networks2", &store, sizeof(store));
     else {
         String old = nv.getString("ssid");
@@ -61,15 +128,40 @@ void networksBegin() {
         }
     }
     WiFi.setAutoReconnect(false);
-    nextSaved=std::max(0,locate(store.preferred));
-    lastAttempt=millis()-retryDelay;
+    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+    WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
+    hiddenCursor=std::max(0,locate(store.preferred));
+    clearWork();
     configTime(0,0,"time.cloudflare.com","pool.ntp.org");
 }
+bool networkEnabled() {return enabled;}
+const char *setNetworkEnabled(bool on) {
+    if (on==enabled) return nullptr;
+    if (!WiFi.mode(on ? WIFI_STA : WIFI_OFF)) return "Could not switch Wi-Fi";
+    WiFi.scanDelete();
+    clearWork();
+    if (nv.putUChar("radioOn",on)!=1) {
+        WiFi.mode(enabled ? WIFI_STA : WIFI_OFF);
+        return "Could not save network settings.";
+    }
+    enabled=on;
+    message="";
+    return nullptr;
+}
 const char *connectNetwork(const String &ssid, const String &pass, bool reuse) {
+    if (!enabled) return "Wi-Fi off";
     Credential next{};
     if (const char *error=credential(ssid,pass,reuse,next)) return error;
-    if (trying.ssid[0]) return "A connection is in progress.";
-    if (WiFi.isConnected() && WiFi.SSID()==ssid && reuse) { message="Connected"; return nullptr; }
+    if (trying.ssid[0] && !automaticJoin) return "A connection is in progress.";
+    if (WiFi.isConnected() && WiFi.SSID()==ssid && reuse) {
+        trying={};
+        joining=automaticJoin=false;
+        message="Connected";
+        return nullptr;
+    }
+    // An explicit table choice takes priority over a background retry.
+    if (trying.ssid[0] && automaticJoin && joining) disconnectPending=true;
+    automaticJoin=false;
     trying=next;
     joining=false;
     queuedAt=millis();
@@ -103,72 +195,70 @@ const char *forgetNetwork(const String &ssid) {
     return nullptr;
 }
 void scanNetworks() {
-    scanRequested=true;
+    if (enabled) scanRequested=true;
 }
 void networksPoll(bool setupActive) {
+    if (!enabled) return;
     const uint32_t now=millis();
+    const bool online=WiFi.isConnected();
+    if (!wasSetup && setupActive && trying.ssid[0] && automaticJoin && !online) {
+        if (joining) WiFi.disconnect(false,false);
+        trying={};
+        joining=automaticJoin=false;
+    }
+    if ((wasOnline && !online) || (wasSetup && !setupActive)) restartSearch(now);
+    wasOnline=online;
+    wasSetup=setupActive;
     // Let the setup POST reach the phone before the shared radio changes channel.
     if (disconnectPending && now-queuedAt>=400) {
         WiFi.disconnect(false,false);
         disconnectPending=false;
-        lastAttempt=now;
+        restartSearch(now);
     }
     if (trying.ssid[0] && !scanning && !disconnectPending) {
         if (!joining && now-queuedAt>=400) {
-            WiFi.disconnect(false,false,150);
+            if (WiFi.isConnected()) WiFi.disconnect(false,false,150);
             WiFi.begin(trying.ssid,trying.password);
             started=now; joining=true;
         } else if (joining && WiFi.isConnected() && WiFi.SSID()==trying.ssid) {
-            message=remember(trying,true) ? "Connected" : "Connected; could not save settings";
-            nextSaved=std::max(0,locate(trying.ssid));
-            trying={}; joining=false; lastAttempt=now;
+            message=remember(trying,!automaticJoin) ? "Connected" : "Connected; could not save settings";
+            trying={}; joining=false;
         } else if (joining && now-started>=20000) {
             WiFi.disconnect(false,false);
             message="Connection failed. Check the password or use another saved network.";
-            trying={}; joining=false; lastAttempt=now;
+            trying={}; joining=false;
         }
     }
-    if (!setupActive && !WiFi.isConnected() && !trying.ssid[0] && !disconnectPending &&
-        !scanning && now-lastAttempt>=retryDelay) {
-        lastAttempt=now;
-        for (int step=0;step<8;step++) {
-            int i=nextSaved;
-            nextSaved=(i+1)%8;
-            if (store.saved[i].ssid[0]) {connectNetwork(store.saved[i].ssid,"",true);break;}
-        }
+    const bool canSearch=!setupActive && !WiFi.isConnected() && !trying.ssid[0] && !disconnectPending;
+    if (canSearch && !scanning && !scanRequested && hasSavedNetwork()) {
+        if (ranked) joinNext(now);
+        else if (now-lastScan>=retryDelay) scanRequested=true;
     }
     if (scanRequested && !scanning && !trying.ssid[0] && !disconnectPending) {
         scanRequested=false;
         WiFi.scanDelete();
+        lastScan=scanStarted=now;
         scanning=WiFi.scanNetworks(true,false,false,110)==WIFI_SCAN_RUNNING;
-        if (!scanning) message="Scan failed. Try scanning again.";
+        if (!scanning) {
+            message="Scan failed. Try scanning again.";
+            finishScan(0);
+        }
     }
     if (!scanning) return;
-    int n = WiFi.scanComplete();
-    if (n==WIFI_SCAN_RUNNING) return;
+    int n=WiFi.scanComplete();
+    if (n==WIFI_SCAN_RUNNING && now-scanStarted<15000) return;
     scanning=false;
-    if (n<0) { message="Scan failed. Try scanning again."; return; }
-    seenCount=0;
-    for (int i=0; i<n && i<255; i++) {
-        String name=WiFi.SSID(i);
-        if (!name.length()) continue;
-        int j=0;
-        while (j<seenCount && nearby[j].ssid!=name) j++;
-        int signal=WiFi.RSSI(i);
-        if (j==seenCount) {
-            if (seenCount==20) continue;
-            seenCount++;
-        } else if (nearby[j].signal>=signal) continue;
-        nearby[j]={name,signal,WiFi.encryptionType(i)!=WIFI_AUTH_OPEN};
-    }
-    WiFi.scanDelete();
+    if (n<0) message="Scan failed. Try scanning again.";
+    finishScan(n);
 }
 void networkStatus(JsonDocument &doc) {
+    doc["enabled"]=enabled;
     doc["online"]=WiFi.isConnected();
     doc["network"]=WiFi.isConnected()?WiFi.SSID():"";
     doc["networkMessage"]=message;
     doc["scanning"]=scanning || scanRequested;
     doc["connecting"]=trying.ssid;
+    doc["automaticJoin"]=trying.ssid[0] && automaticJoin;
     auto saved=doc["saved"].to<JsonArray>();
     for (const auto &e:store.saved) if (e.ssid[0]) saved.add(e.ssid);
     auto found=doc["nearby"].to<JsonArray>();

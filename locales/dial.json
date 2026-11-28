@@ -1,4 +1,12 @@
 {
+  "Wi-Fi off": {"it": "Wi-Fi spento", "es": "Wi-Fi apagado"},
+  "Turn Wi-Fi off": {"it": "Spegni Wi-Fi", "es": "Apagar Wi-Fi"},
+  "Turn Wi-Fi on": {"it": "Accendi Wi-Fi", "es": "Activar Wi-Fi"},
+  "Wi-Fi settings": {"it": "Impostazioni Wi-Fi", "es": "Ajustes de Wi-Fi"},
+  "Wi-Fi in use": {"it": "Wi-Fi in uso", "es": "Wi-Fi en uso"},
+  "Could not switch Wi-Fi": {"it": "Cambio Wi-Fi non riuscito", "es": "No se pudo cambiar el Wi-Fi"},
+  "Power unclear": {"it": "Alimentazione incerta", "es": "Alimentación incierta"},
+  "Battery power": {"it": "A batteria", "es": "Con batería"},
   "Incomplete compressed sheet": {"it": "Scheda compressa incompleta", "es": "Ficha comprimida incompleta"},
   "Unsupported sheet encoding": {"it": "Formato della scheda non supportato", "es": "Formato de ficha no compatible"},
   "Sheet download interrupted": {"it": "Download della scheda interrotto", "es": "Descarga de la ficha interrumpida"},

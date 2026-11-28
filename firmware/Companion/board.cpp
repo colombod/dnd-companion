@@ -15,6 +15,11 @@ static int touchChip = -1;
 static int rail;
 static bool usbHost;
 int railMillivolts(){return rail;}
+const char *dialCode() {
+    static char code[7];
+    if (!code[0]) snprintf(code,sizeof(code),"%06lX",(unsigned long)((ESP.getEfuseMac() >> 24) & 0xffffff));
+    return code;
+}
 void samplePower() {
     uint32_t total=0;
     for (int i=0;i<8;i++) total+=analogReadMilliVolts(1);
@@ -25,15 +30,7 @@ String powerSummary() {
     if (usbHost) return "USB";
     if (rail>4350) return "External";
     if (rail<2800 || rail>4250) return "Power ?";
-    // Approximate unloaded 1S Li-ion curve. Board senses the supply rail through 2:1.
-    const int mv[]={3200,3500,3650,3730,3830,3950,4100,4200};
-    const int pct[]={0,5,15,30,50,70,90,100};
-    int estimate=0;
-    for (int i=1;i<8;i++) {
-        if (rail>=mv[i]) estimate=pct[i];
-        else if (rail>mv[i-1]) { estimate=pct[i-1]+(rail-mv[i-1])*(pct[i]-pct[i-1])/(mv[i]-mv[i-1]);break; }
-    }
-    return "~"+String((estimate+2)/5*5)+"%";
+    return String(rail/1000.0,1)+" V";
 }
 
 static void right(void *, void *) { steps.fetch_add(1); }
@@ -64,8 +61,6 @@ void boardBegin() {
     ESP_ERROR_CHECK(iot_knob_register_cb(k, KNOB_LEFT, left, nullptr));
     ESP_ERROR_CHECK(iot_knob_register_cb(k, KNOB_RIGHT, right, nullptr));
     display_init();
-    pinMode(47, OUTPUT);
-    digitalWrite(47, HIGH);
     analogSetPinAttenuation(1,ADC_11db);
     samplePower();
 }

@@ -1,11 +1,8 @@
 """Generate flash-resident translations, phone pages and accent glyphs."""
-from html import escape
+from setup_assets import LANGUAGES, render_setup
 from io import BytesIO
 import json
-import re
 from PIL import ImageFont
-
-LANGUAGES = ("en", "it", "es")
 
 
 def read_catalog(path):
@@ -25,15 +22,10 @@ def prepare_languages(root, sketch, write):
             for _, row in sorted(entries.items()))
     write(sketch / "messages.inc", "".join("    {" + row + "},\n" for row in rows))
 
-    phone = read_catalog(root / "locales/phone.json")
-    template = (root / "firmware/phone/setup.html").read_text()
     pages = []
     for lang in LANGUAGES:
-        def insert(match):
-            context, key = match.groups()
-            value = phone[key][lang]
-            return literal(value) if context == "js" else escape(value)
-        html = re.sub(r"\{\{(js|html):([^{}]+)\}\}", insert, template.replace("{{lang}}", lang))
+        shell, markup, controller = render_setup(root, lang)
+        html = shell.replace("{{controls}}", markup).replace("{{controller}}", controller)
         pages.append(f'static const char phone_{lang}[] PROGMEM = R"PAGE({html})PAGE";\n')
     write(sketch / "phone_pages.inc", "".join(pages))
 
