@@ -74,7 +74,7 @@ sheet cannot be imported. See the [player manual](MANUAL.md).
   a phone or computer. Accept normal and shared links and normalize duplicates
   by character ID. Support at least 12 saved characters, with campaign labels,
   portraits, favorites and a recently used view.
-- Choose a picker-wide appearance: background and icon together, icon only, or background only. Each linked character owns one replaceable browser-cropped 360 × 360 background and a separate centered 128 × 128 profile icon.
+- Choose a picker-wide appearance: background and icon together, icon only, or background only. Each linked character owns one replaceable browser-cropped 360 × 360 background and a centered 128 × 128 portrait with an optional upload that overrides the linked profile icon.
 - Switch characters on the device using touch or the dial. Keep each character's
   play state, appearance, favorites and companions separate.
 - Fetch the selected character directly over Wi-Fi. Provide Refresh, optional

@@ -113,3 +113,45 @@ test("linked icon requests bind the character and current source; reset stays on
   assert.deepEqual(new Uint8Array(await (await api("/avatar/source?id=17&source=123&offset=0")).arrayBuffer()),Uint8Array.of(0,1,2));
   assert.equal((await api("/avatar/reset",{method:"POST",body:new URLSearchParams({id:"17"})})).status,200);
 });
+
+test("custom portraits use the portrait layer and 12 KiB limit, and restore never resets the background",async()=>{
+  const session=artSession((op,fields)=>{
+    if (op==="art.begin") {assert.equal(fields.kind,"portrait");assert.equal(fields.id,17);return {token:1};}
+    if (op==="art.part") return {received:fields.offset+Buffer.from(fields.data,"base64").length};
+    return {};
+  });
+  const api=usbSettingsApi(session);
+  const portrait=size=>{
+    const body=new FormData();
+    body.append("image",new Blob([new Uint8Array(size)]));
+    return api("/avatar?id=17&kind=portrait",{method:"POST",body});
+  };
+  const restore=()=>api("/avatar/restore-portrait",{method:"POST",body:new URLSearchParams({id:"17"})});
+  assert.equal((await portrait(20)).status,409);
+  assert.equal((await restore()).status,409);
+  assert.equal(session.calls.length,0);
+  session.identity.portraitEditing=true;
+  assert.equal((await portrait(12289)).status,409);
+  assert.equal((await portrait(12288)).status,200);
+  assert.equal((await restore()).status,200);
+  assert.deepEqual(session.calls.at(-1),["art.restorePortrait",{id:17}]);
+  assert(!session.calls.some(([op])=>op==="art.reset"));
+});
+
+test("reading a saved crop checks the selected character, layer and snapshot across chunks",async()=>{
+  const input=Uint8Array.from({length:3400},(_,i)=>i%251);
+  let changed=false;
+  const session=artSession((op,f)=>{
+    assert.equal(op,"art.saved");assert.equal(f.id,15);assert.equal(f.kind,"background");
+    if (f.offset) assert.equal(f.token,6);
+    return {size:input.length,token:changed && f.offset?7:6,offset:f.offset,
+      data:Buffer.from(input.subarray(f.offset,f.offset+1536)).toString("base64")};
+  });
+  session.identity.portraitEditing=true;
+  const api=usbSettingsApi(session);
+  const read=()=>api("/avatar/saved?id=15&kind=background");
+  const response=await read();assert.equal(response.headers.get("content-type"),"image/jpeg");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()),input);
+  changed=true;assert.equal((await read()).status,409);
+  assert.equal((await api("/avatar/saved?id=15&kind=unrecognized")).status,409);
+});

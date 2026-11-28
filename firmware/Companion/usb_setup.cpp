@@ -19,6 +19,7 @@ void usbSetupRequest(const char *payload) {
         usbArtDiscard();
         reply["protocol"]=1;
         reply["artwork"]=1;
+        reply["portraitEditing"]=true;
         reply["dial"]=dialCode();
         reply["version"]=ota::version();
         reply["build"]=ota::buildId();

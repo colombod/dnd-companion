@@ -718,5 +718,9 @@
   "Use one": {"it": "Usa uno", "es": "Usar uno"},
   "Use sheet": {"it": "Dalla scheda", "es": "Usar ficha"},
   "Use sheet count?": {"it": "Usare la quantità in scheda?", "es": "¿Usar cantidad de la ficha?"},
-  "in pack": {"it": "nello zaino", "es": "en la mochila"}
+  "in pack": {"it": "nello zaino", "es": "en la mochila"},
+  "Could not remove custom portrait.": {"it": "Impossibile rimuovere il ritratto personalizzato.", "es": "No se pudo quitar el retrato personalizado."},
+  "Portrait reset to default.": {"it": "Ritratto predefinito ripristinato.", "es": "Retrato predeterminado restablecido."},
+  "Saved artwork unavailable.": {"it": "Immagine salvata non disponibile.", "es": "La imagen guardada no está disponible."},
+  "Artwork transfer expired.": {"it": "Trasferimento immagine scaduto.", "es": "La transferencia de la imagen ha caducado."}
 }

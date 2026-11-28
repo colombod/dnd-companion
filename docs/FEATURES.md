@@ -11,7 +11,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 
 | At the table | On the dial |
 | --- | --- |
-| Bring your sheet | Use USB or the two phone QR codes to manage up to 12 individual D&D Beyond links. Crop optional art in either setup flow. Sheets must open by link while signed out. [USB setup](MANUAL.md#set-up-from-a-computer-over-usb) · [Phone setup](MANUAL.md#set-up-at-the-table) |
+| Bring your sheet | Use USB or the two phone QR codes to manage up to 12 individual D&D Beyond links. Override a linked portrait, reframe a saved background, or switch back to the D&D Beyond icon in either setup flow. Sheets must open by link while signed out. [USB setup](MANUAL.md#set-up-from-a-computer-over-usb) · [Phone setup](MANUAL.md#set-up-at-the-table) |
 | Update a character | Check a linked sheet over Wi-Fi and review changes before accepting. Cached characters remain playable offline. [Refresh a sheet](MANUAL.md#refresh-and-play-offline) |
 | Roll a check or save | Select one of 18 skills, six abilities or six saves. Choose advantage or disadvantage on the glass and spin to roll with the imported modifier. [Checks and saves](MANUAL.md#roll-a-check-or-a-save) |
 | Build a mixed roll | Tap dice around the rim to add them. Hold to remove one every half second. Spin to throw the pool and inspect each result. [Dice tray](MANUAL.md#build-a-dice-pool) |

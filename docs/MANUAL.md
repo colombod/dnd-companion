@@ -90,7 +90,7 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 1. Plug the powered dial into the computer with a USB data cable. Open [USB setup](../usb/setup.html) in desktop Chrome or Edge and click **Choose dial**. Select the Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close other serial monitors first.
 2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code beside **USB connected** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Click **Scan nearby** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
-3. Paste individually accessible D&D Beyond links under **Your characters** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. Choose **Upload background** or **Replace background** under the character’s name to pan and zoom a 360 × 360 crop. You can also attach it to a single link before import. **Refresh profile icon** retrieves the icon from that character’s linked sheet over the dial’s table Wi-Fi. **Remove background** keeps the linked icon.
+3. Paste individually accessible D&D Beyond links under **Your characters** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. Use the **Portrait** and **Background** controls in that character’s row to change the artwork. [Edit or restore the pictures](#profile-icon-and-alternate-background).
 4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
 
 ![USB setup with an expanded character, saved network status and dial preferences. Browser preview with simulated data.](screens/guide/desktop-setup.png)
@@ -101,7 +101,7 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
-3. In **Your characters**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
+3. In **Your characters**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
 4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe down on the character sheet to return to Characters.
 
 | 1 · Start at the bottom rim | 2 · Open setup on your phone |
@@ -120,22 +120,22 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 ## Profile icon and alternate background
 
-The character’s D&D Beyond icon appears in a **128 × 128 circle at the center**. Both setup pages prepare it from the character link. Keep the page open until the icon is saved. It then works offline. If the sheet has no usable icon, the dial shows that character’s initial in the circle.
+Open **Your characters** in either **Phone setup** or **USB setup** and expand the character you want to edit. **Edit link** changes the sheet address. The **Portrait** and **Background** controls let you edit the pictures independently.
 
-Each character can have **one replaceable background**. In USB or phone setup, expand the character’s name and choose **Upload background**, or attach a picture when adding a single link. Drag the picture and adjust **Zoom** in the round preview, then tap **Use crop**. The initial crop already fills the screen. **Cancel** keeps the current artwork. **Replace background** and **Remove background** affect only that character. A sheet refresh preserves your background.
-
-| Artwork | What the dial stores |
+| What you want to change | What to choose |
 | --- | --- |
-| Profile icon from the link | 128 × 128 baseline JPEG, up to 12 KiB |
-| Background from your computer or phone | 360 × 360 baseline JPEG, up to 40 KiB |
+| The face in the center | Under **Portrait**, choose **Upload portrait**. Drag and zoom in the round preview, then choose **Use crop**. This becomes the character’s portrait on the picker and sheet, even if their D&D Beyond profile has no picture. |
+| An existing custom portrait | **Reframe portrait** starts with the saved image. **Replace portrait** starts with a new file. **Cancel** keeps the current portrait. |
+| Return to the profile picture | Choose **Use D&D Beyond portrait**. The current cached icon works offline. If the linked picture has changed, keep setup open while the dial fetches it over Wi-Fi. A character with no linked picture offers **Use character initial**. |
+| The illustration behind the face | Under **Background**, choose **Upload background**, **Replace background**, **Reframe background**, or **Remove background**. You can also attach a background when adding a single link. |
 
-**360 × 360 pixels** is the full resolution of the round screen. Keep faces and important details inside the circle. You can choose a larger photo (up to 16 MiB) to give yourself room to crop. Your browser resizes the selection and sends only the finished JPEG. Replacing an image releases the previous file after the new one saves.
+![Character artwork controls for an illustrative hero in the browser, with separate portrait and background actions.](screens/guide/character-art-edit.png)
 
-Under **Character picker**, choose **Background + icon**, **Icon only**, or **Background only**. This setting applies across the picker and survives a restart. Choose **Background only** to give a character’s alternative illustration the whole face. Characters without uploaded art use the dial’s illustrated background when a background is visible. The character sheet continues to show both layers.
+A sheet refresh preserves your custom portrait and background for that character. Both work offline. The centered portrait is a **128 × 128 JPEG, up to 12 KiB**. The full-screen background is a **360 × 360 JPEG, up to 40 KiB**. You can choose an original image up to 16 MiB. The dial stores the finished crop. To include pixels outside a saved crop, choose **Replace** and select the original again.
+
+Under **Dial preferences**, choose **Background + icon**, **Icon only**, or **Background only** for the picker. The character sheet shows both layers. Removing a background returns that character to the dial’s built-in illustration.
 
 ![Phone crop dialog framing a dragon eye inside the circular preview, with Zoom and Use crop below it](screens/guide/phone-crop.png)
-
-Drag the subject inside the circle before you tap **Use crop**. The phone discards pixels outside the saved 360 × 360 square. The glass hides the corners.
 
 ## Battery and Wi-Fi
 

@@ -50,8 +50,10 @@ async function showForm(target, code) {
   stopForm = ui.mountSettings(form, (path, options) => {
     if (!current()) return Promise.reject(new Error(translate("Dial disconnected.")));
     return api(path, options);
-  }, selected, next => { if (current()) showForm(target, next); }, target.identity.artwork === 1);
-  byId("compatibility").hidden = target.identity.artwork === 1;
+  }, selected, next => { if (current()) showForm(target, next); }, target.identity.artwork === 1, target.identity.portraitEditing === true);
+  const compatibility = byId("compatibility");
+  compatibility.textContent = translate(target.identity.artwork === 1 ? "Update the dial firmware to edit portraits." : "Update the dial firmware for USB artwork.");
+  compatibility.hidden = target.identity.artwork === 1 && target.identity.portraitEditing === true;
 }
 
 async function initialize() {

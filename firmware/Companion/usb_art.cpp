@@ -12,19 +12,60 @@ struct Upload {
     size_t size, received;
     ArtLayer layer;
 } upload{};
+struct Download {
+    uint8_t *data;
+    size_t size;
+    uint32_t token, id, lastUse;
+    ArtLayer layer;
+} download{};
+
+void clearDownload() { free(download.data); download={}; }
+bool addChunk(JsonDocument &reply,const uint8_t *data,size_t size) {
+    unsigned char encoded[2049];
+    size_t length=0;
+    if (mbedtls_base64_encode(encoded,sizeof(encoded),&length,data,size)!=0) return false;
+    reply["data"]=String(reinterpret_cast<char *>(encoded),length);
+    return true;
+}
+const char *readChunk(const JsonDocument &request,JsonDocument &reply,uint32_t id) {
+    ArtLayer layer;
+    if (!getSheet(id) || !parseArtLayer(request["kind"] | "",layer) || layer==ArtLayer::Icon)
+        return "Saved artwork unavailable.";
+    const size_t offset=request["offset"] | 0u;
+    if (!request["offset"].is<uint32_t>()) return "Invalid image offset.";
+    if (!offset) {
+        clearDownload();
+        download.data=readSavedArtwork(id,layer,download.size);
+        if (!download.data) return "Saved artwork unavailable.";
+        download.id=id; download.layer=layer; download.token=esp_random()|1u;
+    }
+    else if (!download.data || download.id!=id || download.layer!=layer || download.token!=(request["token"] | 0u))
+        return "Artwork transfer expired.";
+    if (offset>=download.size) return "Invalid image offset.";
+    download.lastUse=millis();
+    const size_t count=std::min(size_t(1536),download.size-offset);
+    reply["size"]=download.size; reply["token"]=download.token; reply["offset"]=offset;
+    if (!addChunk(reply,download.data+offset,count)) return "Icon transfer interrupted";
+    if (offset+count==download.size) clearDownload();
+    return nullptr;
+}
 }
 
 void usbArtDiscard() {
+    clearDownload();
     free(upload.data);
     upload={};
 }
 void usbArtPoll() {
-    if (upload.data && millis()-upload.lastUse>20000) usbArtDiscard();
+    if (upload.data && millis()-upload.lastUse>20000) {free(upload.data);upload={};}
+    if (download.data && millis()-download.lastUse>20000) clearDownload();
 }
 
 const char *usbArtRequest(const String &op, const JsonDocument &request, JsonDocument &reply) {
     const uint32_t id=request["id"] | 0u;
     const uint32_t source=request["source"] | 0u;
+    if (op=="art.saved") return readChunk(request,reply,id);
+    if (op=="art.restorePortrait") return restoreLinkedPortrait(id);
     if (op=="art.reset") return resetCharacterBackground(id);
     if (op=="art.source") {
         if (!source) return "Missing profile icon source.";
@@ -37,25 +78,23 @@ const char *usbArtRequest(const String &op, const JsonDocument &request, JsonDoc
             const size_t at=request["offset"].as<uint32_t>();
             if (at>=view.size) return "Invalid image offset.";
             const size_t n=std::min(size_t(1536),view.size-at);
-            unsigned char encoded[2049];
-            size_t length=0;
-            if (mbedtls_base64_encode(encoded,sizeof(encoded),&length,view.data+at,n)!=0) return "Icon transfer interrupted";
-            reply["data"]=String(reinterpret_cast<char *>(encoded),length);
+            if (!addChunk(reply,view.data+at,n)) return "Icon transfer interrupted";
         }
         return nullptr;
     }
     if (op=="art.begin") {
         const String kind=request["kind"] | "";
-        const bool icon=kind=="icon";
+        ArtLayer layer;
+        if (!parseArtLayer(kind,layer)) return "Check image dimensions, size and selected character.";
         const auto *sheet=getSheet(id);
         const size_t size=request["size"] | 0u;
-        if (!sheet || (!icon && kind!="background") || !size || size>(icon?iconLimit:backgroundLimit) ||
-            (icon && (!source || source!=iconSource(sheet->avatar))) || !request["hash"].is<uint32_t>())
+        if (!sheet || !size || size>(layer==ArtLayer::Background?backgroundLimit:iconLimit) ||
+            (layer==ArtLayer::Icon && (!source || source!=iconSource(sheet->avatar))) || !request["hash"].is<uint32_t>())
             return "Check image dimensions, size and selected character.";
         usbArtDiscard();
         auto *data=static_cast<uint8_t *>(ps_malloc(size));
         if (!data) return "Try again when the dial is idle";
-        upload={data,esp_random()|1u,id,source,millis(),request["hash"].as<uint32_t>(),size,0,icon?ArtLayer::Icon:ArtLayer::Background};
+        upload={data,esp_random()|1u,id,source,millis(),request["hash"].as<uint32_t>(),size,0,layer};
         reply["token"]=upload.token;
         return nullptr;
     }

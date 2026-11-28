@@ -64,11 +64,11 @@ void receive() {
         free(upload);upload=nullptr;used=0;uploadOk=false;
         uploadId=strtoul(web->arg("id").c_str(),nullptr,10);
         String kind=web->arg("kind");
-        uploadLayer=kind=="icon"?ArtLayer::Icon:ArtLayer::Background;
+        if (!parseArtLayer(kind,uploadLayer)) return;
         uploadSource=strtoul(web->arg("source").c_str(),nullptr,10);
         auto *sheet=getSheet(uploadId);
-        uploadLimit=uploadLayer==ArtLayer::Icon?iconLimit:backgroundLimit;
-        if (sheet && (kind=="background" || (kind=="icon" && uploadSource && uploadSource==iconSource(sheet->avatar))))
+        uploadLimit=uploadLayer==ArtLayer::Background?backgroundLimit:iconLimit;
+        if (sheet && (uploadLayer!=ArtLayer::Icon || (uploadSource && uploadSource==iconSource(sheet->avatar))))
             upload=static_cast<uint8_t *>(ps_malloc(uploadLimit));
         uploadOk=upload!=nullptr;
     } else if (u.status==UPLOAD_FILE_WRITE && uploadOk) {
@@ -104,6 +104,12 @@ const char *resetCharacterBackground(uint32_t id) {
     artworkChanged();
     return nullptr;
 }
+const char *restoreLinkedPortrait(uint32_t id) {
+    if (!getSheet(id)) return "Unknown character";
+    if (!removeCustomPortrait(id)) return "Could not remove custom portrait.";
+    artworkChanged();
+    return nullptr;
+}
 void photoPoll() {
     Preview done{};
     if (busy && xQueueReceive(results,&done,0)==pdTRUE) {clearPreview();cached=done;busy=false;usedAt=millis();}
@@ -115,12 +121,30 @@ void photoRoutes(WebServer &s) {
     s.on("/avatar",HTTP_POST,[] {
         if (!onAP()) {web->send(403);return;}
         const auto *sheet=getSheet(uploadId);
-        bool ok=upload && uploadOk && sheet && (uploadLayer==ArtLayer::Background || uploadSource==iconSource(sheet->avatar)) &&
+        bool ok=upload && uploadOk && sheet && (uploadLayer!=ArtLayer::Icon || uploadSource==iconSource(sheet->avatar)) &&
                 saveArtwork(uploadId,uploadLayer,upload,used,uploadSource);
         free(upload);upload=nullptr;uploadOk=false;used=0;
         if (ok) artworkChanged();
         web->send(ok?200:422,"text/plain",ui::tr(ok?"Artwork saved":"Check image dimensions, size and selected character."));
     },receive);
+    s.on("/avatar/saved",HTTP_GET,[] {
+        if (!onAP()) {web->send(403);return;}
+        const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
+        ArtLayer layer;
+        if (!getSheet(id) || !parseArtLayer(web->arg("kind"),layer) || layer==ArtLayer::Icon) {web->send(404);return;}
+        size_t size=0;
+        auto *image=readSavedArtwork(id,layer,size);
+        if (!image) {web->send(404);return;}
+        web->sendHeader("Cache-Control","no-store");
+        web->send_P(200,"image/jpeg",reinterpret_cast<const char *>(image),size);
+        free(image);
+    });
+    s.on("/avatar/restore-portrait",HTTP_POST,[] {
+        if (!onAP()) {web->send(403);return;}
+        const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
+        const char *error=restoreLinkedPortrait(id);
+        web->send(error?400:200,"text/plain",ui::tr(error?error:"Portrait reset to default."));
+    });
     s.on("/avatar/reset",HTTP_POST,[] {
         if (!onAP()) {web->send(403);return;}
         uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);

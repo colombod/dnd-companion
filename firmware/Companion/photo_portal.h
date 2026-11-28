@@ -15,3 +15,4 @@ struct IconPreview {
 };
 IconPreview profileIconPreview(uint32_t id, uint32_t expectedSource);
 const char *resetCharacterBackground(uint32_t id);
+const char *restoreLinkedPortrait(uint32_t id);

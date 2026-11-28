@@ -6,7 +6,7 @@ export function usbSettingsApi(session, translate = text => text) {
   const saved = message => text(translate(message));
 
   async function upload(id, kind, source, blob) {
-    const limit = kind === "background" ? 40960 : kind === "icon" ? 12288 : 0;
+    const limit = kind === "background" ? 40960 : ["icon","portrait"].includes(kind) ? 12288 : 0;
     if (!(blob instanceof Blob) || !blob.size || blob.size > limit) throw Error(translate("Image could not fit the dial."));
     const bytes = new Uint8Array(await blob.arrayBuffer());
     let hash = 2166136261;
@@ -28,6 +28,26 @@ export function usbSettingsApi(session, translate = text => text) {
     return saved("Artwork saved");
   }
 
+  async function savedImage(id, kind) {
+    const limit = kind === "background" ? 40960 : kind === "portrait" ? 12288 : 0;
+    if (!limit) throw Error(translate("Saved artwork unavailable."));
+    let offset = 0, token, size;
+    const chunks = [];
+    do {
+      const reply = await ask("art.saved", {id, kind, offset, token});
+      if (!Number.isInteger(reply.size) || reply.size < 1 || reply.size > limit ||
+          !Number.isInteger(reply.token) || reply.token <= 0 || reply.offset !== offset ||
+          (offset && (reply.token !== token || reply.size !== size))) throw Error(translate("Artwork transfer expired."));
+      token = reply.token;
+      size = reply.size;
+      const data = Uint8Array.from(atob(reply.data), c => c.charCodeAt(0));
+      if (!data.length || data.length > 1536 || offset + data.length > size) throw Error(translate("Artwork transfer expired."));
+      chunks.push(data);
+      offset += data.length;
+    } while (offset < size);
+    return new Response(new Blob(chunks, {type:"image/jpeg"}));
+  }
+
   return async function request(path, options = {}) {
     const url = new URL(path, "https://dial.invalid");
     const params = url.searchParams;
@@ -37,6 +57,9 @@ export function usbSettingsApi(session, translate = text => text) {
       if (url.pathname.startsWith("/avatar") && session.identity.artwork !== 1) {
         return text(translate("Update the dial firmware for USB artwork."), 409);
       }
+      if ((url.pathname === "/avatar/saved" || url.pathname === "/avatar/restore-portrait" || params.get("kind") === "portrait") &&
+          session.identity.portraitEditing !== true) return text(translate("Update the dial firmware to edit portraits."), 409);
+      if (url.pathname === "/avatar/saved") return await savedImage(Number(params.get("id")), params.get("kind"));
       if (url.pathname === "/avatar/source") {
         const fields = {id:Number(params.get("id")), source:Number(params.get("source"))};
         if (params.has("offset")) fields.offset = Number(params.get("offset"));
@@ -60,6 +83,7 @@ export function usbSettingsApi(session, translate = text => text) {
         "/wifi/scan":["scan","Scanning nearby networks."], "/language":["language","OK"],
         "/picker/art":["picker","Picker appearance saved."], "/character":["add","Links queued on the dial."],
         "/character/edit":["edit","Checking the replacement link."], "/character/remove":["remove","Character removed."],
+        "/avatar/restore-portrait":["art.restorePortrait","Portrait reset to default."],
         "/review":["review","Decision saved."], "/avatar/reset":["art.reset","Background removed."],
       }[url.pathname];
       if (!route) return text("", 404);

@@ -318,7 +318,7 @@ static void render() {
         lv_obj_set_style_bg_color(frame,lv_color_hex(0x22303d),0);
         lv_obj_set_style_bg_opa(frame,LV_OPA_COVER,0);
         lv_obj_clear_flag(frame,LV_OBJ_FLAG_SCROLLABLE);
-        const auto *icon=s.avatar[0]?iconFor(s.id):nullptr;
+        const auto *icon=iconFor(s.id,iconSource(s.avatar));
         if (icon) {
             auto *img=lv_img_create(frame);
             lv_img_set_src(img,icon);
@@ -525,6 +525,7 @@ String libraryStatus() {
         row.add(hasBackground(library.records[i].id));
         row.add(iconCurrent(library.records[i].id,source));
         row.add(source);
+        row.add(hasCustomPortrait(library.records[i].id));
     }
     auto pending = doc["jobs"].to<JsonArray>();
     for (int i = 0; i < jobCount; i++) {
