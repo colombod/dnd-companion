@@ -13,6 +13,14 @@ python3 -m http.server 8771 --bind 127.0.0.1 --directory .build/player-guide-pre
 
 Preview pages use the working copy and visibly identify the development build. The **USB installer** link opens the combined cable check, factory installer and preserving USB migration flow. It serves pinned first-install assets for the supported factory demo. The configuration page identifies compatible running dials and can pulse the selected unit. Both transports use the same controls in `firmware/phone/`. The USB page checks firmware capabilities before enabling artwork. The factory route checks for one returning USB device while the other authorized ports remain connected. It verifies the board and factory signatures before offering a two-pass recovery download. The current kit installs release 0.1.8 directly. A healthy first boot must report build e4a9e8b38. The build verifies the pinned Espressif library and release files on download. Run the USB checks against the same packaged files with <code>COMPANION_USB_SITE=.build/player-guide-preview/usb node --test tools/check_usb*.mjs</code>. The English manual covers the dial's English, Italian and Spanish language settings.
 
+## Artwork in the illustrated setup guide
+
+The phone and USB screenshots use the same compiled controls and a fictional druid named Birch. Her portrait is a guide fixture. The firmware uses each player's own saved images. The shared layout is in `firmware/phone/setup.css`. Open a character to see the saved portrait and background, then capture the same row at desktop and phone widths.
+
+[Birch portrait](birch-portrait.jpg) was generated with OpenAI ImageGen and resized to a 360-pixel JPEG for the guide. The setup page made the 128-pixel crop shown in the screenshots. Generation prompt:
+
+> Original square character portrait for the D&D Companion player manual. Birch is an older female woodland druid with umber skin, short silver curls, hazel eyes and a weathered moss-green hood fastened with a small copper leaf. Straight-on head and shoulders, face centered in the middle third, sculpted light on the eyes, restrained gouache brushwork, dark quiet forest background. The face must read clearly in a 128-pixel round crop. No lettering, UI, border or logos.
+
 ## Publish a qualified release's guide
 
 1. Set **Settings → Pages → Source → GitHub Actions**. Put the guide workflow on the default branch before cutting the release. The `github-pages` environment can keep its default-branch deployment restriction. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

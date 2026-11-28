@@ -59,6 +59,7 @@ def build_site(output):
         shutil.copyfile(ROOT / "guide" / source, output / Path(source).name)
     for source, name in [("pool-total.png","dice-tray.png"), ("picker-empty.png","character-picker.png")]:
         shutil.copyfile(ROOT / "docs/screens/guide" / source, output / name)
+    shutil.copyfile(ROOT / "firmware/phone/setup.css", output / "setup-form.css")
     write_usb_settings(ROOT, output)
     copy_first_install(output / "firmware", build)
     shutil.copyfile(ROOT / "docs/screens/art/dragon-eye.jpg", output / "dragon-eye.jpg")

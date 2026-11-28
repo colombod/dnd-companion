@@ -131,7 +131,9 @@ void photoRoutes(WebServer &s) {
         if (!onAP()) {web->send(403);return;}
         const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
         ArtLayer layer;
-        if (!getSheet(id) || !parseArtLayer(web->arg("kind"),layer) || layer==ArtLayer::Icon) {web->send(404);return;}
+        const auto *sheet=getSheet(id);
+        if (!sheet || !parseArtLayer(web->arg("kind"),layer) ||
+            (layer==ArtLayer::Icon && !iconCurrent(id,iconSource(sheet->avatar)))) {web->send(404);return;}
         size_t size=0;
         auto *image=readSavedArtwork(id,layer,size);
         if (!image) {web->send(404);return;}

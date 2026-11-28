@@ -1,6 +1,13 @@
 // Adapt the shared setup form's local routes to the selected USB session.
 // No character links, artwork or credentials are sent to the guide host.
 export function usbSettingsApi(session, translate = text => text) {
+  let artTransfers = Promise.resolve();
+  // Each dial has one snapshot and one staging buffer. Keep whole transfers in order.
+  function transfer(run) {
+    const next = artTransfers.then(run);
+    artTransfers = next.catch(() => {});
+    return next;
+  }
   const ask = (op, fields) => session.request(op, fields);
   const text = (message, status = 200) => new Response(message, {status});
   const saved = message => text(translate(message));
@@ -29,7 +36,7 @@ export function usbSettingsApi(session, translate = text => text) {
   }
 
   async function savedImage(id, kind) {
-    const limit = kind === "background" ? 40960 : kind === "portrait" ? 12288 : 0;
+    const limit = kind === "background" ? 40960 : ["portrait","icon"].includes(kind) ? 12288 : 0;
     if (!limit) throw Error(translate("Saved artwork unavailable."));
     let offset = 0, token, size;
     const chunks = [];
@@ -59,7 +66,7 @@ export function usbSettingsApi(session, translate = text => text) {
       }
       if ((url.pathname === "/avatar/saved" || url.pathname === "/avatar/restore-portrait" || params.get("kind") === "portrait") &&
           session.identity.portraitEditing !== true) return text(translate("Update the dial firmware to edit portraits."), 409);
-      if (url.pathname === "/avatar/saved") return await savedImage(Number(params.get("id")), params.get("kind"));
+      if (url.pathname === "/avatar/saved") return await transfer(() => savedImage(Number(params.get("id")), params.get("kind")));
       if (url.pathname === "/avatar/source") {
         const fields = {id:Number(params.get("id")), source:Number(params.get("source"))};
         if (params.has("offset")) fields.offset = Number(params.get("offset"));
@@ -72,7 +79,7 @@ export function usbSettingsApi(session, translate = text => text) {
         return new Response(data);
       }
       if (options.method !== "POST") return text("", 405);
-      if (url.pathname === "/avatar") return await upload(Number(params.get("id")), params.get("kind"), Number(params.get("source")), body.get("image"));
+      if (url.pathname === "/avatar") return await transfer(() => upload(Number(params.get("id")), params.get("kind"), Number(params.get("source")), body.get("image")));
       const fields = Object.fromEntries(body || []);
       if ("id" in fields) fields.id = Number(fields.id);
       if ("reuse" in fields) fields.reuse = fields.reuse === "1";

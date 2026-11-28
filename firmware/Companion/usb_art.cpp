@@ -29,7 +29,9 @@ bool addChunk(JsonDocument &reply,const uint8_t *data,size_t size) {
 }
 const char *readChunk(const JsonDocument &request,JsonDocument &reply,uint32_t id) {
     ArtLayer layer;
-    if (!getSheet(id) || !parseArtLayer(request["kind"] | "",layer) || layer==ArtLayer::Icon)
+    const auto *sheet=getSheet(id);
+    if (!sheet || !parseArtLayer(request["kind"] | "",layer) ||
+        (layer==ArtLayer::Icon && !iconCurrent(id,iconSource(sheet->avatar))))
         return "Saved artwork unavailable.";
     const size_t offset=request["offset"] | 0u;
     if (!request["offset"].is<uint32_t>()) return "Invalid image offset.";

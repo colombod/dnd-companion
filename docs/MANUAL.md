@@ -4,11 +4,13 @@
 
 **Start at the character sheet.** Tap **Dice** at the lower edge of the portrait whenever you want a handful of dice. Swipe sideways or turn the ring to change the two shortcuts beside it. A right swipe on a detail screen takes you back one step.
 
-| First pair | Second pair | Third pair | Fourth pair | Fifth pair |
-| --- | --- | --- | --- | --- |
-| **Checks** · **Saves** | **Spells** · **Actions** | **Magic** · **Rest** | **Health** · **Effects** | **Pack** · **Turn** |
-
-Swipe **up** on the sheet to open Health from any pair. Jump to [Pack and Purse](#use-your-pack-and-purse), [Turn](#track-your-turn), [HP and death saves](#hit-points-death-saves-and-stabilization), [roll reminders](#received-roll-effects), [phone setup](#set-up-at-the-table), [the dice tray](#build-a-dice-pool), [casting](#cast-a-spell), or [the Forge Artificer](#playing-a-forge-artificer). To see what the engine handles for your character’s books, open [rulebooks and expansions](RULES.md#rulebooks-and-expansions).
+| Turn the ring to reach | On the sheet |
+| --- | --- |
+| Checks and Saves | Choose a skill, ability check or saving throw. |
+| Spells and Actions | Open your spellbook or use an attack. |
+| Magic and Rest | Spend class resources or preview a rest. |
+| Health and Effects | Adjust hit points or track a roll reminder. Swipe up from any pair for Health. |
+| Pack and Turn | Use an item or track your actions this turn. |
 
 The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the dial screens using example characters. Other play screens were captured on the dial. Phone illustrations show the English setup with example data. Your own sheet supplies the totals and available options.
 
@@ -80,7 +82,7 @@ For a weapon attack, mark **Action** for the Attack action or **Reaction** for a
 
 ## Choose a language
 
-Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. Both setup pages also offer **Language** under **Dial preferences**. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
+Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. Both setup pages also offer **Language** in **Dial preferences**. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
 
 ## Which D&D Beyond characters work?
 
@@ -89,24 +91,24 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 ## Set up from a computer over USB
 
 1. Plug the powered dial into the computer with a USB data cable. Open [USB setup](../usb/setup.html) in desktop Chrome or Edge and click **Choose dial**. Select the Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close other serial monitors first.
-2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code beside **USB connected** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Click **Scan nearby** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
-3. Paste individually accessible D&D Beyond links under **Your characters** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. Use the **Portrait** and **Background** controls in that character’s row to change the artwork. [Edit or restore the pictures](#profile-icon-and-alternate-background).
+2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code under **USB dial code** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
+3. Paste individually accessible D&D Beyond links under **Your characters → Add character** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. The open row previews the saved portrait and background. Use the controls beneath either picture to change it. [Edit or restore the pictures](#profile-icon-and-alternate-background).
 4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
 
-![USB setup with an expanded character, saved network status and dial preferences. Browser preview with simulated data.](screens/guide/desktop-setup.png)
+![USB setup with Birch’s portrait, background and the table Wi-Fi connection. Illustrated with an example character.](screens/guide/desktop-setup.png)
 
 ![Round crop preview with a game illustration, zoom control and Use crop button in the USB setup page.](screens/guide/usb-art-crop.png)
 
 ## Set up at the table
 
-1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
+1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **2 · Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
-3. In **Your characters**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
+3. Open **Your characters → Add character**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
 4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe down on the character sheet to return to Characters.
 
-| 1 · Start at the bottom rim | 2 · Open setup on your phone |
+| 1 · Join dial Wi-Fi | 2 · Open setup on your phone |
 | --- | --- |
-| ![Empty picker with Phone setup curved along the bottom of the dial](screens/guide/picker-empty.png) | ![Second QR screen labeled Open setup with Done at the bottom](screens/guide/setup-page.png) |
+| ![First QR screen labeled 1 · Join dial Wi-Fi](screens/guide/setup-join.png) | ![Second QR screen labeled 2 · Open setup with Done at the bottom](screens/guide/setup-page.png) |
 | Tap **Phone setup** and scan the join code on **your own dial**. | Once connected, scan the **second** code on that same dial to open setup in your browser. |
 
 | 3 · Connect the dial to table Wi-Fi | 4 · Add the character |
@@ -129,7 +131,7 @@ Open **Your characters** in either **Phone setup** or **USB setup** and expand t
 | Return to the profile picture | Choose **Use D&D Beyond portrait**. The current cached icon works offline. If the linked picture has changed, keep setup open while the dial fetches it over Wi-Fi. A character with no linked picture offers **Use character initial**. |
 | The illustration behind the face | Under **Background**, choose **Upload background**, **Replace background**, **Reframe background**, or **Remove background**. You can also attach a background when adding a single link. |
 
-![Character artwork controls for an illustrative hero in the browser, with separate portrait and background actions.](screens/guide/character-art-edit.png)
+![Birch’s cropped portrait and full-screen background, each shown above its replace and reframe controls.](screens/guide/character-art-edit.png)
 
 A sheet refresh preserves your custom portrait and background for that character. Both work offline. The centered portrait is a **128 × 128 JPEG, up to 12 KiB**. The full-screen background is a **360 × 360 JPEG, up to 40 KiB**. You can choose an original image up to 16 MiB. The dial stores the finished crop. To include pixels outside a saved crop, choose **Replace** and select the original again.
 

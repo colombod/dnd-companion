@@ -86,5 +86,8 @@
   "Custom portrait saved.": {"it": "Ritratto personalizzato salvato.", "es": "Retrato personalizado guardado."},
   "Saved artwork unavailable.": {"it": "Immagine salvata non disponibile.", "es": "La imagen guardada no está disponible."},
   "Remove character": {"it": "Rimuovi personaggio", "es": "Quitar personaje"},
-  "Finish editing the current image first.": {"it": "Completa prima la modifica dell’immagine in corso.", "es": "Termina primero de editar la imagen actual."}
+  "Finish editing the current image first.": {"it": "Completa prima la modifica dell’immagine in corso.", "es": "Termina primero de editar la imagen actual."},
+  "Add character": {"it": "Aggiungi personaggio", "es": "Añadir personaje"},
+  "Custom background": {"it": "Sfondo personalizzato", "es": "Fondo personalizado"},
+  "Dial illustration": {"it": "Illustrazione del dispositivo", "es": "Ilustración del dial"}
 }

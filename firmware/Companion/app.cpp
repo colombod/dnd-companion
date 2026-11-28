@@ -97,10 +97,11 @@ static bool redraw = true, wasOnline;
 static String networkName;
 static lv_obj_t *railLabel;
 static Page statusReturn=Page::Picker;
-static constexpr dial::Capsule wifiSwitch{180,122,192,44};
+static constexpr dial::Capsule wifiSwitch{180,112,192,44};
 static const char *wifiNotice=nullptr;
 const Sheet *getSheet(uint32_t id) { int i=library.find(id);return i>=0?&library.records[i]:nullptr; }
-void artworkChanged() {redraw=true;}
+static uint32_t artworkRevision;
+void artworkChanged() {++artworkRevision;redraw=true;}
 bool setDisplayLanguage(const String &code){
     if(!ui::setLanguage(code.c_str()))return false;
     redraw=true;
@@ -140,17 +141,22 @@ static bool phoneJoined, showPageCode;
 static void setupQR() {
     bool url = showPageCode;
     String payload = url ? "http://192.168.4.1/" : "WIFI:T:WPA;S:" + accessName + ";P:" + accessPassword + ";;";
-    arcText(url?ui::tr("Open setup"):ui::tr("Pair your phone"),ArcLabel::PlayTitle,gold);
+    arcText(ui::tr(url?"2 · Open setup":"1 · Join dial Wi-Fi"),ArcLabel::PlayTitle,gold);
     auto *quiet = lv_obj_create(lv_scr_act());
     lv_obj_remove_style_all(quiet);
     lv_obj_set_pos(quiet, 79, 61);
     lv_obj_set_size(quiet, 202, 202);
+    lv_obj_set_style_radius(quiet, 10, 0);
     lv_obj_set_style_bg_color(quiet, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(quiet, LV_OPA_COVER, 0);
     auto *qr = lv_qrcode_create(quiet, 166, lv_color_black(), lv_color_white());
     if (qr && lv_qrcode_update(qr, payload.c_str(), payload.length()) == LV_RES_OK) lv_obj_center(qr);
-    else textAt(url ? "192.168.4.1" : accessName, 145, 198, &lv_font_montserrat_20, ink);
-    textAt(url ? ui::tr("Scan to add character links") : ui::tr("Scan to join the dial"), 270, 259, &lv_font_montserrat_14, paper);
+    else {
+        if(qr)lv_obj_del(qr);
+        textAt(url ? String("192.168.4.1") : accessName, 139, 194, &lv_font_montserrat_18, ink);
+        if(!url)textAt(accessPassword,174,194,&lv_font_montserrat_18,ink);
+    }
+    textAt(url ? "192.168.4.1" : ui::tr("Scan with your phone"), 269, 259, &lv_font_montserrat_14, paper);
     returnArc(ui::tr("Done  •  Library"));
 }
 static String syncLabel(const Sheet &s) {
@@ -237,19 +243,20 @@ static void render() {
     if (page==Page::Device) {
         arcText(ui::tr("Device status"),ArcLabel::PlayTitle,gold);
         String wifi=WiFi.isConnected()?networkName:String(ui::tr(networkEnabled()?"Wi-Fi offline":"Wi-Fi off"));
-        textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,79,242,&lv_font_montserrat_18,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
+        textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,65,243,&lv_font_montserrat_20,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
         const char *action=networkEnabled()?"Turn Wi-Fi off":"Turn Wi-Fi on";
         bool busy=fetching || ota::busy();
         wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
         const char *source=power=="USB"?"USB connected":power=="External"?"External power":power=="Power ?"?"Power unclear":"Battery power";
-        String powerTitle=ui::tr(source);
-        if (power=="USB") powerTitle+="  ·  "+String(dialCode());
-        textAt(powerTitle,155,288,&lv_font_montserrat_20,paper);
-        railLabel=textAt(String(ui::tr("Supply rail"))+" "+String(railMillivolts()/1000.0,2)+" V",183,280,&lv_font_montserrat_14,teal);
-        if (power=="USB" || power=="External") textAt(ui::tr("Charging status unavailable"),205,280,&lv_font_montserrat_14,paper);
-        dial::Capsule{112,253,120,44}.draw(ui::tr("Language"),ink,gold);
-        dial::Capsule{248,253,120,44}.draw(ui::tr("Firmware"),ink,gold);
+        if(power=="USB"){
+            textAt(ui::tr("USB dial code"),139,265,&lv_font_montserrat_14,teal);
+            textAt(dialCode(),157,264,&lv_font_montserrat_28,paper);
+        }else textAt(ui::tr(source),151,276,&lv_font_montserrat_20,paper);
+        railLabel=textAt(String(ui::tr("Supply rail"))+" "+String(railMillivolts()/1000.0,2)+" V",191,268,&lv_font_montserrat_14,teal);
+        if (power=="USB" || power=="External") textAt(ui::tr("Charging status unavailable"),211,276,&lv_font_montserrat_14,paper);
+        dial::Capsule{112,253,120,44}.draw(ui::tr("Language"),paper,0x25393f);
+        dial::Capsule{248,253,120,44}.draw(ui::tr("Firmware"),paper,0x25393f);
         returnArc(statusReturn==Page::Picker?ui::tr("Back to library"):ui::tr("Back to sheet"));
         return;
     }
@@ -505,6 +512,7 @@ String libraryStatus() {
     else doc["networkMessage"]=String(ui::tr(net.c_str()));
     doc["language"]=ui::code();
     doc["pickerArt"]=library.pickerArt();
+    doc["artworkRevision"]=artworkRevision;
     if (reviewTicket) {
         auto review=doc["review"].to<JsonObject>();
         review["ticket"]=reviewTicket;

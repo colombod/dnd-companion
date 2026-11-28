@@ -13,7 +13,14 @@
   <header class="masthead">
     <div class="mast-inner">
       <a class="brand" href="${prefix}index.html"><img src="${prefix}dragon-eye.jpg" alt="" width="42" height="42"><span>D&amp;D Companion</span></a>
-      <nav aria-label="Guide navigation">$nav<a class="usb-link" href="${prefix}usb/index.html">USB installer</a></nav>
+      <details class="guide-menu" open><summary>Guide menu</summary><nav aria-label="Guide navigation">$nav<a class="usb-link" href="${prefix}usb/index.html">USB installer</a></nav></details>
+      <script>
+        const menu = document.querySelector(".guide-menu");
+        const narrow = matchMedia("(max-width: 58rem)");
+        function fitMenu() { menu.open = !narrow.matches; }
+        fitMenu(); narrow.addEventListener("change",fitMenu);
+        menu.addEventListener("keydown",event => { if (narrow.matches && event.key === "Escape") { menu.open = false; menu.querySelector("summary").focus(); } });
+      </script>
     </div>
   </header>
   <main id="main">$body</main>

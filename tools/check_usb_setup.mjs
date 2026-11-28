@@ -155,3 +155,36 @@ test("reading a saved crop checks the selected character, layer and snapshot acr
   changed=true;assert.equal((await read()).status,409);
   assert.equal((await api("/avatar/saved?id=15&kind=unrecognized")).status,409);
 });
+
+test("simultaneous character previews finish their snapshots before an upload starts", async () => {
+  const payload = Buffer.alloc(1537, 48);
+  const session = artSession((op, fields) => {
+    if (op === "art.saved") {
+      if (fields.offset) assert.equal(fields.token, fields.id);
+      return {token:fields.id, size:payload.length, offset:fields.offset,
+        data:payload.subarray(fields.offset, fields.offset + 1536).toString("base64")};
+    }
+    if (op === "art.begin") return {token:45};
+    if (op === "art.part") return {received:1};
+    assert.equal(op, "art.finish");
+    return {};
+  });
+  session.identity.portraitEditing = true;
+  const api = usbSettingsApi(session);
+  const form = new FormData();
+  form.set("image", new Blob(["x"]));
+  const [icon, background, upload] = await Promise.all([
+    api("/avatar/saved?id=17&kind=icon"),
+    api("/avatar/saved?id=18&kind=background"),
+    api("/avatar?id=18&kind=portrait", {method:"POST", body:form}),
+  ]);
+  for (const response of [icon, background]) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), payload);
+  }
+  assert.equal(upload.status, 200);
+  assert.deepEqual(session.calls.map(([op, fields]) => [op, fields.id]), [
+    ["art.saved",17], ["art.saved",17], ["art.saved",18], ["art.saved",18],
+    ["art.begin",18], ["art.part",undefined], ["art.finish",undefined],
+  ]);
+});

@@ -4,18 +4,19 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>USB setup · D&amp;D Companion</title>
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./setup.mjs"></script>
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./setup-form.css"><script type="module" src="./setup.mjs"></script>
 </head>
 <body><a class="skip" href="#usb-settings">Skip to USB setup</a>
 <header class="mast"><nav aria-label="Main navigation"><a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">D&amp;D Companion</a><a href="./index.html" data-label="USB installer">USB installer</a></nav></header>
 <main class="setup"><header class="scene"><div class="scene-copy"><h1 data-label="Set up your dial">Set up your dial</h1>
-<p data-label="Connect once to manage Wi-Fi, characters and artwork. On 0.1.8, open Phone setup on the dial.">Connect once to manage Wi-Fi, characters and artwork. On 0.1.8, open Phone setup on the dial.</p></div><div class="dial" aria-hidden="true"><img src="./character-picker.png" width="180" height="180" alt=""></div></header>
-<div class="setup-content" id="usb-settings"><section class="setup-card"><h2 id="connection-heading" data-label="Connect your dial">Connect your dial</h2><div class="setup-buttons">
+<p data-label="Manage your characters, artwork and table Wi-Fi.">Manage your characters, artwork and table Wi-Fi.</p></div></header>
+<div class="setup-content" id="usb-settings"><section class="setup-card connection-card"><h2 id="connection-heading" data-label="Connect your dial">Connect your dial</h2><div class="setup-buttons">
   <button id="open" disabled data-label="Choose dial">Choose dial</button><button id="close" class="text-button" hidden data-label="Disconnect">Disconnect</button>
   </div><p id="identity" role="status">Open this page in desktop Chrome or Edge.</p>
+  <p id="phone-route"><span data-label="Firmware 0.1.8 uses phone setup.">Firmware 0.1.8 uses phone setup.</span> <a href="../index.html#setup" data-label="Setup by phone">Setup by phone</a></p>
   <section id="match" hidden>
     <h2 data-label="Is this your dial?">Is this your dial?</h2><p id="roster"></p>
-    <p data-label="Match the code on the top status arc, or pulse the dial to identify it.">Match the code on the top status arc, or pulse the dial to identify it.</p>
+    <p data-label="Tap the dial’s top status arc to see its USB code. You can also identify it by touch with Pulse this dial.">Tap the dial’s top status arc to see its USB code. You can also identify it by touch with Pulse this dial.</p>
     <button id="pulse" class="quiet" type="button" data-label="Pulse this dial">Pulse this dial</button><button id="use" type="button" data-label="Use this dial">Use this dial</button><p id="pulse-result" role="status"></p>
   </section>
   </section>

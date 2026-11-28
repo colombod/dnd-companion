@@ -72,30 +72,23 @@ input::file-selector-button{border:0;border-radius:.2rem;background:#33484c;colo
 
 .setup-card li strong{font-weight:600;overflow-wrap:anywhere}.row-actions{display:flex;flex-wrap:wrap;gap:.2rem}.setup h2 + .setup-buttons{margin-top:.75rem}.setup #match h2{font-size:1.75rem}.setup #match{border-top:1px solid var(--rule);padding-top:1rem}.setup #match button,.setup #scan{margin-top:.8rem}.setup details.setup-card{padding:1rem 1.3rem}
 
-.setup-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start}
-.setup-form>section,.setup-form>label{min-width:0;padding:clamp(1rem,2.5vw,1.6rem);background:var(--panel);border:1px solid var(--rule);border-radius:.65rem}
-.setup-form>p,.setup-form>#review,.setup-form>.characters{grid-column:1/-1}
-.setup-form h2,.setup-form dialog h2{font-size:clamp(1.75rem,3vw,2.4rem);margin-bottom:.7rem}
-.setup-form details{margin:0;border:0;padding:0}.setup-form summary{font-family:var(--serif);font-size:1.85rem;line-height:1.2}
-.setup-form img,.setup-form canvas{max-width:100%}.setup-form label{display:block;margin:.75rem 0}
-.setup-form button{margin:.3rem .25rem .2rem 0}.setup-form li button,.setup-form .alt{background:transparent;color:var(--paper);border-color:#596968}
-.setup-form ul{list-style:none;padding:0}.setup-form li{padding:.7rem 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
-.setup-form li small{display:block;color:var(--muted)}.setup-form select,.setup-form textarea{max-width:100%}
-.setup-form dialog{width:min(28rem,92vw);max-height:90dvh;background:var(--ink);color:var(--paper);border:1px solid var(--rule);border-radius:.7rem;padding:1.4rem}
-.setup-form dialog::backdrop{background:#051018d9}.setup-form canvas{display:block;touch-action:none;border-radius:50%;margin:auto;width:min(35vh,70vw,300px)}
-.setup-form #message:not(:empty){position:sticky;bottom:1rem;padding:.65rem 1rem;background:#274239;border-radius:.4rem}
-@media(max-width:44rem){.setup-form{grid-template-columns:minmax(0,1fr)}}
-
-.setup-form{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-areas:"status status" "review review" "characters sidebar" "feedback feedback"}
-.setup-sidebar{grid-area:sidebar;display:grid;gap:1rem}.setup-sidebar>section{padding:clamp(1rem,2.5vw,1.6rem);background:var(--panel);border:1px solid var(--rule);border-radius:.65rem}
-.setup-form #wifi{grid-area:status;margin:0;color:var(--mint)}
-.setup-form #review{grid-area:review}.setup-form .characters{grid-area:characters}
-.setup-form #message{grid-area:feedback;margin:0}.setup-form #message:empty{display:none}
-.setup-form #library summary{font:inherit;color:var(--paper);padding:.4rem .1rem}
-.setup-form #library summary strong{font:1.45rem var(--serif)}.setup-form #library summary small{margin-left:1.1rem}
-.setup-form .character-actions{display:flex;flex-wrap:wrap;gap:.2rem;margin:.45rem 0}
-@media(max-width:44rem){.setup-form{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "review" "sidebar" "characters" "feedback"}}
-
-#library fieldset{min-width:0;margin:.65rem 0;padding:.45rem .7rem .65rem;border:1px solid #546260;border-radius:.4rem}
-#library legend{font-weight:600;padding:0 .35rem}#library fieldset small{display:block;margin:0 0 .4rem}
-#library summary .edit-character{float:right;margin:.25rem 0 0 .5rem;color:#b9cdc7;font:500 .85rem system-ui}
+/* Keep the connection identity in reach without repeating the welcome screen. */
+.setup:has(#settings:not([hidden])) .scene { display:none; }
+.setup:has(#settings:not([hidden])) .connection-card {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:.25rem 1rem;
+  background:transparent; border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:0 0 1.1rem;
+}
+.setup:has(#settings:not([hidden])) .connection-card h2 { font-size:1.7rem; }
+.setup:has(#settings:not([hidden])) .connection-card #identity { grid-column:1; margin:0; font-size:.88rem; }
+.setup:has(#settings:not([hidden])) .connection-card .setup-buttons { grid-column:2; grid-row:1/3; margin:0; }
+.setup:has(#settings:not([hidden])) #phone-route { display:none; }
+.setup #compatibility { color:var(--gold); margin:0; }
+.setup .scene { background-position:center 56%; }
+.hardware-note img { width:8.6rem; }
+@media(max-width:32rem) {
+  .setup:has(#settings:not([hidden])) .connection-card { grid-template-columns:1fr; }
+  .setup:has(#settings:not([hidden])) .connection-card .setup-buttons { grid-row:3; grid-column:1; }
+  .hardware-note img { float:none; width:7.6rem; }
+}
+.mast nav .brand { margin-right:auto; }
+#phone-route { font-size:.91rem; }

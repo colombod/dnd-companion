@@ -211,9 +211,12 @@ def main():
         archive = (f'<details><summary>Earlier firmware guides</summary><ul class="version-list">{links}</ul></details>'
                    if links else "")
         home = Template((GUIDE / "home.html").read_text()).substitute(
-            first=first, label=label, version=Path(first).name.removeprefix("v"), highlight=escape(highlight), archive=archive)
+            first=first, label=label,
+            usb_setup_link=('<a href="usb/setup.html">Configure over USB</a>'
+                            if 'id="set-up-from-a-computer-over-usb"' in (output / first / "index.html").read_text() else ""),
+            version=Path(first).name.removeprefix("v"), highlight=escape(highlight), archive=archive)
         page(output / "index.html", "", "Player guide", home,
-             '<a href="#at-the-table">Play</a><a href="#hardware">Hardware</a>')
+             '<a href="#setup">Setup</a><a href="#at-the-table">Play</a><a href="#hardware">Hardware</a>')
         (output / ".nojekyll").touch()
         check_links(output)
         if dest.exists():

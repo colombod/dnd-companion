@@ -1,22 +1,20 @@
-<!doctype html><html lang="{{lang}}"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{{html:Dial setup}}</title>
-<style>
-:root{color-scheme:dark;font:17px system-ui;background:#111521;color:#f0e7d6}body{max-width:32rem;margin:auto;padding:1rem 1.3rem 4rem}
-h1,h2{font-family:Georgia,serif}h1{font-size:2.5rem;margin:.6em 0 .15em}h2{font-size:1.55rem;color:#e4c791}
-section{border-top:1px solid #554b41;margin-top:1.6em}label,textarea,input,select{display:block}textarea,input,select{box-sizing:border-box;width:100%;border:1px solid #645c59;border-radius:.4em;background:#191e2a;color:inherit;padding:.7em;margin:.35em 0 .8em;font:inherit}
-button{border:0;background:#e4c791;color:#171921;border-radius:2em;padding:.65em 1.2em;font:inherit;margin:.2em .35em .2em 0}
-li button,.alt{background:transparent;border:1px solid #786953;color:#eed9b1;font-size:.9em}small,.muted{color:#b6c7c7}
-ul{list-style:none;padding:0}li{padding:.45em 0}li small{display:block;margin:.15em 0}summary{cursor:pointer;padding:1em 0}
-input[type=checkbox]{display:inline;width:auto}.inline{margin-bottom:.7em}dialog{border:1px solid #786953;border-radius:1em;width:min(80vw,24rem);background:#191e2a;color:inherit}
-#crop canvas{display:block;width:min(65vw,36vh,300px);height:auto;border-radius:50%;touch-action:none;margin:auto;background:#111521}
-[hidden]{display:none!important}
-#crop{max-height:90dvh;overflow:auto}#crop input[type=range]{padding:0}
-
-#library fieldset{min-width:0;margin:.65rem 0;padding:.45rem .7rem .65rem;border:1px solid #546260;border-radius:.4rem}
-#library legend{font-weight:600;padding:0 .35rem}#library fieldset small{display:block;margin:0 0 .4rem}
-#library summary .edit-character{float:right;margin:.25rem 0 0 .5rem;color:#b9cdc7;font:500 .85rem system-ui}
-</style><h1>{{html:Dial setup}}</h1><div id="player-setup">{{controls}}</div>
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10191e">
+<title>{{html:Dial setup}} · D&amp;D Companion</title>
+<link rel="stylesheet" href="/setup.css">
+</head>
+<body class="phone-portal">
+<main class="phone-shell">
+<header class="phone-header"><p>D&amp;D Companion</p><h1>{{html:Dial setup}}</h1></header>
+<div id="player-setup" class="setup-form">{{controls}}</div>
+</main>
 <script>
 {{controller}}
 mountSettings(document.getElementById("player-setup"),window.fetch.bind(window),document.documentElement.lang,()=>location.reload());
-</script></html>
+</script>
+</body>
+</html>

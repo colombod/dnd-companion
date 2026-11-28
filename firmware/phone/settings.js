@@ -4,7 +4,15 @@ const el=id=>root.querySelector("#"+id);let state={},first=true,requestNumber=0,
 const make=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
 const btn=(title,fn)=>{const b=make('button',title);b.type='button';b.onclick=fn;return b};
 function changed(key,value){const str=JSON.stringify(value);if(last[key]===str)return false;last[key]=str;return true}
-async function post(path,fields={}){try{const r=await requestSetup(path,{method:'POST',body:new URLSearchParams(fields)});
+const message=el('message');
+let messageOwner=0;
+function placeMessage(id=0){
+ messageOwner=Number(id)||0;
+ const entry=root.querySelector('details[data-character="'+messageOwner+'"]');
+ if(entry && entry.open)entry.insertBefore(message,entry.querySelector('.remove-character'));
+ else el('messageHome').append(message);
+}
+async function post(path,fields={},owner=fields.id){placeMessage(owner);try{const r=await requestSetup(path,{method:'POST',body:new URLSearchParams(fields)});
 el('message').textContent=await r.text();await update();return r.ok}catch{el('message').textContent={{js:Reconnect to the dial and try again.}};return false}}
 function setArtBusy(busy){
  artBusy=busy;
@@ -13,6 +21,103 @@ function setArtBusy(busy){
 }
 function artButton(label,action){const control=btn(label,action);control.dataset.artwork='';control.disabled=artBusy;return control}
 function edit(id,name){el('editId').value=id;el('editName').textContent=name;el('editURL').value='https://www.dndbeyond.com/characters/'+id;el('editor').showModal()}
+// Previews are local JPEGs. A closed character row never requests an image.
+const previewUrls=new Set();
+let previewGeneration=0;
+function clearPreviews(){
+ ++previewGeneration;
+ for(const url of previewUrls)URL.revokeObjectURL(url);
+ previewUrls.clear();
+}
+async function previewImage(entry,frame,id,kind){
+ const generation=previewGeneration;
+ if(!entry.open || !frame || frame.dataset.started)return;
+ frame.dataset.started='1';
+ try{
+  const response=await requestSetup('/avatar/saved?id='+id+'&kind='+kind,{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const blob=await response.blob();
+  if(stopped || generation!==previewGeneration || !entry.isConnected)return;
+  const url=URL.createObjectURL(blob);previewUrls.add(url);frame.src=url;
+  await frame.decode();
+  if(stopped || generation!==previewGeneration || !entry.isConnected)return;
+  frame.hidden=false;
+  const sample=entry.querySelector(kind==='background'?'.background-sample':'.portrait-sample');
+  if(sample){sample.src=url;sample.hidden=false;}
+ }catch{delete frame.dataset.started}
+}
+function artworkImage(parent,kind){
+ const image=document.createElement('img');image.className=kind;image.alt='';image.hidden=true;parent.append(image);return image;
+}
+function renderLibrary(s){
+ const library=el('library');
+ const expanded=new Set(Array.from(library.querySelectorAll('details[open]'),item=>item.dataset.character));
+ const focused=document.activeElement,focusRow=focused?.closest('[data-character]')?.dataset.character;
+ const focusText=focusRow && focused.tagName==='BUTTON'?focused.textContent:null;
+ clearPreviews();
+ const rows=s.library.map(([name,detail,id,hasAvatar,background,cached,source,customPortrait])=>{
+  const li=document.createElement('li'),entry=document.createElement('details'),summary=document.createElement('summary');
+  entry.dataset.character=String(id);entry.open=expanded.has(String(id));li.append(entry);
+  const seal=make('span','');seal.className='character-seal';seal.setAttribute('aria-hidden','true');
+  const backdrop=artworkImage(seal,'seal-background');
+  const face=make('span',Array.from(name.trim())[0]||'·');face.className='seal-face';seal.append(face);
+  const portrait=artworkImage(face,'seal-portrait');
+  const heading=make('span','');heading.className='character-name';heading.append(make('strong',name),make('small',detail));
+  summary.append(seal,heading);entry.append(summary);
+  const previews=()=>{
+   if(messageOwner===id)placeMessage(messageOwner);
+   if(!portraitEditing || !entry.open)return;
+   if(customPortrait || (cached && hasAvatar && s.artworkRevision!==undefined))
+    previewImage(entry,portrait,id,customPortrait?'portrait':'icon');
+   if(background)previewImage(entry,backdrop,id,'background');
+  };
+  entry.addEventListener('toggle',previews);
+  if(entry.open)queueMicrotask(previews);
+  if(!id)return li;
+  const actions=make('div','');actions.className='character-actions';
+  const manage=btn({{js:Edit link}},()=>edit(id,name));
+  const check=btn({{js:Check for sheet update}},()=>post('/character',{link:'https://www.dndbeyond.com/characters/'+id},id));
+  actions.append(check,manage);entry.append(actions);
+  if(artwork){
+   const layers=make('div','');layers.className='art-layers';entry.append(layers);
+   const group=(title,sourceLabel)=>{
+    const field=document.createElement('fieldset');field.append(make('legend',title));
+    if(sourceLabel)field.append(make('small',sourceLabel));layers.append(field);return field;
+   };
+   const portraitTools=group({{js:Portrait}},customPortrait?{{js:Custom portrait}}:hasAvatar?{{js:D&D Beyond portrait}}:{{js:Character initial}});
+   artworkImage(portraitTools,'portrait-sample');
+   if(portraitEditing){
+    portraitTools.append(artButton(customPortrait?{{js:Replace portrait}}:{{js:Upload portrait}},()=>chooseArtwork(id,'portrait')));
+    if(customPortrait){
+     portraitTools.append(artButton({{js:Reframe portrait}},()=>editSaved(id,'portrait')));
+     const reset=artButton(hasAvatar?{{js:Use D&D Beyond portrait}}:{{js:Use character initial}},()=>{
+      if(confirm({{js:Remove the custom portrait for }}+name+'?')){
+       tried.delete(id+'/'+source);post('/avatar/restore-portrait',{id});
+      }
+     });reset.className='text-action';portraitTools.append(reset);
+    }
+   }
+   if(hasAvatar && !customPortrait)portraitTools.append(artButton({{js:Refresh profile icon}},()=>remoteArt(id,source)));
+   const back=group({{js:Background}},background?{{js:Custom background}}:{{js:Dial illustration}});
+   artworkImage(back,'background-sample');
+   back.append(artButton(background?{{js:Replace background}}:{{js:Upload background}},()=>chooseArtwork(id,'background')));
+   if(background){
+    if(portraitEditing)back.append(artButton({{js:Reframe background}},()=>editSaved(id,'background')));
+    const remove=artButton({{js:Remove background}},()=>{if(confirm({{js:Remove the background for }}+name+'?'))post('/avatar/reset',{id})});
+    remove.className='text-action';back.append(remove);
+   }
+  }
+  const remove=btn({{js:Remove character}},()=>{if(confirm({{js:Remove }}+name+{{js: from this dial?}}))post('/character/remove',{id})});
+  remove.className='remove-character';entry.append(remove);return li;
+ });
+ if(library.contains(message))el('messageHome').append(message);
+ library.replaceChildren(...rows);placeMessage(messageOwner);
+ if(focusRow){
+  const entry=rows.map(row=>row.firstElementChild).find(row=>row.dataset.character===focusRow);
+  const destination=entry && (Array.from(entry.querySelectorAll('button')).find(b=>b.textContent===focusText)||entry.querySelector('summary'));
+  destination?.focus({preventScroll:true});
+ }
+}
 async function update(){const request=++requestNumber;try{const r=await requestSetup('/status',{cache:'no-store'});if(!r.ok)throw Error();const s=await r.json();if(stopped || request!==requestNumber)return;state=s;
 for(const [id,,finished] of s.jobs){
  if(finished && !s.library.some(row=>row[2]===Number(id)))waitingPhotos.delete(Number(id));
@@ -20,45 +125,13 @@ for(const [id,,finished] of s.jobs){
 const artworkPending=artBusy || waitingPhotos.size>0 || !!root.querySelector("dialog[open]");
 language.disabled=changingLanguage || artworkPending;
 if(s.language && s.language!==lang && !language.disabled){reload(s.language);return}
+el('wifi').dataset.online=String(!!s.online);
 el('wifi').textContent=s.online?{{js:Connected to }}+s.network:{{js:Dial offline. Choose table Wi-Fi to fetch sheets.}};
-el('netmsg').textContent=s.networkMessage||'';if(first){el('network').open=!s.online;first=false}
+el('netmsg').textContent=s.networkMessage||'';if(first){el('network').open=!s.online;root.classList.toggle('needs-network',!s.online);
+if(!s.online)root.insertBefore(root.querySelector('.setup-sidebar'),root.querySelector('.characters'));
+el('add-panel').open=!s.library.length;first=false}
 if(changed('pickerArt',s.pickerArt))el('pickerArt').value=s.pickerArt;
-if(changed('library',s.library)){
-const expanded=new Set(Array.from(el('library').querySelectorAll('details[open]'),item=>item.dataset.character));
-el('library').replaceChildren(...s.library.map(([name,detail,id,hasAvatar,background,cached,source,customPortrait])=>{
-const li=document.createElement('li'),entry=document.createElement('details'),summary=document.createElement('summary');
-entry.dataset.character=String(id);entry.open=expanded.has(String(id));
-const hint=make('span',{{js:Edit character}});hint.className='edit-character';
-summary.append(make('strong',name));if(id)summary.append(hint);summary.append(make('small',detail));entry.append(summary);li.append(entry);
-const actions=document.createElement('div');actions.className='character-actions';entry.append(actions);
-if(id)actions.append(btn({{js:Check for sheet update}},()=>post('/character',{link:'https://www.dndbeyond.com/characters/'+id})),btn({{js:Edit link}},()=>edit(id,name)),btn({{js:Remove character}},()=>{if(confirm({{js:Remove }}+name+{{js: from this dial?}}))post('/character/remove',{id})}));
-if(id && artwork){
- const group=(title,sourceLabel)=>{
-  const field=document.createElement('fieldset'),legend=make('legend',title);field.append(legend);
-  if(sourceLabel)field.append(make('small',sourceLabel));entry.append(field);return field;
- };
- const portrait=group({{js:Portrait}},customPortrait?{{js:Custom portrait}}:hasAvatar?{{js:D&D Beyond portrait}}:{{js:Character initial}});
- if(portraitEditing){
-  portrait.append(artButton(customPortrait?{{js:Replace portrait}}:{{js:Upload portrait}},()=>chooseArtwork(id,'portrait')));
-  if(customPortrait){
-   portrait.append(artButton({{js:Reframe portrait}},()=>editSaved(id,'portrait')));
-   portrait.append(artButton(hasAvatar?{{js:Use D&D Beyond portrait}}:{{js:Use character initial}},()=>{
-    if(confirm({{js:Remove the custom portrait for }}+name+'?')){
-     tried.delete(id+'/'+source);post('/avatar/restore-portrait',{id});
-    }
-   }));
-  }
- }
- if(hasAvatar && !customPortrait)portrait.append(artButton({{js:Refresh profile icon}},()=>remoteArt(id,source)));
- const back=group({{js:Background}},'');
- back.append(artButton(background?{{js:Replace background}}:{{js:Upload background}},()=>chooseArtwork(id,'background')));
- if(background){
-  if(portraitEditing)back.append(artButton({{js:Reframe background}},()=>editSaved(id,'background')));
-  back.append(artButton({{js:Remove background}},()=>{if(confirm({{js:Remove the background for }}+name+'?'))post('/avatar/reset',{id})}));
- }
-}
-return li}));
-}
+if(changed('library',[s.library,s.artworkRevision]))renderLibrary(s);
 if(changed('jobs',s.jobs))el('jobs').replaceChildren(...s.jobs.map(([id,msg])=>make('li',id+' · '+msg)));
 el('join').disabled=wifiBusy||s.enabled===false|| (!!s.connecting&&!s.automaticJoin);el('store').disabled=wifiBusy;
 if(changed('saved',[s.saved,s.connecting||'',s.enabled,s.automaticJoin,wifiBusy]))el('saved').replaceChildren(...s.saved.map(ssid=>{const li=make('li',ssid);
@@ -76,7 +149,10 @@ if(changed('nearby',s.nearby)){const select=el('nearby'),prev=select.value;selec
 el('scan').disabled=s.enabled===false||wifiBusy||s.scanning||!!s.connecting;el('scan').textContent=s.scanning?{{js:Scanning…}}:{{js:Scan nearby networks}};
 el('review').hidden=!s.review;if(s.review){el('before').textContent={{js:On your dial: }}+s.review.before;el('after').textContent={{js:From Beyond: }}+s.review.after;el('revision').textContent=s.review.revision?{{js:Source updated }}+s.review.revision:''}
 processArt(s);
-}catch{if(request===requestNumber)el('wifi').textContent={{js:Reconnect to the dial and try again.}}}}
+}catch{
+ if(stopped || request!==requestNumber)return;
+ const status=el('wifi');status.dataset.online='false';status.textContent={{js:Reconnect to the dial and try again.}};
+}}
 async function wifiPost(path,fields={}){
  if(wifiBusy)return false;
  wifiBusy=true;++requestNumber;
@@ -133,12 +209,12 @@ async function cropArtwork(file,kind){
  return accepted?jpeg(canvas,portrait?12288:40960):null;
 }
 async function sendArt(id,blob,kind,source=0){
- el('message').textContent={{js:Saving artwork…}};
+ placeMessage(id);message.textContent={{js:Saving artwork…}};
  const body=new FormData();body.append('image',blob,kind+'.jpg');
  const r=await requestSetup('/avatar?id='+id+'&kind='+kind+'&source='+source,{method:'POST',body});
- if(!r.ok)throw Error(await r.text());el('message').textContent=kind==='portrait'?{{js:Custom portrait saved.}}:kind==='icon'?{{js:Profile icon saved.}}:{{js:Background saved on the dial.}};
+ if(!r.ok)throw Error(await r.text());delete last.library;el('message').textContent=kind==='portrait'?{{js:Custom portrait saved.}}:kind==='icon'?{{js:Profile icon saved.}}:{{js:Background saved on the dial.}};
 }
-async function remoteArt(id,source){if(artBusy || stopped)return;setArtBusy(true);tried.add(id+'/'+source);el('message').textContent={{js:Fetching profile icon…}};
+async function remoteArt(id,source){if(artBusy || stopped)return;setArtBusy(true);tried.add(id+'/'+source);placeMessage(id);el('message').textContent={{js:Fetching profile icon…}};
  try{const base='/avatar/source?id='+id+'&source='+source;let size=0;for(let poll=0;poll<100 && !stopped;poll++){const r=await requestSetup(base,{cache:'no-store'});if(r.status===202){await new Promise(res=>setTimeout(res,600));continue}if(!r.ok)throw Error(await r.text());size=Number(await r.text());break}
  if(!size||size>4194304)throw Error({{js:Profile icon unavailable.}});const parts=[];
  for(let offset=0;offset<size && !stopped;){const r=await requestSetup(base+'&offset='+offset,{cache:'no-store'});if(r.status!==200)throw Error({{js:Icon transfer interrupted}});const part=await r.blob();if(!part.size)throw Error({{js:Icon transfer interrupted}});parts.push(part);offset+=part.size}
@@ -151,7 +227,7 @@ async function processArt(s){if(stopped || !artwork || artBusy)return;for(const 
  if(!customPortrait&&s.online&&hasAvatar&&!cached&&!tried.has(id+'/'+source)){remoteArt(id,source);return;}}}
 async function editArtwork(id,kind,getImage){
  if(artBusy || stopped)return;
- setArtBusy(true);
+ placeMessage(id);setArtBusy(true);
  try{
   const file=await getImage();
   if(stopped)return;
@@ -205,7 +281,7 @@ el('apply').onclick=()=>decide('1');el('keep').onclick=()=>decide('0');el('addPh
 update();
 const timer=setInterval(update,2000);
 return ()=>{
- stopped=true;clearInterval(timer);waitingPhotos.clear();
+ stopped=true;clearPreviews();clearInterval(timer);waitingPhotos.clear();
  for(const dialog of root.querySelectorAll('dialog[open]'))dialog.close('cancel');
 };
 }

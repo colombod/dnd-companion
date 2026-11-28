@@ -22,7 +22,8 @@ def prepare_languages(root, sketch, write):
             for _, row in sorted(entries.items()))
     write(sketch / "messages.inc", "".join("    {" + row + "},\n" for row in rows))
 
-    pages = []
+    style = (root / "firmware/phone/setup.css").read_text()
+    pages = [f'static const char phone_css[] PROGMEM = R"STYLE({style})STYLE";\n']
     for lang in LANGUAGES:
         shell, markup, controller = render_setup(root, lang)
         html = shell.replace("{{controls}}", markup).replace("{{controller}}", controller)

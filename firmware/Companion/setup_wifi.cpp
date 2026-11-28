@@ -58,6 +58,11 @@ void wifiBegin() {
         server.sendHeader("Cache-Control","no-store");
         server.send_P(200, "text/html; charset=utf-8", phonePage());
     });
+    server.on("/setup.css", HTTP_GET, [] {
+        if (!fromSetupNetwork()) return;
+        server.sendHeader("Cache-Control","no-cache");
+        server.send_P(200, "text/css; charset=utf-8", phone_css);
+    });
     server.on("/status", HTTP_GET, [] {
         if (!fromSetupNetwork()) return;
         server.sendHeader("Cache-Control", "no-store");

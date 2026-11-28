@@ -722,5 +722,9 @@
   "Could not remove custom portrait.": {"it": "Impossibile rimuovere il ritratto personalizzato.", "es": "No se pudo quitar el retrato personalizado."},
   "Portrait reset to default.": {"it": "Ritratto predefinito ripristinato.", "es": "Retrato predeterminado restablecido."},
   "Saved artwork unavailable.": {"it": "Immagine salvata non disponibile.", "es": "La imagen guardada no está disponible."},
-  "Artwork transfer expired.": {"it": "Trasferimento immagine scaduto.", "es": "La transferencia de la imagen ha caducado."}
+  "Artwork transfer expired.": {"it": "Trasferimento immagine scaduto.", "es": "La transferencia de la imagen ha caducado."},
+  "1 · Join dial Wi-Fi": {"it": "1 · Collegati al Wi-Fi", "es": "1 · Conéctate al dial"},
+  "2 · Open setup": {"it": "2 · Apri impostazioni", "es": "2 · Abre los ajustes"},
+  "Scan with your phone": {"it": "Scansiona con il telefono", "es": "Escanea con tu móvil"},
+  "USB dial code": {"it": "Codice USB del dispositivo", "es": "Código USB del dial"}
 }
