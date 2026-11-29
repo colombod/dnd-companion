@@ -1,8 +1,9 @@
-import {openSetup} from "./setup-port.mjs";
+import {dialFilter, findDials, openSetup} from "./setup-port.mjs";
 import {usbSettingsApi} from "./settings-api.mjs";
 
 const byId = id => document.getElementById(id);
 const choose = byId("open"), close = byId("close"), settings = byId("settings");
+const browse = byId("browse"), found = byId("found"), use = byId("use");
 const supported = !!navigator.serial && window.isSecureContext;
 const localeModules = {
   en: () => import("./settings-en.mjs"),
@@ -29,8 +30,10 @@ function clearForm() {
 function disconnected() {
   ++generation;
   clearForm(); session = null;
-  choose.hidden = false; choose.disabled = !supported; close.hidden = true; byId("match").hidden = true;
-  byId("pulse-result").textContent = ""; byId("roster").textContent = "";
+  found.replaceChildren(); found.hidden = true;
+  choose.hidden = browse.hidden = false; choose.disabled = browse.disabled = !supported; close.hidden = true; byId("match").hidden = true;
+  byId("pulse-result").textContent = "";
+  use.disabled = false;
   byId("connection-heading").textContent = translate("Connect your dial");
   showIdentity(translate("Dial disconnected."));
 }
@@ -59,31 +62,87 @@ async function showForm(target, code) {
 async function initialize() {
   const {selected, ui} = await language(navigator.language.split("-")[0]);
   localizeShell(selected, ui);
-  choose.disabled = !supported;
-  showIdentity(translate(supported ? "Select the dial’s USB port. If the names match, select the row that reappears when you reconnect it." : "Open this page in desktop Chrome or Edge."));
+  choose.disabled = browse.disabled = !supported;
+  showIdentity(translate(supported ? "Find previously connected dials, or choose a USB port for a new dial." : "Open this page in desktop Chrome or Edge."));
+}
+function dialLabel({dial, version, build}) {
+  return translate("Dial") + " " + dial + " · Firmware " + version + " · Build " + build;
+}
+function clearChoices() {
+  found.replaceChildren(); found.hidden = true;
+  choose.disabled = browse.disabled = true;
+  return ++generation;
+}
+async function selectDial(port, attempt, expected) {
+  let target;
+  try {
+    target = await openSetup(port, () => { if (target && session === target) disconnected(); });
+    if (generation !== attempt) { await target.close(); return; }
+    if (expected && expected.dial !== target.identity.dial) {
+      await target.close();
+      throw Error(translate("The dial changed. Find dials again."));
+    }
+    session = target;
+    showIdentity(dialLabel(target.identity));
+    byId("connection-heading").textContent = translate("Connected dial");
+    choose.hidden = browse.hidden = true; close.hidden = false;
+    byId("match").hidden = false;
+    byId("pulse").focus();
+  } catch (error) {
+    if (generation === attempt) showIdentity(error.message);
+  } finally {
+    if (generation === attempt) choose.disabled = browse.disabled = false;
+  }
 }
 choose.onclick = async () => {
-  choose.disabled = true;
-  const attempt = ++generation;
+  const attempt = clearChoices();
+  showIdentity(translate("Looking for dials…"));
   try {
-    const port = await navigator.serial.requestPort({filters:[{usbVendorId:0x303a,usbProductId:0x1001}]});
-    const target = await openSetup(port, () => {if (attempt === generation) disconnected();});
-    session = target;
-    const state = await target.request("status");
-    const {selected, ui} = await language(state.language);
-    if (session !== target) return;
-    localizeShell(selected,ui);
-    const {version, build, dial} = target.identity;
-    showIdentity("Dial "+dial+" · Firmware "+version+" · Build "+build);
-    byId("connection-heading").textContent = translate("Connected dial");
-    byId("roster").textContent = state.library.map(row => row[0]).join(" · ") || translate("Empty character library");
-    choose.hidden = true; close.hidden = false; byId("match").hidden = false;
-    byId("use").onclick = () => {if(session === target) showForm(target,state.language);};
+    const candidates = await findDials(await navigator.serial.getPorts());
+    if (generation !== attempt) return;
+    showIdentity(translate(candidates.length ? "Choose the code shown on your dial." : "No available dials found. Choose a USB port or close other serial tools and try again."));
+    for (const {port, identity} of candidates) {
+      const row = document.createElement("button");
+      row.type = "button"; row.className = "quiet";
+      const code = document.createElement("strong"), build = document.createElement("small");
+      code.textContent = translate("Dial") + " " + identity.dial;
+      build.textContent = "Firmware " + identity.version + " · Build " + identity.build;
+      row.append(code, build);
+      row.onclick = () => selectDial(port, clearChoices(), identity);
+      found.append(row);
+    }
+    found.hidden = !candidates.length;
+    found.firstElementChild?.focus();
   } catch (error) {
-    if (session) await session.close();
-    showIdentity(error.name === "NotFoundError" ? translate("No port selected.") : error.message);
-    choose.disabled = !supported;
+    if (generation === attempt) showIdentity(error.message);
+  } finally {
+    if (generation === attempt) choose.disabled = browse.disabled = false;
   }
+};
+browse.onclick = async () => {
+  const attempt = clearChoices();
+  try {
+    const port = await navigator.serial.requestPort({filters:[dialFilter]});
+    if (attempt === generation) await selectDial(port, attempt);
+  } catch (error) {
+    if (generation === attempt) showIdentity(error.name === "NotFoundError" ? translate("No port selected.") : error.message);
+  } finally {
+    if (generation === attempt) choose.disabled = browse.disabled = false;
+  }
+};
+if (supported) navigator.serial.addEventListener("disconnect", () => {
+  if (!session && (!found.hidden || choose.disabled)) disconnected();
+});
+use.onclick = async () => {
+  const target = session;
+  if (!target || use.disabled) return;
+  use.disabled = true;
+  try {
+    const state = await target.request("status");
+    if (session === target) await showForm(target, state.language);
+  } catch (error) {
+    if (session === target) showIdentity(error.message);
+  } finally { if (session === target) use.disabled = false; }
 };
 close.onclick = () => session?.close();
 byId("pulse").onclick = async () => {

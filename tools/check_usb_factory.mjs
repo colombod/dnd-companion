@@ -56,7 +56,12 @@ test("built release kit writes verified ranges only and preserves NVS, filesyste
   assert.equal(parts[0].subarray(176,208).toString("hex").slice(0,9),buildId);
   const bad=parts.map(p=>p.slice());bad[0]=Buffer.from(parts[0]);bad[0][8]^=1;
   await assert.rejects(writeFactory(dev,mac,bad,()=>{},release));assert.deepEqual(dev.writes,[]);
-  await writeFactory(dev,mac,parts,()=>{},release);
+  const originalHash = md5(before);
+  dev.memory[0x9001] ^= 1;
+  await assert.rejects(writeFactory(dev,mac,parts,()=>{},release,originalHash), /since the recovery backup/);
+  assert.deepEqual(dev.writes, []);
+  dev.memory[0x9001] ^= 1;
+  await writeFactory(dev,mac,parts,()=>{},release,originalHash);
   assert.deepEqual(dev.writes,[0x10000,0x8000,0xe000,0]);
   for(const [a,b] of [[0x9000,0xe000],[0x310000,flashBytes]])assert.deepEqual(dev.memory.subarray(a,b),before.subarray(a,b));
 });
@@ -119,5 +124,98 @@ test("a factory dial can return with a new Chrome port handle while another ESP 
   } finally {
     if (prior === undefined) delete globalThis.document;
     else globalThis.document = prior;
+  }
+});
+
+test("factory backup uses one file picker, verifies the saved bytes, and supports Downloads", async t => {
+  const {factoryControls} = await import("../usb/factory-ui.mjs");
+  const release = {version:"0.1.10", buildId:"123456789", size:1024, md5:"0".repeat(32),
+    sha256:"a".repeat(64), kitSha256:"b".repeat(64)};
+  const dev = device();
+  let picker, headings, contents, opened, saves, aborts, failRelease, downloaded, nodes;
+  let mode, earliestPicker;
+  const port = {getInfo: () => ({usbVendorId:0x303a, usbProductId:0x1001})};
+  const oldDocument = globalThis.document;
+  const oldPicker = globalThis.showSaveFilePicker;
+  t.after(() => {
+    if (oldDocument) globalThis.document = oldDocument; else delete globalThis.document;
+    if (oldPicker) globalThis.showSaveFilePicker = oldPicker; else delete globalThis.showSaveFilePicker;
+  });
+  t.mock.method(globalThis, "fetch", async () => ({ok:!failRelease, json:async () => release}));
+  t.mock.method(URL, "createObjectURL", blob => { downloaded = blob; return "blob:fixture"; });
+  // Download URLs live for a minute in the browser. No real timers or file downloads in this fixture.
+  const originalTimer = globalThis.setTimeout;
+  t.mock.method(globalThis, "setTimeout", (fn, ms, ...rest) => ms === 60000 ? 0 : originalTimer(fn,ms,...rest));
+  async function prepare(scenario) {
+    mode = scenario; contents = new Blob(mode === "nonempty" ? ["keep this file"] : []);
+    opened = saves = aborts = 0; failRelease = false; downloaded = null; headings = []; nodes = new Map();
+    const element = id => {
+      if (!nodes.has(id)) nodes.set(id, {});
+      return nodes.get(id);
+    };
+    globalThis.document = {getElementById:element, createElement:() => ({click() {}})};
+    picker = async () => {
+      opened++;
+      assert.equal(earliestPicker, true);
+      if (mode === "cancel") throw new DOMException("Cancelled", "AbortError");
+      if (mode === "denied") throw new DOMException("Blocked", "SecurityError");
+      return {
+        getFile:async () => contents,
+        async createWritable() { return {
+          async write(bytes) {
+            saves++;
+            if (mode === "interrupted") throw Error("Disk full");
+            contents = new Blob([mode === "corrupt" ? new Uint8Array(flashBytes) : bytes]);
+          },
+          async close() {}, async abort() { aborts++; }
+        }; }
+      };
+    };
+    globalThis.showSaveFilePicker = mode === "fallback" ? undefined : picker;
+    const controls = factoryControls({choose:{}, show:h=>headings.push(h), connectedPorts:async()=>[port],
+      withRom:async (_,fn)=>fn(dev)});
+    controls.begin(port,[port]);controls.lost(port);await controls.arrived(port);
+    await element("hardware").onclick();
+    assert.equal(headings.at(-1),"Save a recovery copy");
+    return element;
+  }
+  async function save(el) {
+    earliestPicker = true;
+    const task = el("backup").onclick();
+    earliestPicker = false;
+    await task;
+  }
+  for (const mode of ["cancel","nonempty","interrupted","corrupt","native","retry","fallback","denied"]) {
+    await t.test(mode, async () => {
+      const el = await prepare(mode);
+      failRelease = mode === "retry";
+      await save(el);
+      if (mode === "denied") await save(el);
+      assert.equal(opened, mode === "fallback" ? 0 : 1);
+      if (mode === "fallback" || mode === "denied") {
+        assert.equal(el("recovery-label").hidden,false);
+        assert.equal(el("first-install").hidden,true);
+        el("recovery-file").files=[new Blob(["wrong"])];
+        await el("recovery-file").onchange();
+        assert.equal(el("first-install").hidden,true);
+        el("recovery-file").files=[downloaded];
+        await el("recovery-file").onchange();
+      }
+      if (mode === "retry") {
+        assert.equal(el("retry-release").hidden,false);
+        failRelease=false; await el("retry-release").onclick();
+        assert.equal(opened,1); assert.equal(saves,1);
+      }
+      if (["native","retry","fallback","denied"].includes(mode)) {
+        assert.equal(el("first-install").hidden,false);
+        assert.equal(headings.at(-1),"Ready to replace the factory demo");
+      } else {
+        assert.equal(el("first-install").hidden,true);
+        assert.equal(headings.at(-1), mode === "cancel" ? "Save cancelled" : "Backup incomplete");
+        if (mode === "cancel" || mode === "nonempty") assert.equal(saves,0);
+        if (mode === "interrupted") assert.equal(aborts,1);
+      }
+      assert.deepEqual(dev.writes,[]);
+    });
   }
 });

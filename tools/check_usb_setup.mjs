@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {openSetup} from "../usb/setup-port.mjs";
+import {findDials, openSetup} from "../usb/setup-port.mjs";
 
 const identity={board:"waveshare-esp32-s3-knob-touch-lcd-1.8",protocol:1,dial:"6AF104",version:"0.1.9",build:"abc123abc"};
 function fixture(handler) {
@@ -29,6 +29,20 @@ function fixture(handler) {
     unplug(){source.close();}
   };
 }
+test("discovery releases two matching dials and skips busy, silent and unrelated ports", async () => {
+  const dial = id => fixture(() => ({...identity,dial:id}));
+  const first = dial("A12345"), second = dial("B12345"), silent = fixture(() => null);
+  const busy = {async open(){throw Error("Port in use");}};
+  const other = {getInfo:() => ({usbVendorId:1}), async open(){assert.fail("unrelated port opened");}};
+  for (const p of [first, second, silent, busy]) p.getInfo = () => ({usbVendorId:0x303a,usbProductId:0x1001});
+  const results = await findDials([first,silent,busy,other,second], 20);
+  assert.deepEqual(results.map(r => r.identity.dial), ["A12345","B12345"]);
+  for (const p of [first,second,silent]) {
+    assert.equal(p.closed,true);
+    assert.deepEqual(p.requests.map(r => r.op),["hello"]);
+  }
+});
+
 test("identifies the selected dial, matches split replies and serializes simultaneous requests",async()=>{
   const port=fixture(r=>r.op==="hello"?identity:r.op==="status"?{library:[["Lúna"]]}:{});
   const session=await openSetup(port);assert.deepEqual(session.identity,identity);
@@ -187,4 +201,52 @@ test("simultaneous character previews finish their snapshots before an upload st
     ["art.saved",17], ["art.saved",17], ["art.saved",18], ["art.saved",18],
     ["art.begin",18], ["art.part",undefined], ["art.finish",undefined],
   ]);
+});
+
+test("the shipped setup page reads characters only after Use on the matched dial", async t => {
+  const {resolve} = await import("node:path");
+  const {pathToFileURL} = await import("node:url");
+  const first = fixture(() => ({...identity,dial:"A12345"}));
+  let secondCode = "B12345";
+  const second = fixture(r => r.op === "hello" ? {...identity,dial:secondCode} : {error:"status requested"});
+  for (const port of [first, second]) port.getInfo = () => ({usbVendorId:0x303a,usbProductId:0x1001});
+  const serial = new EventTarget();
+  serial.getPorts = async () => [first,second];
+  serial.requestPort = async () => second;
+  const elements = new Map();
+  function element() {
+    return {children:[], hidden:true, focus(){}, append(...nodes){this.children.push(...nodes);},
+      replaceChildren(){this.children=[];}, get firstElementChild(){return this.children[0];}};
+  }
+  const doc = {documentElement:{}, querySelectorAll:()=>[], createElement:element, getElementById(id){
+    if (!elements.has(id)) elements.set(id,element());
+    return elements.get(id);
+  }};
+  for (const [name,value] of Object.entries({document:doc,window:{isSecureContext:true},navigator:{serial,language:"en"}})) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis,name);
+    Object.defineProperty(globalThis,name,{value,configurable:true});
+    t.after(()=>{if(previous) Object.defineProperty(globalThis,name,previous);else delete globalThis[name];});
+  }
+  const get = doc.getElementById;
+  const site = process.env.COMPANION_USB_SITE || ".build/usb-site";
+  await import(pathToFileURL(resolve(site,"setup.mjs")).href);
+  await get("open").onclick();
+  assert.equal(get("found").children.length,2);
+  const stale = get("found").children[1];
+  secondCode="C12345";
+  await stale.onclick();
+  assert.equal(get("match").hidden,true);
+  assert.match(get("identity").textContent,/changed/);
+  await get("open").onclick();
+  await get("found").children[1].onclick();
+  assert.match(get("identity").textContent,/C12345/);
+  assert.equal(get("match").hidden,false);
+  await get("pulse").onclick();
+  assert.deepEqual(second.requests.map(r=>r.op),["hello","hello","hello","hello","locate"]);
+  assert.deepEqual(first.requests.map(r=>r.op),["hello","hello"]);
+  assert.equal(get("settings").hidden,true);
+  await get("use").onclick();
+  assert.equal(second.requests.at(-1).op,"status");
+  await get("close").onclick();
+  assert.equal(get("match").hidden,true);
 });

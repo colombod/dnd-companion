@@ -92,3 +92,8 @@ input::file-selector-button{border:0;border-radius:.2rem;background:#33484c;colo
 }
 .mast nav .brand { margin-right:auto; }
 #phone-route { font-size:.91rem; }
+
+.dial-list { display:grid; gap:.5rem; margin:.9rem 0; }
+.dial-list button { justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; width:100%; min-height:3.15rem; font-variant-numeric:tabular-nums; }
+.dial-list strong { letter-spacing:.04em; }
+.dial-list small { color:var(--muted); font-weight:450; }
