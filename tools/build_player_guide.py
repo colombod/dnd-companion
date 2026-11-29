@@ -151,6 +151,15 @@ def render_version(output, tag, latest_tag=None):
         chapter = (f'<header class="chapter"><div><p>{escape(label)}</p>{heading.group()}</div>'
                    f'<img src="{illustration}" width="112" height="112" alt=""></header>')
         html = chapter + html[:heading.start()] + html[heading.end():]
+        if filename == "index.html" and latest_tag == tag == "v0.1.12" and (ROOT / "firmware/VERSION").read_text().strip() == "0.1.13":
+            preview_link = '<p><a href="../../preview/v0.1.13/index.html#gesture-reference">Testing 0.1.13? Preview the new touch gestures</a></p>'
+            html = html.replace('<h2 id="gesture-reference">Gesture reference</h2>',
+                                '<h2 id="gesture-reference">Gesture reference</h2>' + preview_link)
+        if filename == "index.html" and not tag and version == "0.1.13" and latest_tag:
+            html = html.replace('<h2 id="gesture-reference">Gesture reference</h2>',
+                                '<h2 id="gesture-reference">Gesture reference</h2>'
+                                '<p>These gestures apply to the development build with upward-swipe navigation. '
+                                f'For build <code>ed128e86f</code>, use the <a href="../../guide/{latest_tag}/index.html#gesture-reference">earlier controls</a>.</p>')
         if filename == "install.html" and tag and tag == latest_tag:
             html = '<p class="archive-notice"><a href="../../usb/index.html">First install? Identify the dial and install in your browser.</a></p>' + html
         if tag and latest_tag and tag != latest_tag:
@@ -180,6 +189,14 @@ def main():
         output.mkdir()
         build_usb_checker(output / "usb", factory_release)
         guides = [render_version(output, tag, tags[0]) for tag in tags]
+        if tags[0] == "v0.1.12" and (ROOT / "firmware/VERSION").read_text().strip() == "0.1.13":
+            render_version(output, None, tags[0])
+        elif "v0.1.13" in tags:
+            dest_manual = "../../guide/v0.1.13/index.html#gesture-reference"
+            archived_preview = output / "preview/v0.1.13/index.html"
+            archived_preview.parent.mkdir(parents=True, exist_ok=True)
+            page(archived_preview, "../../", "Touch gestures · 0.1.13",
+                 f'<h1 id="gesture-reference">Touch gestures</h1><p><a href="{dest_manual}">Read the released 0.1.13 gesture guide</a>.</p>', "")
         first, label, highlight = guides[0]
         shutil.copyfile(GUIDE / "guide-hero.webp", output / "guide-hero.webp")
         shutil.copytree(GUIDE / "fonts", output / "fonts")

@@ -3,6 +3,7 @@
 #include "usb_setup.h"
 #include "ota.h"
 #include "board.h"
+#include "backlight.h"
 #include "play.h"
 #include "dice_gestures.h"
 #include "book_ui.h"
@@ -95,10 +96,53 @@ static ImportJob jobs[Library::capacity];
 static int jobCount;
 static bool redraw = true, wasOnline;
 static String networkName;
-static lv_obj_t *railLabel;
-static Page statusReturn=Page::Picker;
+static lv_obj_t *batteryLabel;
+static Page statusReturn=Page::Picker,healthReturn=Page::Sheet,reviewReturn=Page::Sheet;
+static void openReview(){
+    if(page!=Page::Review)reviewReturn=page;
+    page=Page::Review;
+}
 static constexpr dial::Capsule wifiSwitch{180,112,192,44};
+static constexpr dial::Capsule dimmer{72,205,48,48}, brighter{288,205,48,48};
+static backlight::State light;
+static unsigned savedLight;
+static uint32_t lightAdjustedAt;
+static bool lightSaveFailed;
 static const char *wifiNotice=nullptr;
+static void adjustLight(int steps) {
+    if (!light.adjust(steps)) return;
+    lightSaveFailed=false;
+    lightAdjustedAt=millis();
+    display_set_brightness(light.percent());
+    redraw=true;
+}
+static bool wakeOnly(uint32_t now) {
+    bool dimmed=light.dimmed;
+    bool consumed=light.input(now);
+    if (dimmed) display_set_brightness(light.percent());
+    return consumed;
+}
+static void updateLight(uint32_t now) {
+    if (light.idle(now)) display_set_brightness(light.percent());
+    if (light.level==savedLight || now-lightAdjustedAt<backlight::saveQuietMs) return;
+    if (ui::saveBrightness(light.level)) savedLight=light.level;
+    else {
+        light.level=savedLight;
+        lightSaveFailed=true;
+        display_set_brightness(light.percent());
+        redraw=true;
+    }
+}
+static String batteryDetail() {
+    if (onCharger()) {
+        String detail=lastBatteryPercent()<0 ? String(ui::tr("Unplug for level")) :
+                      String(ui::tr("Last on battery"))+" ~"+lastBatteryPercent()+"%";
+        if (usbHostPresent()) return String(LV_SYMBOL_CHARGE " ")+ui::tr("On charger")+"  ·  "+detail;
+        return detail;
+    }
+    String power=powerSummary();
+    return power.startsWith("~") ? String(ui::tr("Estimated level"))+"  "+power.substring(1) : String(ui::tr(power.c_str()));
+}
 const Sheet *getSheet(uint32_t id) { int i=library.find(id);return i>=0?&library.records[i]:nullptr; }
 static uint32_t artworkRevision;
 void artworkChanged() {++artworkRevision;redraw=true;}
@@ -177,7 +221,7 @@ static String syncLabel(const Sheet &s) {
 static void render() {
     redraw = false;
     auto *screen = lv_scr_act();
-    railLabel=nullptr;
+    batteryLabel=nullptr;
     lv_obj_clean(screen);
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(screen, lv_color_hex(ink), 0);
@@ -227,7 +271,7 @@ static void render() {
             dial::Capsule{180,249,192,46}.draw(ui::tr(action), ink, gold);
         }
         if (v.stage != Stage::Installing && v.stage != Stage::Restarting)
-            returnArc(ui::tr("Device status"));
+            returnArc(ui::tr(v.stage==Stage::Available || v.stage==Stage::RestorePreview?"Firmware":"Device status"));
         return;
     }
     if(page==Page::Language){
@@ -248,13 +292,15 @@ static void render() {
         bool busy=fetching || ota::busy();
         wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
-        const char *source=power=="USB"?"USB connected":power=="External"?"External power":power=="Power ?"?"Power unclear":"Battery power";
-        if(power=="USB"){
-            textAt(ui::tr("USB dial code"),139,265,&lv_font_montserrat_14,teal);
-            textAt(dialCode(),157,264,&lv_font_montserrat_28,paper);
-        }else textAt(ui::tr(source),151,276,&lv_font_montserrat_20,paper);
-        railLabel=textAt(String(ui::tr("Supply rail"))+" "+String(railMillivolts()/1000.0,2)+" V",191,268,&lv_font_montserrat_14,teal);
-        if (power=="USB" || power=="External") textAt(ui::tr("Charging status unavailable"),211,276,&lv_font_montserrat_14,paper);
+        String source=usbHostPresent()?String(ui::tr("USB dial code"))+"  "+dialCode():
+                      onCharger()?String(LV_SYMBOL_CHARGE " ")+ui::tr("On charger"):
+                      String(ui::tr(power=="Power ?"?"Power unclear":"Battery power"));
+        textAt(source,138,300,&lv_font_montserrat_18,paper);
+        batteryLabel=textAt(batteryDetail(),162,318,&lv_font_montserrat_14,teal);
+        dimmer.draw("-",light.level>backlight::minLevel?paper:teal,0x283b40);
+        brighter.draw("+",light.level<backlight::maxLevel?paper:teal,0x283b40);
+        textAt(ui::tr(lightSaveFailed?"Could not save":"Brightness"),182,174,&lv_font_montserrat_14,teal);
+        textAt(String(light.level*20)+"%",200,150,&lv_font_montserrat_20,paper);
         dial::Capsule{112,253,120,44}.draw(ui::tr("Language"),paper,0x25393f);
         dial::Capsule{248,253,120,44}.draw(ui::tr("Firmware"),paper,0x25393f);
         returnArc(statusReturn==Page::Picker?ui::tr("Back to library"):ui::tr("Back to sheet"));
@@ -286,7 +332,7 @@ static void render() {
         page=Page::Picker;
     }
     if(page==Page::Health){
-        if(library.count && library.records[library.active].id==healthui::owner()){healthui::draw(library.records[library.active]);return;}
+        if(library.count && library.records[library.active].id==healthui::owner()){healthui::draw(library.records[library.active],healthReturn==Page::Book?"Back to defenses":"Back to sheet");return;}
         page=Page::Picker;
     }
     if(page==Page::Resources){
@@ -341,14 +387,16 @@ static void render() {
         }
     }
     circle(354, 180, 0xa38759, 1);
-    String suffix;
-    if (picking) suffix+="  •  "+String(candidate+1)+"/"+String(library.count);
-    suffix+="  •  ";
+    String suffix=" · ";
     String power=powerSummary();
-    if (power=="USB") suffix+=LV_SYMBOL_USB " ";
+    if (onCharger()) suffix+=LV_SYMBOL_CHARGE " ";
     suffix+=ui::tr(power.c_str());
     arcText(connectionArc(wasOnline?networkName:String(ui::tr(networkEnabled()?"Offline":"Wi-Fi off")),suffix),ArcLabel::Status,paper);
-    if (!picking) {
+    if (picking) {
+        String position=library.count==1 ? String(ui::tr("1 saved character")) :
+                        String(ui::tr("Character"))+" "+(candidate+1)+ui::tr(" of ")+library.count;
+        arcText(position,ArcLabel::Level,gold);
+    } else {
         String stats=ui::tr("Level ")+String(s.level)+ui::tr("  •  Proficiency +")+String(dnd::proficiencyBonus(s.level));
         arcText(stats,ArcLabel::Level,gold);
     }
@@ -389,7 +437,7 @@ static void openSheet(int index) {
     bool saved = library.select(index);
     sheetPair=0;
     page = Page::Sheet;
-    if (reviewTicket && library.records[index].id==reviewOld) page=Page::Review;
+    if (reviewTicket && library.records[index].id==reviewOld) openReview();
     candidate = index;
     if (!saved) { noticeId = library.records[index].id; notice = "Selection not saved"; }
     pulse();
@@ -460,7 +508,8 @@ const char *decideReview(uint32_t ticket,bool apply) {
         jobs[i].finished=true; jobs[i].message=notice;
     }
     reviewTicket=0;
-    if (page==Page::Review || (apply && ((page==Page::Pack && packui::owner()==reviewOld) || (page==Page::Play && play::owner()==reviewOld) || (page==Page::Book && bookui::owner()==reviewOld)))) page=Page::Sheet;
+    if(page==Page::Review)page=apply?Page::Sheet:reviewReturn;
+    else if(apply && ((page==Page::Pack && packui::owner()==reviewOld) || (page==Page::Play && play::owner()==reviewOld) || (page==Page::Book && bookui::owner()==reviewOld)))page=Page::Sheet;
     if (apply) pulse();
     redraw=true;
     return nullptr;
@@ -551,19 +600,20 @@ String libraryStatus() {
 static void syncCurrent() {
     uint32_t id = library.records[library.active].id;
     if (!id) { pick(); return; }
-    if (reviewTicket && reviewOld==id) { page=Page::Review; redraw=true; return; }
+    if (reviewTicket && reviewOld==id) { openReview(); redraw=true; return; }
     const char *error = importLink(id);
     if (error) { noticeId = id; notice = error; redraw = true; }
 }
 static void gesture(int x, int y, int dx, int dy) {
-    if (page == Page::Boot) {page=library.hasSelection?Page::Sheet:Page::Picker;redraw=true;return;}
+    const auto move=dial::classifyGesture(dx,dy);
+    if(page==Page::Boot){if(move.tap){page=library.hasSelection?Page::Sheet:Page::Picker;redraw=true;}return;}
     if (page == Page::Firmware) {
         const auto stage = ota::view().stage;
         if (stage == ota::Stage::Installing || stage == ota::Stage::Restarting) return;
-        const bool tap = abs(dx) <= 18 && abs(dy) <= 18;
-        if ((dx >= 42 && dx > abs(dy)) || (tap && dial::inReturn(x,y))) {
-            ota::cancelPreview();
-            page = Page::Device;
+        const bool tap=move.tap;
+        if (move.returns(x,y)) {
+            if(stage==ota::Stage::Available || stage==ota::Stage::RestorePreview)ota::cancelPreview();
+            else page=Page::Device;
         } else if (tap && stage != ota::Stage::Available && stage != ota::Stage::RestorePreview &&
                    dial::Capsule{180,190,218,44}.contains(x,y)) {
             ota::previewRestore();
@@ -578,7 +628,7 @@ static void gesture(int x, int y, int dx, int dy) {
     if(page==Page::Health || page==Page::Pack){
         auto event=(page==Page::Pack?packui::touch:healthui::touch)(library.records[library.active],x,y,dx,dy);
         if(event==bookui::Event::Refresh)syncCurrent();
-        if(event==bookui::Event::Back)page=Page::Sheet;
+        if(event==bookui::Event::Back)page=page==Page::Health?healthReturn:Page::Sheet;
         if(event!=bookui::Event::None)redraw=true;return;
     }
     if(page==Page::Resources){
@@ -591,7 +641,7 @@ static void gesture(int x, int y, int dx, int dy) {
         auto event=bookui::touch(library.records[library.active],x,y,dx,dy);
         if(event==bookui::Event::Back)page=Page::Sheet;
         if(event==bookui::Event::Roll)page=Page::Play;
-        if(event==bookui::Event::Health){healthui::open(library.records[library.active],false);page=Page::Health;}
+        if(event==bookui::Event::Health){healthReturn=Page::Book;healthui::open(library.records[library.active],false);page=Page::Health;}
         if(event==bookui::Event::Refresh){
             if(reviewTicket)syncCurrent();
             else{const char *error=beginFetch(bookui::owner(),0,true);if(error){noticeId=bookui::owner();notice=error;}}
@@ -606,17 +656,20 @@ static void gesture(int x, int y, int dx, int dy) {
         if(event!=play::Event::None)redraw=true;
         return;
     }
-    if (abs(dx) >= 42 && abs(dx) > abs(dy)) {
-        if (page == Page::Picker) browse(dx < 0 ? 1 : -1);
-        else if(page==Page::Sheet){shiftPair(dx<0?1:-1);redraw=true;}
-        else if(dx>0 && page==Page::Language){page=Page::Device;redraw=true;}
-        else if (dx>0 && page==Page::Device) {page=statusReturn;redraw=true;}
-        else if (dx > 0) pick();
+    if (move.pageStep) {
+        if(page==Page::Picker)browse(move.pageStep);
+        else if(page==Page::Setup){showPageCode=move.pageStep>0;redraw=true;}
+        else if(page==Page::Sheet){shiftPair(move.pageStep);redraw=true;}
         return;
     }
-    if(page==Page::Sheet && dy<=-28 && -dy>=abs(dx)){healthui::open(library.records[library.active],false);page=Page::Health;redraw=true;return;}
-    if(page==Page::Sheet && dy>=42 && dy>=abs(dx)){pick();return;}
-    if (abs(dx) > 18 || abs(dy) > 18) return;
+    if (move.back) {
+        if(page==Page::Sheet || page==Page::Setup)pick();
+        else if(page==Page::Language){page=Page::Device;redraw=true;}
+        else if(page==Page::Device){page=statusReturn;redraw=true;}
+        else if(page==Page::Review)decideReview(reviewTicket,false);
+        return;
+    }
+    if (!move.tap) return;
     if(page==Page::Language){
         if(dial::inReturn(x,y)){page=Page::Device;redraw=true;return;}
         const char *codes[]={"en","it","es"};
@@ -627,7 +680,9 @@ static void gesture(int x, int y, int dx, int dy) {
         return;
     }
     if (page==Page::Device) {
-        if (wifiSwitch.contains(x,y)) {
+        if (dimmer.contains(x,y)) adjustLight(-1);
+        else if (brighter.contains(x,y)) adjustLight(1);
+        else if (wifiSwitch.contains(x,y)) {
             if (!fetching && !ota::busy()) {
                 wifiNotice=setNetworkEnabled(!networkEnabled());
                 if (!wifiNotice) pulse();
@@ -652,7 +707,7 @@ static void gesture(int x, int y, int dx, int dy) {
     else if(page==Page::Sheet && (play::hitsLandmark(x,y,false) || play::hitsLandmark(x,y,true))){
         auto &sheet=library.records[library.active];bool right=play::hitsLandmark(x,y,true);
         if(sheetPair==4){packui::open(sheet,right);page=Page::Pack;}
-        else if(sheetPair==3){healthui::open(sheet,right);page=Page::Health;}
+        else if(sheetPair==3){healthReturn=Page::Sheet;healthui::open(sheet,right);page=Page::Health;}
         else if(sheetPair==2){resources::open(sheet.id,right);page=Page::Resources;}
         else if(sheetPair==1){bookui::open(sheet,right);page=Page::Book;}
         else {play::open(sheet.id,right);page=Page::Play;}
@@ -663,6 +718,8 @@ static void gesture(int x, int y, int dx, int dy) {
     }
 }
 static void turnWheel(int turns) {
+    if (!turns || wakeOnly(millis())) return;
+    if (page==Page::Device) adjustLight(turns);
     if(turns && page==Page::Play && play::wheel(library.records[library.active],turns,millis()))redraw=true;
     if (turns && page == Page::Picker) browse(turns);
     if(turns && page==Page::Sheet){shiftPair(turns);redraw=true;}
@@ -679,7 +736,7 @@ static void pollInput() {
     turnWheel(wheelMovement());
     static int startX, startY, endX, endY;
     static bool down;
-    static bool sheetContact;
+    static Page contactPage;
     static int furthestX,furthestY;
     static play::DieHold hold;
     static bool leftDie;
@@ -690,32 +747,32 @@ static void pollInput() {
     if(testContactDuration && now-testContactStart>=testContactDuration)testContactDuration=0;
     if(!touching && testContactDuration){x=testX;y=testY;touching=true;}
     if (touching) {
+        if (wakeOnly(now)) {down=false;return;}
         int die=page==Page::Play?play::trayDieAt(x,y):-1;
         if (!down) {
             startX=x;startY=y;down=true;leftDie=false;
-            sheetContact=page==Page::Sheet;furthestX=furthestY=0;
+            contactPage=page;furthestX=furthestY=0;
             hold.begin(die,now);
         }
         endX=x;endY=y;lastSeen=now;
-        if(sheetContact){
-            int dx=endX-startX,dy=endY-startY;
-            if(dx*dx+dy*dy>furthestX*furthestX+furthestY*furthestY){furthestX=dx;furthestY=dy;}
+        int dx=endX-startX,dy=endY-startY;
+        if(dx*dx+dy*dy>furthestX*furthestX+furthestY*furthestY){furthestX=dx;furthestY=dy;}
+        if(hold.die>=0 && (die!=hold.die || !dial::classifyGesture(furthestX,furthestY).tap)){
+            leftDie=true;hold.die=-1;
         }
-        if(hold.die>=0 && die!=hold.die)leftDie=true;
-        if(hold.due(die,now) && play::removeDie(die))redraw=true;
-    } else if (down && now-lastSeen > (sheetContact ? 75u : 45u)) {
-        down = false;
-        Serial.printf("TOUCH %d,%d -> %d,%d\n", startX, startY, endX, endY);
-        if(sheetContact){
-            if(page==Page::Sheet)gesture(startX,startY,furthestX,furthestY);
-            return;
-        }
-        if(!hold.consumed && (!leftDie || abs(endX-startX)>=42 || abs(endY-startY)>=42))
-            gesture(startX,startY,endX-startX,endY-startY);
+        if(contactPage==page && hold.due(die,now) && play::removeDie(die))redraw=true;
+    } else if (down && now-lastSeen > (contactPage==Page::Sheet ? 75u : 45u)) {
+        down=false;
+        Serial.printf("TOUCH %d,%d -> %d,%d\n",startX,startY,endX,endY);
+        const auto move=dial::classifyGesture(furthestX,furthestY);
+        if(contactPage==page && !hold.consumed && (!leftDie || !move.tap))
+            gesture(startX,startY,furthestX,furthestY);
     }
 }
 static void status() {
     boardStatus();
+    Serial.printf("BACKLIGHT set=%u output=%u dimmed=%d saved=%u duty=%u\n",
+                  light.level*20,light.percent(),light.dimmed,savedLight*20,display_pwm_duty());
     ota::describe();
     Serial.printf("STATE page=%d candidate=%s active=%s count=%d wifi=%d refreshing=%u pickerArt=%s language=%s\n",
                   int(page), library.records[candidate].name, library.records[library.active].name,
@@ -733,7 +790,7 @@ static void command(const String &cmd) {
     else if (cmd == "STATUS") {status();if(page==Page::Play)play::describe(library.records[library.active]);if(page==Page::Book)bookui::describe();if(page==Page::Resources)resources::describe(library.records[library.active]);}
     else if(cmd.startsWith("GESTURE ")){
         int x,y,dx,dy;
-        if(sscanf(cmd.c_str(),"GESTURE %d %d %d %d",&x,&y,&dx,&dy)==4 && x>=0 && x<360 && y>=0 && y<360)gesture(x,y,dx,dy);
+        if(sscanf(cmd.c_str(),"GESTURE %d %d %d %d",&x,&y,&dx,&dy)==4 && x>=0 && x<360 && y>=0 && y<360 && !wakeOnly(millis()))gesture(x,y,dx,dy);
     } else if(cmd.startsWith("TURN "))turnWheel(cmd.substring(5).toInt());
     else if(cmd.startsWith("HOLD ") && page==Page::Play){
         int x,y,ms=600;
@@ -811,9 +868,11 @@ static void command(const String &cmd) {
 }
 void appBegin() {
     ui::loadLanguage();
+    light.level=savedLight=ui::loadBrightness();
     bootStart = millis();
+    light.lastInput=bootStart;
     render();
-    display_present_boot();
+    display_present_boot(light.percent());
     library.begin();
     candidate = library.active;
     wifiBegin();
@@ -827,10 +886,11 @@ void appLoop() {
     bool sampleDue=now-powerSample>=5000;
     if (sampleDue) {
         String old=powerSummary();
+        bool hadUsb=usbHostPresent();
         samplePower();
         powerSample=now;
-        if (powerSummary()!=old) redraw=true;
-        if (railLabel) lv_label_set_text_fmt(railLabel,"%s %s V",ui::tr("Supply rail"),String(railMillivolts()/1000.0,2).c_str());
+        if (powerSummary()!=old || hadUsb!=usbHostPresent()) redraw=true;
+        if (batteryLabel) lv_label_set_text(batteryLabel,batteryDetail().c_str());
     }
     lv_tick_inc(now - previous);
     previous = now;
@@ -840,6 +900,7 @@ void appLoop() {
         else boot::tick(elapsed);
     }
     pollInput();
+    updateLight(millis());
     setupPoll();
     if (page == Page::Setup && !setupActive) pick();
     if (page == Page::Setup && (WiFi.softAPgetStationNum() > 0) != phoneJoined) {
@@ -892,7 +953,7 @@ void appLoop() {
                 reviewOld = library.records[old].id;
                 reviewTicket = esp_random() | 1u;
                 notice = "Update ready to review";
-                if ((page==Page::Sheet || page==Page::Play || page==Page::Book || page==Page::Resources || page==Page::Health || page==Page::Pack) && library.active==old) page=Page::Review;
+                if ((page==Page::Sheet || page==Page::Play || page==Page::Book || page==Page::Resources || page==Page::Health || page==Page::Pack) && library.active==old) openReview();
             } else {
                 saved = saveAcceptedSheet(result.sheet,replacing);
                 notice = saved ? (old<0 ? "Character added" : "Up to date") : "Could not save sheet";

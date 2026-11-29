@@ -33,9 +33,11 @@ GPIO1 samples the supply rail through two 10 kΩ resistors (R62/R63 on sheet
 4). The vendor ADC demo doubles the calibrated ADC voltage. That measurement
 can rise to the USB supply voltage while plugged in. The S3 native USB/JTAG
 host-presence signal identifies a connected USB host. The schematic exposes
-no charger-status or fuel-gauge signal to the S3.
+no charger-status or fuel-gauge signal to the S3. The device samples every five seconds. Host presence or a rail above 4.35 V marks external power. Two consecutive readings in the 2.80–4.25 V battery range start a filtered estimate. The UI rounds the typical single-cell Li-ion curve to 10% steps. Charger readings never enter the filter. A previous estimate is labeled as historical on USB and expires at restart. Raw millivolts are available through USB STATUS. The curve is an approximation under load and has not been calibrated to this dial's cell. [Reference open-circuit curve](https://github.com/zephyrproject-rtos/zephyr/blob/main/include/zephyr/dt-bindings/battery/battery.h)
 
-The firmware holds the GPIO47 backlight low at startup. It sends the display-on command after the first full boot frame has been transferred, then enables the backlight. The driver keeps its two 360 × 24 RGB565 transfer buffers. Cold-start behavior before the firmware takes control requires a physical observation.
+The firmware holds the GPIO47 backlight low at startup. It sends the display-on command after the first full boot frame has been transferred, then attaches the LEDC output at the saved brightness. The development brightness driver uses low-speed timer 0 and channel 0, 5 kHz with 8-bit resolution. It drives the physical backlight at 20–100% while active and 8% after two minutes idle. The LCD continues scanning so play state and connectivity remain available. The driver keeps its two 360 × 24 RGB565 transfer buffers. Cold-start behavior before the firmware takes control requires a physical observation.
+
+On development build `ed128e86f`, the player read an estimated 90% while unplugged. After USB reconnection the S3 retained 90% and the captured screen showed **Last on battery ~90%**. Idle on the picker reduced LEDC duty to 20 counts (8%). A single USB-replayed tap restored the saved 51 counts (20%) and kept the same picker open.
 
 ## Pack and turn storage
 

@@ -32,6 +32,8 @@ The phone and USB screenshots use the same compiled controls and a fictional dru
 
 The job enumerates published stable firmware releases in the source repository, reads each matching tag, and builds the manual and its referenced guide images from that tag. A mismatch with `firmware/VERSION`, a missing asset or an empty release list stops the build. Only the generated site directory is uploaded.
 
+While 0.1.12 is the latest stable release, its manual links to a separate **0.1.13 development gesture preview**. The link opens the gesture reference within the development manual so spell, dice and setup examples use the same controls throughout. Published firmware guides still describe their tagged builds.
+
 ### Publish a correction to installation instructions
 
 Use an annotated correction tag and pin its full ref in `INSTALL_REVISIONS` or `PLAY_REVISIONS` before dispatching Pages. The firmware tag stays fixed. The public guide index begins at v0.1.11. Earlier development releases stay outside the player guide.

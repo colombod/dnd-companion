@@ -80,6 +80,7 @@ void draw(JsonDocument &book,uint32_t id,int armorSpell){
         left.draw(ui::tr("Undo"),ivory,night);right.draw(ui::tr(s.hp.maximum && !s.hp.current?"Health":"Done"),ivory,night);break;
     }
 }
+bool browse(int step){return face==Face::Time && turn(step);}
 bool turn(int step){
     if(face==Face::Hit || face==Face::Temp)amount=std::clamp(amount+step,0,1000);
     else if(face==Face::Time)index=std::clamp(index+step,0,4);

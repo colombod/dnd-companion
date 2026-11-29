@@ -176,8 +176,9 @@ bool turn(const Sheet &sheet,int steps){
 bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     using E=bookui::Event;using session::Op;
     if(sheet.id!=character)return E::Back;
-    bool tap=abs(dx)<=18 && abs(dy)<=18;
-    if((dx>=42 && dx>abs(dy)) || (tap && dial::inReturn(x,y))){
+    const auto move=dial::classifyGesture(dx,dy);
+    const bool tap=move.tap;
+    if(move.returns(x,y)){
         notice="";
         switch(face){
         case Face::Bag:case Face::Turn:return E::Back;
@@ -190,7 +191,7 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
         }
         return E::Paint;
     }
-    if(!tap)return abs(dy)>=42 && abs(dy)>=abs(dx) && turn(sheet,dy<0?1:-1)?E::Paint:E::None;
+    if(!tap)return move.pageStep && face!=Face::Adjust && turn(sheet,move.pageStep)?E::Paint:E::None;
     auto &book=bookui::currentBook(sheet);
     auto b=casting::build(book);
     if(face!=Face::Turn && face!=Face::Next && face!=Face::Receipt && !casting::canOpenPack(book["schema"]|0u,b.bag))

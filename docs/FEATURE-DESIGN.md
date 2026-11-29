@@ -33,8 +33,8 @@ highlight the field or list the dial controls.
 | --- | --- |
 | Tap a character portrait | Open that character's cached sheet immediately. |
 | Turn in the character picker | Browse saved characters; tap to open. |
-| Swipe right on a detail face | Return to its parent. The destination is also printed at six o’clock. A swipe beginning on a die, spell or resource cancels its tap or hold. |
-| Swipe vertically within a list | Scroll spells, skills, inventory or details. The dial can scroll the same list. |
+| Swipe up on a detail face | Return to its parent. The destination is also printed at six o’clock. A swipe beginning on a die, spell or resource cancels its tap or hold. |
+| Swipe sideways within a list | Scroll spells, skills, inventory or details. The dial can scroll the same list. |
 | Tap a stat, skill or save | Open its roll with the current bonus and applicable options. |
 | Tap an action or spell | Open a compact detail view with a visible Use or Cast action. |
 | Open Actions | See defenses and equipped weapons first. Roll weapon attacks and damage, inspect AC, track temporary HP and resolve a melee hit against Armor of Agathys. |
@@ -45,7 +45,7 @@ highlight the field or list the dial controls.
 | Hold a use-based resource tile | Restore one use, with feedback and Undo. |
 | Tap a numeric resource | Select it; turn to adjust its value. |
 | Turn on the Combat page | Preview damage or healing to HP, unless another value is selected. Pause briefly to commit or tap Apply. |
-| Pull down from the top edge | Open the session log. Also available from the menu. |
+| Tap the session log entry | Open the proposed log from its menu. |
 | Tap a roll result | Expand the dice, bonuses and effects behind the total. |
 
 Pair gestures with visible controls. Once a drag becomes a swipe or scroll,
@@ -142,11 +142,11 @@ separate, unverified integration, not part of the initial refresh promise.
   ring in either direction. Offer a touch Roll control. A roll settles once.
   Residual encoder movement leaves the result visible. Wheel speed affects
   neither the random draw nor its odds.
-- Open **Dice tray** by tapping **Dice** on the character sheet or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. The selected dice tumble together in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe vertically for more faces. Tap the total to edit. The tray opens empty. Tap the center to recall the character’s last rolled mix. Pinned formulas and a flat tray bonus are planned.
+- Open **Dice tray** by tapping **Dice** on the character sheet or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. The selected dice tumble together in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe sideways for more faces. Tap the total to edit. The tray opens empty. Tap the center to recall the character’s last rolled mix. Pinned formulas and a flat tray bonus are planned.
 
 - Saves presents all six abilities on one face. Checks presents the eighteen
   named skills in three groups of six, followed by the six plain abilities. Tap
-  a name, swipe vertically to change groups, or turn to browse. Show the
+  a name, swipe sideways to change groups, or turn to browse. Show the
   selected roll name, ability, bonus and training in the result.
 - Ability checks, skills, tools, initiative and saving throws using the correct
   ability, proficiency, expertise and applicable feature modifiers.

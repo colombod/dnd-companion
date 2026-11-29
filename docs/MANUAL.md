@@ -2,53 +2,60 @@
 
 [Install, update or restore your dial](INSTALL.md) · [What the dial can do](FEATURES.md) · [Gesture reference](#gesture-reference)
 
-**Start at the character sheet.** Tap **Dice** at the lower edge of the portrait whenever you want a handful of dice. Swipe sideways or turn the ring to change the two shortcuts beside it. A right swipe on a detail screen takes you back one step.
+**Start at the character sheet.** Tap **Dice** at the lower edge of the portrait whenever you want a handful of dice. Swipe sideways or turn the ring to change the two shortcuts beside it. Swipe upward to go back one screen.
 
 | Turn the ring to reach | On the sheet |
 | --- | --- |
 | Checks and Saves | Choose a skill, ability check or saving throw. |
 | Spells and Actions | Open your spellbook or use an attack. |
 | Magic and Rest | Spend class resources or preview a rest. |
-| Health and Effects | Adjust hit points or track a roll reminder. Swipe up from any pair for Health. |
+| Health and Effects | Adjust hit points or track a roll reminder. Tap Health to open hit points. |
 | Pack and Turn | Use an item or track your actions this turn. |
 
-The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the dial screens using example characters. Other play screens were captured on the dial. Phone illustrations show the English setup with example data. Your own sheet supplies the totals and available options.
+The skill selector, spell list, Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the dial screens using example characters. Other play screens were captured on the dial. Phone illustrations show the English setup with example data. Your own sheet supplies the totals and available options.
 
 ## Gesture reference
 
-**To reach your hit points:** start on the open character sheet, slide one finger upward across the glass, then lift. The portrait and name give you room to start a swipe. Tap the labeled **Dice** control to open the tray. If swiping is awkward, turn the ring until **Health / Effects** appears and tap **Health** on the left. Both routes open the same HP screen.
+**Swipe up to go back.** Start on the glass, slide your finger toward twelve o’clock, then lift. Start anywhere, including on the portrait or a spell. A left swipe advances to the next page or option. A right swipe shows the previous one. A downward swipe has no navigation action. Lift between gestures.
+
+![Three dial diagrams show the direction of finger travel: up for Back, left for Next and right for Previous.](screens/guide/gesture-directions.png)
+
+**Try it in the spellbook.** Swipe sideways on the character sheet to **Spells / Actions**, tap **Spells**, and swipe left to browse the next group. Tap a spell to open it. Swipe up once to return to its group, again to the sheet, and again to the character picker. **Health** opens from the **Health / Effects** pair.
 
 ### From the character sheet
 
 | Where you start | What to do | Where you land |
 | --- | --- | --- |
 | Character picker | Turn the ring or swipe left/right to browse. Tap the portrait to open the displayed character. | That character’s sheet |
-| Open sheet | Swipe **up** for Health or **down** for the character picker. Start inside the screen, away from the rim, and keep contact until the end of the stroke. | Hit points or character selection |
+| Open sheet | Swipe **up** to return to the character picker. For hit points, browse sideways to **Health / Effects** and tap **Health**. | Character selection or hit points |
 | Open sheet | Swipe left for the next pair or right for the previous pair. Turning the ring also pages. Tap a side shortcut to open it. | Checks/Saves → Spells/Actions → Magic/Rest → Health/Effects → Pack/Turn |
 | Open sheet | Tap the **Dice** control below the portrait’s center. | Mixed dice tray |
-| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. | Device status |
+| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. On the brightness build, turn the ring or tap **− / +** here to adjust the screen. | Device status |
 | Bottom arc | Tap **Phone setup** on the picker or **Refresh sheet** on an open sheet. | Setup QR or an online check for this character |
-| Detail screen | Swipe right or tap the curved return caption. During a roll animation, wait for the result first. | The parent screen. On the character sheet, a right swipe pages the shortcuts instead. |
+| Detail screen | Swipe up or tap the curved **Back** caption. Let a roll animation finish first. | The parent screen. The character picker is the root. |
 
 | Open Health | Make a mixed roll |
 | --- | --- |
 | ![Health screen with current and maximum HP, Damage and Heal](screens/guide/health-awake.png) | ![Empty dice tray with seven die sizes around the rim](screens/guide/dice-empty.png) |
-| Swipe up **from the sheet** to get here. Tap **Damage** or **Heal**, turn to set the amount, then confirm. This illustration is a firmware render. | Tap a rim die to add it. Hold the same die to remove one every half-second. Lift or slide off to stop. Spin the ring or tap the center to throw the pool. |
+| Tap **Health** in the **Health / Effects** pair. Tap **Damage** or **Heal**, turn to set the amount, then confirm. This illustration is a firmware render. | Tap a rim die to add it. Hold the same die to remove one every half-second. Lift or slide off to stop. Spin the ring or tap the center to throw the pool. |
 
 ### During play
 
-- **Checks and saves.** In Checks, swipe up/down or turn to browse skill groups and plain ability checks. Tap the named skill, ability or save. On a ready d20, swipe **up** for advantage, **down** for disadvantage, or tap the desired mode. Spin in either direction or tap the center to roll. Tap the result total to ready another roll. On an eligible result, tap the effect prompt and confirm the die to use. [Checks and saves](#roll-a-check-or-a-save)
-- **Dice tray.** Tap **− Remove** to subtract with each tap and **+ Add** to resume adding. Spin speed changes the animation. On the result, swipe vertically to see more individual faces or tap the total to edit your pool. [Dice tray walkthrough](#build-a-dice-pool)
-- **Spells and actions.** Swipe vertically or turn to browse entries and detail text. Tap the spell or weapon. On a cast preview, turn, swipe vertically or tap the pool chevrons to choose an eligible slot. Tap a Metamagic option to preview it and tap it again to clear it. **Cast** commits the displayed cost. On the resolution screen turn or tap the sides of the beam or dart count to choose a shot, then tap the roll you need. Spin on the ready roll. [Casting](#cast-a-spell) · [Weapon attacks](#use-your-equipment)
-- **Health, death saves and effects.** Tap the HP counter to edit your maximum. In **Damage** or **Heal**, turn or tap the sides of the amount, then confirm. At 0 HP, open **Death save**, spin or tap to roll, then review and apply. Tap **Stabilize** when your table stabilizes you. In **Effects**, turn or swipe vertically to browse effects and their choices. [Health and stabilization](#hit-points-death-saves-and-stabilization) · [Received effects](#received-roll-effects)
-- **Magic, rests and defenses.** Tap a conversion or rest to preview it. Where a selector is shown, turn, swipe vertically or tap its sides to change the choice. Confirm the spend or tap **Finish rest**. In **Actions → Defenses**, tap AC for equipment or temporary HP for its adjustment. Turn to set damage or elapsed time, then confirm. [Sorcery Points](#sorcery-points-and-metamagic) · [Rests](#short-and-long-rests) · [Defenses](#track-a-defensive-spell)
-- **Pack and Turn.** Swipe vertically or turn to browse pack pages, select a recipient or adjust quantities. Tap the item or coin, check the preview, then confirm. **Undo** on the receipt reverses the recorded transaction. In **Turn**, tap a row to mark or correct an action, bonus action or reaction. Tap **Next turn** and confirm when your next turn begins. [Pack](#use-your-pack-and-purse) · [Turn](#track-your-turn)
+A sideways swipe browses where there are siblings, such as spell pages, slots, effects or individual beams. On a single confirmation, tap the labeled action to commit. Swiping up closes the preview. Wake a dimmed screen with one touch or turn, let the contact end, then play.
+
+
+- **Checks and saves.** In Checks, swipe sideways or turn to browse skill groups and plain ability checks. Tap the named skill, ability or save. On a ready d20, tap **Adv.**, **Normal** or **Disadv.** to choose the mode. Spin in either direction or tap the center to roll. Tap the result total to ready another roll. On an eligible result, tap the effect prompt and confirm the die to use. [Checks and saves](#roll-a-check-or-a-save)
+- **Dice tray.** Tap **− Remove** to subtract with each tap and **+ Add** to resume adding. Spin speed changes the animation. On the result, swipe sideways to see more individual faces or tap the total to edit your pool. [Dice tray walkthrough](#build-a-dice-pool)
+- **Spells and actions.** Swipe sideways or turn to browse entries and detail text. Tap the spell or weapon. On a cast preview, turn, swipe sideways or tap the pool chevrons to choose an eligible slot. Tap a Metamagic option to preview it and tap it again to clear it. **Cast** commits the displayed cost. On the resolution screen turn or tap the sides of the beam or dart count to choose a shot, then tap the roll you need. Spin on the ready roll. [Casting](#cast-a-spell) · [Weapon attacks](#use-your-equipment)
+- **Health, death saves and effects.** Tap the HP counter to edit your maximum. In **Damage** or **Heal**, turn or tap the sides of the amount, then confirm. At 0 HP, open **Death save**, spin or tap to roll, then review and apply. Tap **Stabilize** when your table stabilizes you. In **Effects**, turn or swipe sideways to browse effects and their choices. [Health and stabilization](#hit-points-death-saves-and-stabilization) · [Received effects](#received-roll-effects)
+- **Magic, rests and defenses.** Tap a conversion or rest to preview it. Where a selector is shown, turn, swipe sideways or tap its sides to change the choice. Confirm the spend or tap **Finish rest**. In **Actions → Defenses**, tap AC for equipment or temporary HP for its adjustment. Turn to set damage or elapsed time, then confirm. [Sorcery Points](#sorcery-points-and-metamagic) · [Rests](#short-and-long-rests) · [Defenses](#track-a-defensive-spell)
+- **Pack and Turn.** Swipe sideways or turn to browse pack pages, choose a recipient or a coin denomination. Use the ring to adjust quantities. Tap the item or coin, check the preview, then confirm. **Undo** on the receipt reverses the recorded transaction. In **Turn**, tap a row to mark or correct an action, bonus action or reaction. Tap **Next turn** and confirm when your next turn begins. [Pack](#use-your-pack-and-purse) · [Turn](#track-your-turn)
 
 ### Setup, sheet review and firmware
 
-On the dial, tap the setup QR to switch between the join-network code and the open-page code. Tap the bottom **Done** arc to exit. On the phone, choose the table network and tap **Connect dial**, or choose **Connect saved**. For artwork, drag the picture with one finger, adjust the Zoom slider and tap **Use crop**. [Phone setup](#set-up-at-the-table) · [Artwork](#profile-icon-and-alternate-background)
+On the dial, swipe left for the open-page QR or right for the join-network QR. Tapping the code also switches between them. Tap the bottom **Done** arc or swipe up to exit. On the phone, choose the table network and tap **Connect dial**, or choose **Connect saved**. For artwork, drag the picture with one finger, adjust the Zoom slider and tap **Use crop**. [Phone setup](#set-up-at-the-table) · [Artwork](#profile-icon-and-alternate-background)
 
-When a character has changed, tap **Apply update** to accept or **Keep current** to dismiss. For a firmware offer, tap **Install update** to proceed or swipe right to leave the preview. The launch release requires USB for the move from 0.1.10. [Character refresh](#refresh-and-play-offline) · [Firmware updates](#update-the-dial-over-wi-fi)
+When a character has changed, tap **Apply update** to accept. Swipe up or tap **Keep current** to keep the cached sheet. In Device status, Language and Firmware, swipe up to return one level. Active firmware writes finish before navigation resumes. For a firmware offer, tap **Install update** to proceed or swipe up to dismiss the preview. The launch release requires USB for the move from 0.1.10. [Character refresh](#refresh-and-play-offline) · [Firmware updates](#update-the-dial-over-wi-fi)
 
 ## Use your Pack and Purse
 
@@ -57,7 +64,7 @@ From the character sheet’s first pair, turn the ring one step back or swipe ri
 | Choose what to use | Give a potion to an ally |
 | --- | --- |
 | ![Pack showing 68 gold, three healing potions and one level-one scroll](screens/guide/pack-bag.png) | ![Potion preview with 2d4 plus 2 healing, Give to ally, 2024 bonus action and three bottles going to two](screens/guide/pack-potion.png) |
-| Tap the actual stack. Swipe up or turn for additional stacks. | Tap **Use**, then tap the recipient or turn the ring. Tap the edition to change timing. **Roll & use** rolls once, spends the bottle and displays healing. |
+| Tap the actual stack. Swipe left or turn for additional stacks. | Tap **Use**, then tap the recipient or turn the ring. Tap the edition to change timing. **Roll & use** rolls once, spends the bottle and displays healing. |
 
 **Drink** heals you, up to your confirmed maximum. **Give to ally** shows how much the other player should heal. If you are at 0 HP and an ally uses a bottle from your pack on you, select **Ally gives me mine**. You regain consciousness when healed and keep your own turn resources. If the bottle came from the ally’s pack, use **Health → Heal** instead. **Undo** on the receipt reverses the whole transaction, including HP and any tracked action.
 
@@ -106,7 +113,7 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **2 · Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
 3. Open **Your characters → Add character**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
-4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe down on the character sheet to return to Characters.
+4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe up on the character sheet to return to Characters.
 
 | 1 · Join dial Wi-Fi | 2 · Open setup on your phone |
 | --- | --- |
@@ -121,6 +128,12 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 **Forget a saved network.** Tap **Forget** next to its name. In this example, **Forget network** removes Game Night from the dial. The Lantern stays saved.
 
 ![Phone asking “Forget Game Night on this dial?” with Forget network and Cancel under that row](screens/guide/phone-forget.png)
+
+## Browse saved characters
+
+On the 0.1.13 development picker, the gold line immediately above the name reads **Character 1 of 2** when you are looking at the first of two saved characters. Turn the ring or swipe sideways to see the next name and position. Tap the portrait to play that character. A dial with one character shows **1 saved character**.
+
+![Host render of Birch on the round picker, with Character 1 of 2 above the name and Wi-Fi and power on the outer rim.](screens/guide/picker-position.png)
 
 ## Profile icon and alternate background
 
@@ -149,9 +162,15 @@ At startup or after losing a connection, the dial scans for saved networks and t
 
 | Connected to table Wi-Fi | Radio switched off |
 | --- | --- |
-| ![Device status with The Lantern connected, Turn Wi-Fi off and the USB supply voltage](screens/guide/device-wifi.png) | ![Device status with Wi-Fi off, Turn Wi-Fi on and battery supply voltage](screens/guide/device-wifi-off.png) |
+| ![Device status with The Lantern connected, Turn Wi-Fi off and the charger indicator and 60% screen brightness](screens/guide/device-wifi.png) | ![Device status with Wi-Fi off, Turn Wi-Fi on and an estimated 80% battery level above 60% screen brightness](screens/guide/device-wifi-off.png) |
 
-These host renders show the 360 × 360 dial controls. **USB** means a USB host is present. **External** indicates a high supply voltage without a detected host. On battery the top arc shows volts, and Device status shows the measured supply rail to two decimal places. The hardware cannot report the percentage remaining or whether charging has finished.
+These 360 × 360 host renders show the 0.1.13 development build. On battery, the top arc shows an estimate such as **~80%**. Device status labels it **Estimated level**. Allow up to ten seconds after unplugging for the reading to settle. The dial rounds to the nearest ten percentage points. Temperature, the installed cell and the load on it affect the estimate.
+
+With USB power detected, the dial shows **⚡ On charger**. Device status adds **Last on battery** if the dial has taken a battery reading since it started. Otherwise it shows **Unplug for level**. The board cannot tell how much the battery has charged while plugged in or whether charging has finished. The percentage beside **Brightness** is the screen setting.
+
+**Adjust the screen for your table.** Tap the top arc, then turn the ring or tap **− / +** beside **Brightness**. Choose 20%, 40%, 60%, 80% or 100%. This percentage controls the screen. The dial remembers it after a restart, for every character.
+
+After two minutes without a touch or a turn, the screen dims to 8% on battery or USB. Touch anywhere or turn the ring once to wake it at your chosen brightness. Lift your finger or let the ring settle before playing. The waking gesture only lights the screen, so it is safe to wake the dial with your finger over a die.
 
 ## Refresh and play offline
 
@@ -171,11 +190,11 @@ The name curves above the portrait, with total level and proficiency on the next
 
 ## Roll a check or a save
 
-Swipe sideways on the sheet or turn the ring to switch between five pairs of landmarks. On the first pair, tap **Checks** on the left of the portrait or **Saves** on the right. The six saving throws fit on one face. For a check, tap a named skill such as **History** or **Arcana**. Swipe vertically or turn the ring to browse three groups of six skills, followed by the six plain ability checks. Each shows your character’s modifier. An older cached character may need one online refresh to fill in these numbers.
+Swipe sideways on the sheet or turn the ring to switch between five pairs of landmarks. On the first pair, tap **Checks** on the left of the portrait or **Saves** on the right. The six saving throws fit on one face. For a check, tap a named skill such as **History** or **Arcana**. Swipe sideways or turn the ring to browse three groups of six skills, followed by the six plain ability checks. Each shows your character’s modifier. An older cached character may need one online refresh to fill in these numbers.
 
-Choose the circumstances by touch. Tap **Adv.**, **Normal** or **Disadv.**. You can also swipe up for advantage or down for disadvantage. Tap the large modifier or spin in either direction. Both dice appear when two were rolled, along with the kept face, modifier and total. Tap the total to ready another roll. A Constitution save with a concentration-specific benefit shows a reminder so you can choose advantage when appropriate. An unresolved modifier shows **Check your sheet**.
+Choose the circumstances by touch. Tap **Adv.**, **Normal** or **Disadv.**. Tap the large modifier or spin in either direction. Both dice appear when two were rolled, along with the kept face, modifier and total. Tap the total to ready another roll. A Constitution save with a concentration-specific benefit shows a reminder so you can choose advantage when appropriate. An unresolved modifier shows **Check your sheet**.
 
-Swipe right to go back one screen, or tap the curved destination at six o’clock.
+Swipe up to go back one screen, or tap the curved destination at six o’clock.
 
 | Pick the roll | Read the result |
 | --- | --- |
@@ -188,7 +207,7 @@ For **History** or **Arcana**, open **Checks** and browse the groups. Tap the **
 
 ## Hit points, death saves and stabilization
 
-Swipe **up** on the character sheet, or choose **Set maximum** in Defenses. On first use choose **Set maximum**, check the suggested number against the full HP maximum on D&D Beyond, turn the ring if needed, then confirm. If the import cannot resolve Constitution or a maximum, enter the maximum shown on the sheet. Refresh your sheet once after upgrading for the imported HP and death-save data. The preview subtracts the imported damage from your confirmed maximum. If you started offline with an old cache, use **Damage** or **Heal** to match the table. Later refreshes preserve local HP. Tap the HP number to edit the maximum after leveling. The fourth pair shows your HP on the lower sheet arc. At zero, that arc shows your condition on every pair.
+Open **Health** from the sheet’s **Health / Effects** pair, or choose **Set maximum** in Defenses. On first use choose **Set maximum**, check the suggested number against the full HP maximum on D&D Beyond, turn the ring if needed, then confirm. If the import cannot resolve Constitution or a maximum, enter the maximum shown on the sheet. Refresh your sheet once after upgrading for the imported HP and death-save data. The preview subtracts the imported damage from your confirmed maximum. If you started offline with an old cache, use **Damage** or **Heal** to match the table. Later refreshes preserve local HP. Tap the HP number to edit the maximum after leveling. The fourth pair shows your HP on the lower sheet arc. At zero, that arc shows your condition on every pair.
 
 Open **Damage**, enter the amount **after** reductions, and choose melee or other damage and normal or critical. Temporary HP absorb damage first. **Heal** restores ordinary HP up to the maximum. **Undo** on the receipt reverses the last transaction, including any change to temporary HP or death saves.
 
@@ -240,18 +259,18 @@ To remove one, hold that die for half a second. Keep holding to remove one every
 | ![Physical dial during a roll, showing three green six-sided dice and one blue eight-sided die](screens/guide/dice-rolling.png) | ![Dial showing a total of 21 with individual results d6 5, d6 6, d6 2 and d8 8](screens/guide/dice-result.png) |
 | A faster spin makes the dice turn faster and longer. Tapping the center also rolls. | This roll gave **5 + 6 + 2 + 8 = 21**. Tap the total to edit the same pool. |
 
-The dial shows up to eight tumbling dice individually. For larger pools, it shows one die of each selected type with a quantity badge. Every die counts toward the total, up to 100 dice. Percentile dice show tens and units. Swipe vertically on the result to read groups of six faces.
+The dial shows up to eight tumbling dice individually. For larger pools, it shows one die of each selected type with a quantity badge. Every die counts toward the total, up to 100 dice. Percentile dice show tens and units. Swipe sideways on the result to read groups of six faces.
 
 ## Look up spells and actions
 
-Swipe sideways on the character sheet for **Spells** and **Actions**. Wheel turns also switch the pair. Tap a landmark, swipe vertically through groups of three, and tap a name to read its details. On detail pages, swipe vertically to read more, then swipe right to return to the same group.
+Swipe sideways on the character sheet for **Spells** and **Actions**. Wheel turns also switch the pair. Tap a landmark, swipe sideways through groups of three, and tap a name to read its details. On detail pages, swipe sideways to read more, then swipe up to return to the same group.
 
 At the top of the spellbook, **Spell** and **Pact** show slots left out of the total. **Pact 1/2** means one is ready and one is used. For pools of five or fewer, each filled dot is a ready slot and each hollow dot is spent. A temporary slot created with Sorcery Points counts toward the total until you spend it or finish a long rest. Open a spell to see the pools that can cast it, including higher-level slots. A cantrip shows **No slot needed**.
 
 | Browse the book | Open a spell |
 | --- | --- |
-| ![Spellbook with four of four regular slots, zero of two Pact slots, and Eldritch Blast as the first entry](screens/guide/spellbook.png) | ![Eldritch Blast detail showing no slot needed, attack plus seven and two beams](screens/guide/eldritch-blast.png) |
-| Turn the ring to browse. This character has spent both Pact slots. | Tap **Eldritch Blast**. This character can still cast the cantrip and roll an attack for each of its two beams. |
+| ![Spellbook with four available slots, three spells, and left and right chevrons showing page 1 of 3](screens/guide/spellbook.png) | ![Eldritch Blast detail showing no slot needed, attack plus seven and two beams](screens/guide/eldritch-blast.png) |
+| Swipe left or turn the ring for the next three spells. | Tap **Eldritch Blast**. This character can still cast the cantrip and roll an attack for each of its two beams. |
 
 The spellbook keeps separate grants of the same spell. It shows casting time, range, concentration, spell attack or save DC when available, and the imported effect. Actions include listed class, species and feat actions and equipped weapons.
 
@@ -291,9 +310,9 @@ This hit consumed the last temporary HP. The eligible melee attacker still takes
 
 ### Cast a spell
 
-Tap **Cast...**. Turn the ring, swipe vertically, or tap the chevrons beside the pool name to choose an eligible regular or Pact slot. The preview shows how many slots of that level are left and how many are used. Cantrips and supported at-will spells show **At will**. A restricted or limited-use grant can require checking your sheet. Tap **Cast** to spend the displayed cost.
+Tap **Cast...**. Turn the ring, swipe sideways, or tap the chevrons beside the pool name to choose an eligible regular or Pact slot. The preview shows how many slots of that level are left and how many are used. Cantrips and supported at-will spells show **At will**. A restricted or limited-use grant can require checking your sheet. Tap **Cast** to spend the displayed cost.
 
-The resolution screen shows a spell attack, target save, or automatic hit. Tap **Roll attack** or **Roll dice**, then tap the center or spin. A right swipe returns to the same cast. Tap the sides of a beam or dart count to select the next one. Each attack has its own roll. A critical doubles the damage dice and adds the flat modifier once. Toggle critical damage after confirming a critical hit. For multiple effects, touch either side of the effect line. Save-based spells with recognized half-damage text also show the halved total. Slot spending happens once, at confirmation. **Undo cast** returns the resources spent.
+The resolution screen shows a spell attack, target save, or automatic hit. Tap **Roll attack** or **Roll dice**, then tap the center or spin. An upward swipe returns to the same cast. Tap the sides of a beam or dart count to select the next one. Each attack has its own roll. A critical doubles the damage dice and adds the flat modifier once. Toggle critical damage after confirming a critical hit. For multiple effects, touch either side of the effect line. Save-based spells with recognized half-damage text also show the halved total. Slot spending happens once, at confirmation. **Undo cast** returns the resources spent.
 
 Eldritch Blast uses total character level for the beam count and applies the imported Agonizing Blast modifier per hit. Magic Missile uses the confirmed slot level for the dart count and deals 1d4 + 1 per dart. Tables that share one damage roll across the darts can reuse the displayed result. Healing dice marked with the casting stat include that character’s modifier. The spell description remains available for secondary effects, target eligibility and table rulings.
 
@@ -301,7 +320,7 @@ Eldritch Blast uses total character level for the beam count and applies the imp
 
 Open **Magic** on the third sheet page. **Slot to points** previews the balance before you spend a regular or Pact slot. At Sorcerer level 2, converting a level-2 slot at 0/2 restores both points. At 1/2 it restores one. At 2/2 the dial keeps your slot. **Points to slot** shows the cost of creating one ordinary slot. Created slots can take you above your usual slot count and expire on a long rest. The dial uses your Sorcerer class level and edition for eligibility. **Metamagic** spends points on your learned options.
 
-On **Cast preview**, tap **Distant** to see the new range or **Twinned** to see the effective spell level and extra target. Each appears when your character knows the option and the spell qualifies. Twinned uses the 2024 rule for spells that gain a target when upcast. With 2 points available, selecting either shows **2 › 1 left**. Tap the same choice to clear it, tap the other to switch, or swipe right to leave. Only **Cast** spends the point and any selected slot together. At zero points you can still cast normally if you have the required slot. Other supported Metamagic costs are available under **Magic**. [2024 Sorcerer rules](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#MetamagicOptions)
+On **Cast preview**, tap **Distant** to see the new range or **Twinned** to see the effective spell level and extra target. Each appears when your character knows the option and the spell qualifies. Twinned uses the 2024 rule for spells that gain a target when upcast. With 2 points available, selecting either shows **2 › 1 left**. Tap the same choice to clear it, tap the other to switch, or swipe up to leave. Only **Cast** spends the point and any selected slot together. At zero points you can still cast normally if you have the required slot. Other supported Metamagic costs are available under **Magic**. [2024 Sorcerer rules](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes#MetamagicOptions)
 
 | Before choosing Metamagic | After tapping Twinned |
 | --- | --- |
@@ -354,7 +373,7 @@ The player supplies the target, range, hit outcome, creature type, advantage sou
 
 ## Update the dial over Wi-Fi
 
-On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe right to decline. Keep the dial powered through its restart.
+On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe up to dismiss the offer. Keep the dial powered through its restart.
 
 With 0.1.11 installed, **Check now** reports the current release. Existing 0.1.10 dials move to this release through the [USB installation guide](INSTALL.md). Each character carries its local play state into the new format.
 

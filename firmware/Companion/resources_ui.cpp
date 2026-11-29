@@ -151,12 +151,13 @@ bool turn(int step){
 }
 bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     using E=bookui::Event;
-    if((dx>=42 && abs(dx)>abs(dy)) || (abs(dx)<=18 && abs(dy)<=18 && dial::inReturn(x,y))){
+    const auto move=dial::classifyGesture(dx,dy);
+    if(move.returns(x,y)){
         if(stage==Stage::Menu)return E::Back;
         stage=Stage::Menu;message="";return E::Paint;
     }
-    if(abs(dy)>=42 && abs(dy)>=abs(dx))return turn(dy<0?1:-1)?E::Paint:E::None;
-    if(abs(dx)>18 || abs(dy)>18)return E::None;
+    if(move.pageStep)return turn(move.pageStep)?E::Paint:E::None;
+    if(!move.tap)return E::None;
     auto &book=bookui::currentBook(sheet);
     if(!casting::playable(book["schema"]|0u))return E::Refresh;
     auto b=casting::build(book);

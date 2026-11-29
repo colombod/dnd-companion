@@ -1,4 +1,5 @@
 #include "driver/gpio.h"
+#include "driver/ledc.h"
 #include "driver/spi_master.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_io_spi.h"
@@ -49,12 +50,35 @@ void display_hold_dark(void) {
     ESP_ERROR_CHECK(gpio_set_direction(GPIO_NUM_47, GPIO_MODE_OUTPUT));
 }
 
-void display_present_boot(void) {
+static uint32_t brightness_duty(unsigned percent) {
+    return (256u * percent + 50u) / 100u;
+}
+
+unsigned display_pwm_duty(void) {
+    return ledc_get_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+}
+
+void display_set_brightness(unsigned percent) {
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, brightness_duty(percent)));
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0));
+}
+
+void display_present_boot(unsigned percent) {
     lv_obj_invalidate(lv_scr_act());
     lv_refr_now(NULL);
     // The SPI parameter command waits for the final queued color transfer.
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
-    ESP_ERROR_CHECK(gpio_set_level(GPIO_NUM_47, 1));
+    // Attach PWM only after the boot frame is in panel memory.
+    const ledc_timer_config_t timer = {
+        .speed_mode = LEDC_LOW_SPEED_MODE, .timer_num = LEDC_TIMER_0,
+        .duty_resolution = LEDC_TIMER_8_BIT, .freq_hz = 5000, .clk_cfg = LEDC_AUTO_CLK,
+    };
+    const ledc_channel_config_t channel = {
+        .gpio_num = GPIO_NUM_47, .speed_mode = LEDC_LOW_SPEED_MODE, .channel = LEDC_CHANNEL_0,
+        .timer_sel = LEDC_TIMER_0, .duty = brightness_duty(percent),
+    };
+    ESP_ERROR_CHECK(ledc_timer_config(&timer));
+    ESP_ERROR_CHECK(ledc_channel_config(&channel));
 }
 
 void display_init(void) {

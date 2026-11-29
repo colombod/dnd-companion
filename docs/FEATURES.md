@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.12
+## What’s new in 0.1.13
 
-Open Pack after restoring a character to see its saved items and coins, even with Wi-Fi off. Quantities you changed at the table stay with the character. Players on 0.1.11 can install this update over Wi-Fi and use Previous firmware to return.
+Swipe up to go back and sideways to browse your character, spells and choices. The picker shows each character’s position above the name. Device status lets you set screen brightness and check the estimated battery level. The first touch or turn after idle dimming restores your chosen brightness.
 
 ## What works today
 
