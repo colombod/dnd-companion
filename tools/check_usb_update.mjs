@@ -50,7 +50,7 @@ test("qualified artifact stages only after source checks and switches only after
   const bytes = new Uint8Array(await readFile(launchImage));
   const mac="00:11:22:33:44:55";
   const receipt={mac,version:source.version,buildId:source.buildId,parts:[{md5:"1".repeat(32)},{md5:"2".repeat(32)}]};
-  for (const fail of ["missing export","stale export","wrong dial","chip", "protected", "capacity", "bootloader", "partition map", "running firmware", "app write", "new firmware", null]) {
+  for (const fail of ["missing export","unsupported export","stale export","wrong dial","chip", "protected", "capacity", "bootloader", "partition map", "running firmware", "app write", "new firmware", null]) {
     const writes = [];
     const mock = {
       chip: { CHIP_NAME: fail === "chip" ? "other" : "ESP32-S3", readMac:async()=>fail==="wrong dial"?"66:55:44:33:22:11":mac }, IS_STUB: false,
@@ -72,7 +72,7 @@ test("qualified artifact stages only after source checks and switches only after
         if (fail === "app write") throw Error("Disconnected");
       },
     };
-    const action = install(mock, source, bytes, () => {}, fail==="missing export"?null:receipt);
+    const action = install(mock, source, bytes, () => {}, fail==="missing export"?null:fail==="unsupported export"?{...receipt,buildId:"newformat"}:receipt);
     if (fail) await assert.rejects(action);
     else assert.equal(await action, "app0");
     assert.deepEqual(writes, !fail ? [0x10000, 0xe000] : ["app write", "new firmware"].includes(fail) ? [0x10000] : []);

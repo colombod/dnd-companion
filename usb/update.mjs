@@ -121,7 +121,8 @@ export async function install(loader, app, image, progress, checkpoint) {
   for (const address of selectorAddress) records.push(await readRecord(loader, address));
   const plan = bootPlan(records, app.slot);
   if(!checkpoint)throw Error("Save and verify your player-data export before updating.");
-  const {checkCurrent}=await import("./player-data.mjs");
+  const {checkCurrent,migration}=await import("./player-data.mjs");
+  migration(checkpoint,route.target);
   const mac=(await loader.chip.readMac(loader)).toUpperCase();
   await checkCurrent(loader,{...app,mac},checkpoint);
   // ROM erases in multiples of the transfer block, rounded up to flash sectors.
