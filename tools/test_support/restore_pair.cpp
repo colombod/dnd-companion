@@ -65,6 +65,38 @@ int main(int argc, char **argv) {
             cast(caster, build);
             cast(companion, build);
             cast(companion, build);
+        } else if (step == "protect-extension") {
+            // Launch firmware reads exact-size banks. Exercise its real write
+            // paths on the extended file before the candidate reopens it.
+            if (!session::commit(caster,build,{session::Op::Cast,0}) || session::undo(caster))
+                throw std::runtime_error("Pre-extension writer changed an extended session");
+            checkSlots(companion,build,1);
+#if __has_include("character_fields.h")
+        } else if (step == "extend") {
+            const uint8_t future[]={0x11,0,0xff};
+            if(auto error=session::commit(caster,build,{session::Op::Cast,0},{{0xef01,future,sizeof(future)}}))
+                throw std::runtime_error(error);
+            checkSlots(caster,build,1);
+        } else if (step == "play-with-unknown") {
+            cast(caster,build);
+            checkSlots(caster,build,0);
+        } else if (step == "verify-extension" || step == "verify-protected") {
+            auto checkField=[&](bool present){
+                const uint8_t expected[]={0x11,0,0xff};
+                character::Fields fields;
+                if(!session::readFields(caster,fields))throw std::runtime_error("Could not read optional fields");
+                unsigned len=0;auto value=fields.get(0xef01,len);
+                if(present ? !value || len!=sizeof(expected) || memcmp(value,expected,len) : value!=nullptr)
+                    throw std::runtime_error("Unknown feature value changed");
+            };
+            bool played=step=="verify-extension";
+            checkSlots(caster,build,played?0:1);
+            checkField(true);
+            if(!session::undo(caster))throw std::runtime_error("Extended Undo missing");
+            checkSlots(caster,build,played?1:2);
+            checkField(played);
+            checkSlots(companion,build,1);
+#endif
         } else {
             checkSlots(companion, build, 1);
             if (step == "play") {

@@ -29,8 +29,13 @@ struct Sheet {
     char avatar[400]{};
     checks::Snapshot rolls{};
     uint32_t bookHash{};
-    uint8_t bookBank{},bookVersion{},wornArmor{},reserved{};
+    uint8_t bookBank{},bookVersion{},wornArmor{},bookRevision{};
 };
+// Launch NVS summary. Put optional source attributes in the keyed book and
+// player-owned attributes in Library's per-character fields.
+static_assert(sizeof(Sheet)==1068 && offsetof(Sheet,tag)==196 && offsetof(Sheet,avatar)==412 &&
+              offsetof(Sheet,rolls)==812 && offsetof(Sheet,bookHash)==1060 &&
+              offsetof(Sheet,bookBank)==1064, "Keep the 0.1.11 sheet layout");
 inline bool sameSummary(const Sheet &a, const Sheet &b) {
     return a.id == b.id && a.level == b.level && !strcmp(a.name,b.name) && !strcmp(a.classes,b.classes);
 }
@@ -87,7 +92,7 @@ const char *parseSheet(Reader &source, uint32_t expected, Sheet &out,JsonDocumen
     if (!next.level) return "Class levels missing";
     checks::importRolls(sheet,next.rolls);
     if(book && !moves::extract(sheet,*book,next.level))return "Spell or action data incomplete";
-    if(book){next.bookVersion=casting::version;next.wornArmor=(*book)["gear"]["armored"]==true;}
+    if(book){next.bookVersion=casting::version;next.bookRevision=casting::importRevision;next.wornArmor=(*book)["gear"]["armored"]==true;}
     out = next;
     return nullptr;
 }

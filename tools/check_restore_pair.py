@@ -50,7 +50,22 @@ def main():
             result = subprocess.run([str(exe), step], cwd=state)
             if result.returncode:
                 raise SystemExit(f"FAIL at {step} with {label}")
-        print("PASS: both synthetic sessions survived, including the new cast and Undo.")
+        print("PASS: both synthetic sessions survived, including the new cast and Undo.", flush=True)
+        if (candidate.parent / "character_fields.h").exists():
+            subprocess.run([candidate, "extend"], cwd=state, check=True)
+            if (previous.parent / "character_fields.h").exists():
+                subprocess.run([previous, "play-with-unknown"], cwd=state, check=True)
+                subprocess.run([candidate, "verify-extension"], cwd=state, check=True)
+                print("PASS: the other writer preserved an unknown field through play and Undo.")
+            else:
+                def snapshot():
+                    return {p.name: p.read_bytes() for p in state.iterdir()}
+                before = snapshot()
+                subprocess.run([previous, "protect-extension"], cwd=state, check=True)
+                if snapshot() != before:
+                    raise SystemExit("Old writer changed extended storage")
+                subprocess.run([candidate, "verify-protected"], cwd=state, check=True)
+                print("PASS: the old writer preserved the extended bank and the candidate recovered its Undo.")
 
 
 if __name__ == "__main__":

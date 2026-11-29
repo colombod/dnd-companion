@@ -387,6 +387,8 @@
   "Refresh sheet": {"it": "Aggiorna scheda", "es": "Actualizar ficha"},
   "Refresh sheet for slots": {"it": "Aggiorna la scheda per gli slot", "es": "Actualiza la ficha para ver espacios"},
   "Refresh sheet for weapon rolls": {"it": "Aggiorna la scheda per l'arma", "es": "Actualiza la ficha para el arma"},
+  "Character feature": {"it": "Privilegio del personaggio", "es": "Rasgo del personaje"},
+  "Update firmware to refresh this sheet": {"it": "Aggiorna il firmware per aggiornare la scheda", "es": "Actualiza el firmware para actualizar la ficha"},
   "Refresh this sheet": {"it": "Aggiorna la scheda", "es": "Actualiza esta ficha"},
   "Refresh your sheet": {"it": "Aggiorna la scheda", "es": "Actualiza tu ficha"},
   "Refreshing from Beyond...": {"it": "Aggiorno da Beyond...", "es": "Actualizando desde Beyond..."},

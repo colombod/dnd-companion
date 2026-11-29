@@ -404,7 +404,9 @@ static const char *beginFetch(uint32_t id, uint32_t oldId,bool forceBody=false) 
     if (!networkEnabled()) return "Wi-Fi off";
     if (!WiFi.isConnected()) return "Wi-Fi offline";
     auto now=time(nullptr);
-    bool haveRolls=!forceBody && i>=0 && library.records[i].rolls.version && library.records[i].bookVersion==casting::version && library.records[i].bookHash;
+    if (i>=0 && casting::newerBook(library.records[i].bookVersion,library.records[i].bookRevision))
+        return "Update firmware to refresh this sheet";
+    bool haveRolls=!forceBody && i>=0 && library.records[i].rolls.version && library.records[i].bookVersion==casting::version && library.records[i].bookRevision==casting::importRevision && library.records[i].bookHash;
     if (!oldId && haveRolls && ((id==checkedId && millis()-checkedAt<30000) ||
         (i>=0 && now>=1700000000 && now>=library.records[i].synced && now-library.records[i].synced<30)))
         return "Checked just now";

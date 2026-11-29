@@ -2,11 +2,19 @@
 #include "session_files.h"
 #include <Arduino.h>
 #include <Preferences.h>
+#include <memory>
+#include <new>
 namespace session {
 namespace {
 Preferences store;bool opened=false;
 template<class S,unsigned Version> struct BankRecord{uint32_t version=Version;S current{},previous{};bool canUndo=false;uint8_t lastOp=0;uint32_t sourceKey{};int sourceCount=-1;};
-using Record=BankRecord<State,7>;
+using Core=BankRecord<State,7>;
+static_assert(sizeof(State)==200 && sizeof(Core)==416,
+              "Keep the 0.1.11 session core; use optional fields for new data");
+struct Record : Core { character::Fields fields{}, previousFields{}; };
+constexpr uint8_t trailerMagic[]={'C','F','X',1};
+constexpr size_t headerSize=sizeof(Core)+sizeof(trailerMagic)+4;
+constexpr size_t maxBank=headerSize+2*character::Fields::capacity;
 using RecordV6=BankRecord<StoredStateV6,6>;
 // FAT holds the two full snapshots. A torn write to the inactive bank cannot change the NVS pointer.
 struct Pointer {uint32_t marker{},hash{};};
@@ -14,10 +22,10 @@ constexpr uint32_t bankMarker=0x53455360;
 uint32_t cachedId{};
 Pointer cachedPointer{};
 Record cached{};
-template<class T> uint32_t checksum(const T &r){
-    auto *bytes=reinterpret_cast<const uint8_t*>(&r);
+uint32_t checksum(const void *data,size_t length){
+    auto *bytes=static_cast<const uint8_t*>(data);
     uint32_t h=2166136261u;
-    for(size_t i=0;i<sizeof(r);++i)h=(h^bytes[i])*16777619u;
+    for(size_t i=0;i<length;++i)h=(h^bytes[i])*16777619u;
     return h;
 }
 struct V5Record{uint32_t version;StoredStateV5 current,previous;bool canUndo;uint8_t lastOp;};
@@ -59,6 +67,33 @@ void hydrate(State &s,const Build &b){
 }
 String key(uint32_t id){return "s"+String(id);}
 bool ready(){if(!opened)opened=store.begin("dnd-session");return opened;}
+bool readBank(uint32_t id,bool bank,uint32_t expectedHash,Record &r){
+    auto length=sessionfiles::size(id,bank);
+    if(length==sizeof(Core)){
+        auto &core=static_cast<Core&>(r);
+        if(!sessionfiles::read(id,bank,&core,sizeof(core)) || checksum(&core,sizeof(core))!=expectedHash ||
+           core.version!=7)return false;
+    }else if(length==sizeof(RecordV6)){
+        RecordV6 old;
+        if(!sessionfiles::read(id,bank,&old,sizeof(old)) || old.version!=6 || checksum(&old,sizeof(old))!=expectedHash)return false;
+        static_cast<StoredStateV6 &>(r.current)=old.current;
+        static_cast<StoredStateV6 &>(r.previous)=old.previous;
+        r.canUndo=old.canUndo;r.lastOp=old.lastOp;r.sourceKey=old.sourceKey;r.sourceCount=old.sourceCount;
+    }else{
+        if(length<headerSize || length>maxBank)return false;
+        std::unique_ptr<uint8_t[]> bytes(new(std::nothrow) uint8_t[length]);
+        if(!bytes || !sessionfiles::read(id,bank,bytes.get(),length) ||
+           checksum(bytes.get(),length)!=expectedHash)return false;
+        auto *header=bytes.get()+sizeof(Core);
+        if(memcmp(header,trailerMagic,sizeof(trailerMagic)))return false;
+        unsigned current=character::Fields::readU16(header+4), previous=character::Fields::readU16(header+6);
+        if(headerSize+current+previous!=length || !r.fields.load(bytes.get()+headerSize,current) ||
+           !r.previousFields.load(bytes.get()+headerSize+current,previous))return false;
+        memcpy(static_cast<Core*>(&r),bytes.get(),sizeof(Core));
+        if(r.version!=7)return false;
+    }
+    return true;
+}
 bool get(uint32_t id,Record &r){
     if(!ready())return false;
     auto k=key(id);
@@ -70,13 +105,7 @@ bool get(uint32_t id,Record &r){
         if(cachedId==id && pointer.marker==cachedPointer.marker && pointer.hash==cachedPointer.hash){
             r=cached;return true;
         }
-        if(!sessionfiles::read(id,pointer.marker&1,&r,sizeof(r)) || r.version!=7 || checksum(r)!=pointer.hash){
-            RecordV6 old;
-            if(!sessionfiles::read(id,pointer.marker&1,&old,sizeof(old)) || old.version!=6 || checksum(old)!=pointer.hash)return false;
-            r=Record{};static_cast<StoredStateV6 &>(r.current)=old.current;
-            static_cast<StoredStateV6 &>(r.previous)=old.previous;
-            r.canUndo=old.canUndo;r.lastOp=old.lastOp;r.sourceKey=old.sourceKey;r.sourceCount=old.sourceCount;
-        }
+        if(!readBank(id,pointer.marker&1,pointer.hash,r))return false;
         cached=r;cachedId=id;cachedPointer=pointer;return true;
     }
     if(length==sizeof(LegacyRecord)){
@@ -121,10 +150,27 @@ bool save(uint32_t id,const Record &r){
         if(store.getBytes(k.c_str(),&old,sizeof(old))!=sizeof(old) || (old.marker&~1u)!=bankMarker)return false;
         bank=!(old.marker&1);
     }
-    Pointer pointer{bankMarker|unsigned(bank),checksum(r)};
-    Record check;
-    if(!sessionfiles::write(id,bank,&r,sizeof(r)) || !sessionfiles::read(id,bank,&check,sizeof(check)) ||
-       checksum(check)!=pointer.hash || store.putBytes(k.c_str(),&pointer,sizeof(pointer))!=sizeof(pointer))return false;
+    auto *data=reinterpret_cast<const uint8_t*>(static_cast<const Core*>(&r));
+    size_t length=sizeof(Core);
+    std::unique_ptr<uint8_t[]> storage;
+    if(r.fields.size() || r.previousFields.size()){
+        length=headerSize+r.fields.size()+r.previousFields.size();
+        storage.reset(new(std::nothrow) uint8_t[length]);
+        if(!storage)return false;
+        memcpy(storage.get(),data,sizeof(Core));
+        auto *header=storage.get()+sizeof(Core);
+        memcpy(header,trailerMagic,sizeof(trailerMagic));
+        character::Fields::writeU16(header+4,r.fields.size());
+        character::Fields::writeU16(header+6,r.previousFields.size());
+        memcpy(storage.get()+headerSize,r.fields.data(),r.fields.size());
+        memcpy(storage.get()+headerSize+r.fields.size(),r.previousFields.data(),r.previousFields.size());
+        data=storage.get();
+    }
+    Pointer pointer{bankMarker|unsigned(bank),checksum(data,length)};
+    Core check;
+    void *readback=storage ? static_cast<void*>(storage.get()) : static_cast<void*>(&check);
+    if(!sessionfiles::write(id,bank,data,length) || !sessionfiles::read(id,bank,readback,length) ||
+       checksum(readback,length)!=pointer.hash || store.putBytes(k.c_str(),&pointer,sizeof(pointer))!=sizeof(pointer))return false;
     cached=r;cachedId=id;cachedPointer=pointer;return true;
 }
 }
@@ -134,7 +180,15 @@ bool readable(uint32_t id){
 }
 State read(uint32_t id,const Build &b){Record r;if(!get(id,r))return initial(b);hydrate(r.current,b);return r.current;}
 vitals::Health health(uint32_t id){Record r;return get(id,r)?r.current.hp:vitals::Health{};}
-const char *commit(uint32_t id,const Build &b,Change c){
+bool readFields(uint32_t id,character::Fields &out){
+    if(!id || !ready())return false;
+    if(!store.isKey(key(id).c_str()))return out.load(nullptr,0);
+    Record r;
+    if(!get(id,r))return false;
+    out=r.fields;return true;
+}
+const char *commit(uint32_t id,const Build &b,Change c,std::initializer_list<FieldEdit> edits){
+    if(c.op==Op::Feature && !edits.size())return "Could not save change";
     if(!id || !ready())return "Storage unavailable";
     Record r;
     if(!get(id,r)){
@@ -143,6 +197,9 @@ const char *commit(uint32_t id,const Build &b,Change c){
     }
     hydrate(r.current,b);auto before=r.current;
     if(auto error=apply(b,r.current,c))return error;
+    r.previousFields=r.fields;
+    for(const auto &edit:edits)
+        if(!r.fields.set(edit.key,edit.value,edit.size))return "Could not save change";
     r.previous=before;r.canUndo=true;r.lastOp=static_cast<uint8_t>(c.op);
     r.sourceCount=-1;
     if(c.op==Op::Coin){r.sourceKey=c.pool;r.sourceCount=b.bag.money[c.pool];}
@@ -152,15 +209,16 @@ const char *commit(uint32_t id,const Build &b,Change c){
     }
     return save(id,r)?nullptr:"Could not save change";
 }
+const char *commit(uint32_t id,const Build &b,Change c){return commit(id,b,c,{});}
 bool undo(uint32_t id){
     Record r;if(!get(id,r) || !r.canUndo)return false;
-    r.current=r.previous;r.canUndo=false;return save(id,r);
+    r.current=r.previous;r.fields=r.previousFields;r.previousFields.clear();r.canUndo=false;return save(id,r);
 }
 bool last(uint32_t id,Op &op){Record r;if(!get(id,r) || !r.canUndo)return false;op=Op(r.lastOp);return true;}
 void reconcile(uint32_t id,const Build &build){
     Record r;
     if(!get(id,r))return;
-    auto before=r;
+    auto before=static_cast<const Core&>(r);
     auto refresh=[&](State &s){
         hydrate(s,build);
         if(build.bag.find)for(auto &v:s.bag.edits){

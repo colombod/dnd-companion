@@ -37,3 +37,7 @@ For a new supplement, identify the published class or feature on the imported sh
 When that coverage changes, update the versioned book table and its manual links. Distinguish an imported spell or action, an engine-enforced rule, a reminder, and a decision the player makes at the table. Include a worked example of any new spending or recovery rule in the player guide.
 
 Keep player instructions in the present tense. Put the single current release highlight and working features in `docs/FEATURES.md`, proposals in `docs/FEATURE-DESIGN.md`, and version-specific USB and restore paths in `docs/INSTALL.md`. See [guide publication](guide/README.md) for correcting an already published guide.
+
+## Saved character compatibility
+
+Keep the launch catalog, sheet summary and session core layouts stable. Add source attributes as optional book keys, player choices as per-character profile fields, and play counters through the session transaction so Undo restores them. Follow the field allocation and release-pair tests in [the character format](docs/CHARACTER-FORMAT.md) when changing stored data.

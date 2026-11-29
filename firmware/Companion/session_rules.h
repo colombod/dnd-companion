@@ -6,7 +6,7 @@
 #include <cstring>
 namespace session {
 constexpr int pools=18;
-enum class Op { Cast, SlotToPoints, PointsToSlot, Metamagic, ShortRest, LongRest, TakeHit, Elapse, GrantTemp, UseMisc, FlashOfGenius, SetMaxHP, Heal, DeathSave, Stabilize, Revive, SetAid, UseAid, Stock, Coin, ItemUse, StartTurn, EndTracking, MarkTurn, SpendTurn, Strike };
+enum class Op { Cast, SlotToPoints, PointsToSlot, Metamagic, ShortRest, LongRest, TakeHit, Elapse, GrantTemp, UseMisc, FlashOfGenius, SetMaxHP, Heal, DeathSave, Stabilize, Revive, SetAid, UseAid, Stock, Coin, ItemUse, StartTurn, EndTracking, MarkTurn, SpendTurn, Strike, Feature };
 enum class Ward { None, MageArmor, Agathys, Shield };
 enum class TempChoice { Unspecified, Keep, Take };
 struct Build {
@@ -112,6 +112,7 @@ inline const char *apply(const Build &b,State &state,Change c){
     if(unable && (c.op==Op::Strike || c.op==Op::Cast || c.op==Op::FlashOfGenius || c.op==Op::SpendTurn ||
                   c.op==Op::PointsToSlot || c.op==Op::SlotToPoints))return "Unable to act";
     switch(c.op){
+    case Op::Feature:break; // The owning rule changes only optional fields.
     case Op::Strike:
         if(!b.martialKnown)return "Refresh sheet for weapon rolls";
         if(auto e=martial::strike(b.martial,s.combat,s.turn,c.strike))return e;

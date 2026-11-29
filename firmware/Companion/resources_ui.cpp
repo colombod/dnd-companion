@@ -46,7 +46,8 @@ const char *name(session::Op op){
     case session::Op::SetAid:return ui::tr("Roll effects");
     case session::Op::FlashOfGenius:return ui::tr("Flash of Genius");
     case session::Op::UseMisc:return ui::tr("AC bonus");
-    default:return ui::tr("Metamagic");
+    case session::Op::Metamagic:return ui::tr("Metamagic");
+    default:return ui::tr("Character feature");
     }
 }
 void preview(JsonDocument &book,session::Op next){
