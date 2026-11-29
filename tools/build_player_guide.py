@@ -21,7 +21,10 @@ ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
 # Development tags before the first player release have no published manual.
 FIRST_PLAYER_RELEASE = (0, 1, 11)
 INSTALL_REVISIONS = {"v0.1.11": "refs/tags/guide-v0.1.11-player-data.1"}
-PLAY_REVISIONS = {"v0.1.11": "refs/tags/guide-v0.1.11-player-data.1"}
+PLAY_REVISIONS = {
+    "v0.1.11": "refs/tags/guide-v0.1.11-player-data.1",
+    "v0.1.14": "refs/tags/guide-v0.1.14-character-import.1",
+}
 
 
 class PageLinks(HTMLParser):
