@@ -9,7 +9,7 @@
 | Checks and Saves | Choose a skill, ability check or saving throw. |
 | Spells and Actions | Open your spellbook or use an attack. |
 | Magic and Rest | Spend class resources or preview a rest. |
-| Health and Effects | Adjust hit points or track a roll reminder. Tap Health to open hit points. |
+| Health and Effects | Adjust hit points or track a roll reminder. |
 | Pack and Turn | Use an item or track your actions this turn. |
 
 The skill selector, spell list, Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the dial screens using example characters. Other play screens were captured on the dial. Phone illustrations show the English setup with example data. Your own sheet supplies the totals and available options.
@@ -41,7 +41,7 @@ The skill selector, spell list, Forge, Health, Effects, Pack and Turn illustrati
 
 ### During play
 
-A sideways swipe browses where there are siblings, such as spell pages, slots, effects or individual beams. On a single confirmation, tap the labeled action to commit. Swiping up closes the preview. Wake a dimmed screen with one touch or turn, let the contact end, then play.
+A sideways swipe browses where there are siblings, such as spell pages, slots, effects or individual beams. On a single confirmation, tap the labeled action to commit. Swiping up closes the preview. If the dial is dim, touch it or turn the ring once to wake it at your saved brightness. Lift your finger or stop the ring before your next action.
 
 
 - **Checks and saves.** In Checks, swipe sideways or turn to browse skill groups and plain ability checks. Tap the named skill, ability or save. On a ready d20, tap **Adv.**, **Normal** or **Disadv.** to choose the mode. Spin in either direction or tap the center to roll. Tap the result total to ready another roll. On an eligible result, tap the effect prompt and confirm the die to use. [Checks and saves](#roll-a-check-or-a-save)
@@ -55,7 +55,7 @@ A sideways swipe browses where there are siblings, such as spell pages, slots, e
 
 On the dial, swipe left for the open-page QR or right for the join-network QR. Tapping the code also switches between them. Tap the bottom **Done** arc or swipe up to exit. On the phone, choose the table network and tap **Connect dial**, or choose **Connect saved**. For artwork, drag the picture with one finger, adjust the Zoom slider and tap **Use crop**. [Phone setup](#set-up-at-the-table) · [Artwork](#profile-icon-and-alternate-background)
 
-When a character has changed, tap **Apply update** to accept. Swipe up or tap **Keep current** to keep the cached sheet. In Device status, Language and Firmware, swipe up to return one level. Active firmware writes finish before navigation resumes. For a firmware offer, tap **Install update** to proceed or swipe up to dismiss the preview. The launch release requires USB for the move from 0.1.10. [Character refresh](#refresh-and-play-offline) · [Firmware updates](#update-the-dial-over-wi-fi)
+When a character has changed, tap **Apply update** to accept. Swipe up or tap **Keep current** to keep the cached sheet. In Device status, Language and Firmware, swipe up to return one level. Active firmware writes finish before navigation resumes. For a firmware offer, tap **Install update** to proceed or swipe up to dismiss the preview. [Character refresh](#refresh-and-play-offline) · [Firmware updates](#update-the-dial-over-wi-fi)
 
 ## Use your Pack and Purse
 

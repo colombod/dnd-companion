@@ -136,7 +136,7 @@ void draw(const Sheet &sheet,const char *parentLabel){
         middle.draw(ui::tr("Received"),ink,gold);break;
     }
     if(notice.length() && face!=Face::Receipt)line(notice,278,210);
-    returnArc(ui::tr(face==Face::Health || face==Face::Effects?parentLabel:face==Face::Modifier?"Back to roll":effects?"Back to effects":"Back to health"));
+    returnArc(ui::tr(face==Face::Health || face==Face::Effects?parentLabel:(face==Face::Modifier || face==Face::Review)?"Back to roll":effects?"Back to effects":"Back to health"));
 }
 bool turn(const Sheet &sheet,int steps){
     if(!steps || sheet.id!=character)return false;
@@ -170,7 +170,10 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     }
     if(back){
         if(face==Face::Health || face==Face::Effects)return E::Back;
-        face=face==Face::Modifier?Face::Review:effects?Face::Effects:Face::Health;notice="";return E::Paint;
+        if(face==Face::Modifier)face=Face::Review;
+        else if(face==Face::Review)face=Face::Death;
+        else face=effects?Face::Effects:Face::Health;
+        notice="";return E::Paint;
     }
     if(!tap){
         if(move.pageStep && (face==Face::EditEffect || face==Face::Effects))

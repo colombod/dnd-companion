@@ -53,5 +53,5 @@ int main() {
     assert(spin.strength == 4 && spin.direction == -1);
     spin.sample(1, 1200);
     assert(spin.direction == -1);
-    std::cout << "Continuous hold, drift, cancellation, clock wrap and spin envelopes passed.\n";
+    std::cout << "Swipe directions, tap and return areas, continuous hold, drift, clock wrap and spin envelopes passed.\n";
 }
