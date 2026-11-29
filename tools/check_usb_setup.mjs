@@ -61,3 +61,130 @@ test("locate pulses the identified dial without a settings mutation",async()=>{
   await session.close();
   assert.deepEqual(port.requests.map(r=>r.op),["hello","locate"]);
 });
+
+import {usbSettingsApi} from "../usb/settings-api.mjs";
+function artSession(handler) {
+  const calls = [];
+  return {identity:{artwork:1}, calls, async request(op, fields) {
+    calls.push([op, fields]);
+    return handler(op, fields);
+  }};
+}
+function sendImage(api, bytes) {
+  const body = new FormData();
+  body.append("image",new Blob([bytes],{type:"image/jpeg"}),"background.jpg");
+  return api("/avatar?id=17&kind=background&source=0",{method:"POST",body});
+}
+
+test("art upload is bounded and waits for every offset before committing the selected layer",async()=>{
+  const input=Uint8Array.from({length:40960},(_,i)=>i%239), output=[];
+  const session=artSession((op,f)=>{
+    if(op==="art.begin"){assert.equal(f.id,17);assert.equal(f.kind,"background");assert.equal(f.size,input.length);return {token:256};}
+    assert.equal(f.token,256);
+    if(op==="art.part"){assert.equal(f.offset,output.length);assert(f.data.length<=160);output.push(...Buffer.from(f.data,"base64"));return {received:output.length};}
+    assert.equal(op,"art.finish");return {};
+  });
+  const api=usbSettingsApi(session);
+  assert.equal((await sendImage(api,input)).status,200);
+  assert.deepEqual(Uint8Array.from(output),input);
+  assert.equal(session.calls[0][1].hash,input.reduce((h,v)=>Math.imul(h^v,16777619)>>>0,2166136261));
+  assert.equal((await sendImage(api,new Uint8Array(40961))).status,409);
+  assert.equal(session.calls.filter(([op])=>op==="art.begin").length,1);
+});
+test("interrupted image does not finish and cannot write through a later session",async()=>{
+  const session=artSession(op=>op==="art.begin"?{token:12}:{received:13});
+  const api=usbSettingsApi(session);
+  assert.equal((await sendImage(api,new Uint8Array(251))).status,409);
+  assert.deepEqual(session.calls.map(([op])=>op),["art.begin","art.part","art.cancel"]);
+  delete session.identity.artwork;
+  assert.equal((await sendImage(api,new Uint8Array(251))).status,409);
+  assert.equal(session.calls.length,3);
+});
+test("linked icon requests bind the character and current source; reset stays on its character",async()=>{
+  const session=artSession((op,f)=>{
+    assert.equal(f.id,17);
+    if(op==="art.reset")return {};
+    assert.equal(f.source,123);
+    if(!Object.hasOwn(f,"offset"))return {pending:true};
+    return {size:3,data:"AAEC"};
+  });
+  const api=usbSettingsApi(session);
+  assert.equal((await api("/avatar/source?id=17&source=123")).status,202);
+  assert.deepEqual(new Uint8Array(await (await api("/avatar/source?id=17&source=123&offset=0")).arrayBuffer()),Uint8Array.of(0,1,2));
+  assert.equal((await api("/avatar/reset",{method:"POST",body:new URLSearchParams({id:"17"})})).status,200);
+});
+
+test("custom portraits use the portrait layer and 12 KiB limit, and restore never resets the background",async()=>{
+  const session=artSession((op,fields)=>{
+    if (op==="art.begin") {assert.equal(fields.kind,"portrait");assert.equal(fields.id,17);return {token:1};}
+    if (op==="art.part") return {received:fields.offset+Buffer.from(fields.data,"base64").length};
+    return {};
+  });
+  const api=usbSettingsApi(session);
+  const portrait=size=>{
+    const body=new FormData();
+    body.append("image",new Blob([new Uint8Array(size)]));
+    return api("/avatar?id=17&kind=portrait",{method:"POST",body});
+  };
+  const restore=()=>api("/avatar/restore-portrait",{method:"POST",body:new URLSearchParams({id:"17"})});
+  assert.equal((await portrait(20)).status,409);
+  assert.equal((await restore()).status,409);
+  assert.equal(session.calls.length,0);
+  session.identity.portraitEditing=true;
+  assert.equal((await portrait(12289)).status,409);
+  assert.equal((await portrait(12288)).status,200);
+  assert.equal((await restore()).status,200);
+  assert.deepEqual(session.calls.at(-1),["art.restorePortrait",{id:17}]);
+  assert(!session.calls.some(([op])=>op==="art.reset"));
+});
+
+test("reading a saved crop checks the selected character, layer and snapshot across chunks",async()=>{
+  const input=Uint8Array.from({length:3400},(_,i)=>i%251);
+  let changed=false;
+  const session=artSession((op,f)=>{
+    assert.equal(op,"art.saved");assert.equal(f.id,15);assert.equal(f.kind,"background");
+    if (f.offset) assert.equal(f.token,6);
+    return {size:input.length,token:changed && f.offset?7:6,offset:f.offset,
+      data:Buffer.from(input.subarray(f.offset,f.offset+1536)).toString("base64")};
+  });
+  session.identity.portraitEditing=true;
+  const api=usbSettingsApi(session);
+  const read=()=>api("/avatar/saved?id=15&kind=background");
+  const response=await read();assert.equal(response.headers.get("content-type"),"image/jpeg");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()),input);
+  changed=true;assert.equal((await read()).status,409);
+  assert.equal((await api("/avatar/saved?id=15&kind=unrecognized")).status,409);
+});
+
+test("simultaneous character previews finish their snapshots before an upload starts", async () => {
+  const payload = Buffer.alloc(1537, 48);
+  const session = artSession((op, fields) => {
+    if (op === "art.saved") {
+      if (fields.offset) assert.equal(fields.token, fields.id);
+      return {token:fields.id, size:payload.length, offset:fields.offset,
+        data:payload.subarray(fields.offset, fields.offset + 1536).toString("base64")};
+    }
+    if (op === "art.begin") return {token:45};
+    if (op === "art.part") return {received:1};
+    assert.equal(op, "art.finish");
+    return {};
+  });
+  session.identity.portraitEditing = true;
+  const api = usbSettingsApi(session);
+  const form = new FormData();
+  form.set("image", new Blob(["x"]));
+  const [icon, background, upload] = await Promise.all([
+    api("/avatar/saved?id=17&kind=icon"),
+    api("/avatar/saved?id=18&kind=background"),
+    api("/avatar?id=18&kind=portrait", {method:"POST", body:form}),
+  ]);
+  for (const response of [icon, background]) {
+    assert.equal(response.status, 200);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), payload);
+  }
+  assert.equal(upload.status, 200);
+  assert.deepEqual(session.calls.map(([op, fields]) => [op, fields.id]), [
+    ["art.saved",17], ["art.saved",17], ["art.saved",18], ["art.saved",18],
+    ["art.begin",18], ["art.part",undefined], ["art.finish",undefined],
+  ]);
+});

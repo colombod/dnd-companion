@@ -10,6 +10,7 @@ import sys
 import zipfile
 import firmware_release as release
 from spin_art import lvgl_frames
+from pool_art import lvgl_pool_frames
 from locale_assets import prepare_languages, with_accents
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +84,11 @@ def prepare(config, clean):
                     write(SKETCH / f, z.read(VENDOR + "examples/04_Encoder_Test/" + f))
                 bsp = z.read(lcd + "lcd_bsp.c").decode().replace("\r\n", "\n")
                 table = bsp[bsp.index("static const sh8601_lcd_init_cmd_t"):bsp.index("void lcd_lvgl_Init")]
-                write(SKETCH / "panel_table.inc", table)
+                # The panel must stay dark until LVGL has uploaded the first full frame.
+                display_on = "  {0x29, (uint8_t[]){0x00}, 1, 0},\n"
+                if table.count(display_on) != 1:
+                    raise ValueError("Expected a single DISPON command in the Waveshare init table")
+                write(SKETCH / "panel_table.inc", table.replace(display_on, ""))
                 conf = z.read(VENDOR + "libraries/lv_conf.h").decode().replace("\r\n", "\n")
                 for size in (18, 20, 28, 36):
                     conf = conf.replace(f"LV_FONT_MONTSERRAT_{size} 0", f"LV_FONT_MONTSERRAT_{size} 1")
@@ -99,6 +104,7 @@ def prepare(config, clean):
     write(SKETCH / "seed.h", seed.read_bytes() if not clean and seed.exists() else "#pragma once\n")
     write(SKETCH / "dice_tiles.inc",dice_tiles())
     write(SKETCH / "spin_frames.inc",",\n".join(lvgl_frames()))
+    write(SKETCH / "pool_frames.inc",lvgl_pool_frames())
     dice = (ROOT / "docs/screens/art/dice.jpg").read_bytes()
     write(SKETCH / "dice_face.inc", ",".join(map(str,dice)))
     write(SKETCH / "spell_face.inc", ",".join(map(str,(ROOT/"docs/screens/art/spell.jpg").read_bytes())))

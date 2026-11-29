@@ -2,43 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>USB setup · D&amp;D Companion</title>
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./setup.mjs"></script>
+  <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./setup-form.css"><script type="module" src="./setup.mjs"></script>
 </head>
 <body><a class="skip" href="#usb-settings">Skip to USB setup</a>
-<header class="mast"><nav aria-label="Main navigation"><a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">D&amp;D Companion</a><a href="./index.html">USB installer</a></nav></header>
-<main class="setup"><header class="scene"><div class="scene-copy"><h1>Set up your <em>dial</em></h1>
-<p>Manage Wi-Fi and character links over USB on Companion 0.1.9 or later. On 0.1.8, open Phone setup on the dial.</p></div><div class="dial" aria-hidden="true"><img src="./character-picker.png" width="180" height="180" alt=""></div></header>
-<div class="setup-content" id="usb-settings"><section class="setup-card"><h2 id="connection-heading">Connect your dial</h2><div class="setup-buttons">
-  <button id="open" disabled>Choose dial</button><button id="close" class="text-button" hidden>Disconnect</button>
+<header class="mast"><nav aria-label="Main navigation"><a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">D&amp;D Companion</a><a href="./index.html" data-label="USB installer">USB installer</a></nav></header>
+<main class="setup"><header class="scene"><div class="scene-copy"><h1 data-label="Set up your dial">Set up your dial</h1>
+<p data-label="Manage your characters, artwork and table Wi-Fi.">Manage your characters, artwork and table Wi-Fi.</p></div></header>
+<div class="setup-content" id="usb-settings"><section class="setup-card connection-card"><h2 id="connection-heading" data-label="Connect your dial">Connect your dial</h2><div class="setup-buttons">
+  <button id="open" disabled data-label="Choose dial">Choose dial</button><button id="close" class="text-button" hidden data-label="Disconnect">Disconnect</button>
   </div><p id="identity" role="status">Open this page in desktop Chrome or Edge.</p>
+  <p id="phone-route"><a href="../index.html#setup" data-label="Setup by phone">Setup by phone</a></p>
   <section id="match" hidden>
-    <h2>Is this your dial?</h2><p id="roster"></p>
-    <p>Match the code above with the code beside <strong>USB connected</strong> on the dial’s top status arc, or feel which dial pulses.</p>
-    <button id="pulse" class="quiet" type="button">Pulse this dial</button><button id="use" type="button">Use this dial</button><p id="pulse-result" role="status"></p>
+    <h2 data-label="Is this your dial?">Is this your dial?</h2><p id="roster"></p>
+    <p data-label="Tap the dial’s top status arc to see its USB code. You can also identify it by touch with Pulse this dial.">Tap the dial’s top status arc to see its USB code. You can also identify it by touch with Pulse this dial.</p>
+    <button id="pulse" class="quiet" type="button" data-label="Pulse this dial">Pulse this dial</button><button id="use" type="button" data-label="Use this dial">Use this dial</button><p id="pulse-result" role="status"></p>
   </section>
   </section>
-  <div id="settings" hidden><div class="setup-grid"><section class="setup-card">
-    <h2>Table Wi-Fi</h2><p id="network-state"></p><p id="network-detail" role="status"></p>
-    <button type="button" class="quiet" id="scan">Scan nearby</button>
-    <form id="network"><label>Network name <input name="ssid" maxlength="32" required list="nearby" autocomplete="off"></label><datalist id="nearby"></datalist>
-      <label>Password <input name="pass" type="password" maxlength="64" autocomplete="off"></label>
-      <label><input id="show" type="checkbox"> Show password</label>
-      <button value="connect">Connect dial</button><button class="quiet" value="save">Save network</button>
-    </form>
-    <ul id="saved"></ul>
-    </section><section class="setup-card"><h2>Your characters</h2>
-    <form id="characters"><label>D&amp;D Beyond character links <textarea maxlength="3000" rows="2" required name="link" placeholder="One public character link per line"></textarea></label>
-      <button>Add to dial</button></form>
-    <ul id="library"></ul><ul id="jobs"></ul>
-    <section id="review" hidden><h2>Review sheet update</h2><p id="change"></p><button id="apply">Apply update</button><button class="quiet" id="keep">Keep current</button></section>
-    </section></div><details class="setup-card"><summary>Dial preferences</summary>
-      <label>Language <select id="language"><option value="en">English</option><option value="it">Italiano</option><option value="es">Español</option></select></label>
-      <label>Character picker <select id="art"><option value="both">Background and icon</option><option value="icon">Icon only</option><option value="background">Background only</option></select></label>
-      <p>Use Phone setup on the dial to crop a background or import a profile icon.</p>
-    </details>
-    <p id="result" role="status"></p>
-  </div>
-</div></main><footer class="foot"><a href="../index.html">Player guide</a><a href="https://github.com/colombod/dnd-companion">GitHub</a></footer></body>
+  <p id="compatibility" hidden data-label="Update the dial firmware for USB artwork.">Update the dial firmware for USB artwork.</p>
+  <div id="settings" hidden></div>
+</div></main><footer class="foot"><a href="../index.html" data-label="Player guide">Player guide</a><a href="https://github.com/colombod/dnd-companion">GitHub</a></footer></body>
 </html>

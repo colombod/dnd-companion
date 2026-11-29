@@ -1,3 +1,4 @@
+#include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_io_spi.h"
@@ -41,6 +42,19 @@ static void round_area(lv_disp_drv_t *d, lv_area_t *a) {
     a->y1 &= ~1;
     a->x2 |= 1;
     a->y2 |= 1;
+}
+
+void display_hold_dark(void) {
+    ESP_ERROR_CHECK(gpio_set_level(GPIO_NUM_47, 0));
+    ESP_ERROR_CHECK(gpio_set_direction(GPIO_NUM_47, GPIO_MODE_OUTPUT));
+}
+
+void display_present_boot(void) {
+    lv_obj_invalidate(lv_scr_act());
+    lv_refr_now(NULL);
+    // The SPI parameter command waits for the final queued color transfer.
+    ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel, true));
+    ESP_ERROR_CHECK(gpio_set_level(GPIO_NUM_47, 1));
 }
 
 void display_init(void) {

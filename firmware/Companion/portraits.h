@@ -3,9 +3,14 @@
 #include <lvgl.h>
 #include <ArduinoJson.h>
 
-enum class ArtLayer { Background, Icon };
+enum class ArtLayer { Background, Icon, Portrait };
 const lv_img_dsc_t *backgroundFor(uint32_t id);
-const lv_img_dsc_t *iconFor(uint32_t id);
+const lv_img_dsc_t *iconFor(uint32_t id, uint32_t linkedSource);
+bool hasCustomPortrait(uint32_t id);
+bool removeCustomPortrait(uint32_t id);
+// Returns an owned JPEG snapshot in PSRAM. The caller frees it after transfer.
+uint8_t *readSavedArtwork(uint32_t id, ArtLayer layer, size_t &size);
+bool parseArtLayer(const String &kind, ArtLayer &layer);
 bool hasBackground(uint32_t id);
 uint32_t iconSource(const char *url);
 bool iconCurrent(uint32_t id, uint32_t source);

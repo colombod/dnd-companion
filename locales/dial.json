@@ -1,4 +1,12 @@
 {
+  "Wi-Fi off": {"it": "Wi-Fi spento", "es": "Wi-Fi apagado"},
+  "Turn Wi-Fi off": {"it": "Spegni Wi-Fi", "es": "Apagar Wi-Fi"},
+  "Turn Wi-Fi on": {"it": "Accendi Wi-Fi", "es": "Activar Wi-Fi"},
+  "Wi-Fi settings": {"it": "Impostazioni Wi-Fi", "es": "Ajustes de Wi-Fi"},
+  "Wi-Fi in use": {"it": "Wi-Fi in uso", "es": "Wi-Fi en uso"},
+  "Could not switch Wi-Fi": {"it": "Cambio Wi-Fi non riuscito", "es": "No se pudo cambiar el Wi-Fi"},
+  "Power unclear": {"it": "Alimentazione incerta", "es": "Alimentación incierta"},
+  "Battery power": {"it": "A batteria", "es": "Con batería"},
   "Incomplete compressed sheet": {"it": "Scheda compressa incompleta", "es": "Ficha comprimida incompleta"},
   "Unsupported sheet encoding": {"it": "Formato della scheda non supportato", "es": "Formato de ficha no compatible"},
   "Sheet download interrupted": {"it": "Download della scheda interrotto", "es": "Descarga de la ficha interrumpida"},
@@ -186,6 +194,7 @@
   "Choose a save": {"it": "Scegli un TS", "es": "Elige salvación"},
   "Choose a saved character and enter a valid link.": {"it": "Scegli un personaggio e inserisci un link valido.", "es": "Elige un personaje guardado e introduce un enlace válido."},
   "Choose bond": {"it": "Scegli vincolo", "es": "Elige vínculo"},
+  "dice": {"it": "dadi", "es": "dados"},
   "Choose dice": {"it": "Scegli i dadi", "es": "Elige dados"},
   "Choose temporary HP": {"it": "Scegli i PF temporanei", "es": "Elige los PG temporales"},
   "Class": {"it": "Classe", "es": "Clase"},
@@ -472,6 +481,7 @@
   "Take hit": {"it": "Subisci colpo", "es": "Recibir golpe"},
   "Tap an option to preview": {"it": "Tocca per l'anteprima", "es": "Toca para ver el efecto"},
   "Tap for critical damage": {"it": "Tocca per danni critici", "es": "Toca para daño crítico"},
+  "Tap for last pool": {"it": "Tocca: ultimi dadi", "es": "Toca: últimos dados"},
   "Tap or spin to roll": {"it": "Tocca o gira per tirare", "es": "Toca o gira para tirar"},
   "Tap to refresh": {"it": "Tocca per aggiornare", "es": "Toca para actualizar"},
   "Tap to refresh equipment": {"it": "Tocca per aggiornare gli oggetti", "es": "Toca para actualizar el equipo"},
@@ -710,5 +720,13 @@
   "Use one": {"it": "Usa uno", "es": "Usar uno"},
   "Use sheet": {"it": "Dalla scheda", "es": "Usar ficha"},
   "Use sheet count?": {"it": "Usare la quantità in scheda?", "es": "¿Usar cantidad de la ficha?"},
-  "in pack": {"it": "nello zaino", "es": "en la mochila"}
+  "in pack": {"it": "nello zaino", "es": "en la mochila"},
+  "Could not remove custom portrait.": {"it": "Impossibile rimuovere il ritratto personalizzato.", "es": "No se pudo quitar el retrato personalizado."},
+  "Portrait reset to default.": {"it": "Ritratto predefinito ripristinato.", "es": "Retrato predeterminado restablecido."},
+  "Saved artwork unavailable.": {"it": "Immagine salvata non disponibile.", "es": "La imagen guardada no está disponible."},
+  "Artwork transfer expired.": {"it": "Trasferimento immagine scaduto.", "es": "La transferencia de la imagen ha caducado."},
+  "1 · Join dial Wi-Fi": {"it": "1 · Collegati al Wi-Fi", "es": "1 · Conéctate al dial"},
+  "2 · Open setup": {"it": "2 · Apri impostazioni", "es": "2 · Abre los ajustes"},
+  "Scan with your phone": {"it": "Scansiona con il telefono", "es": "Escanea con tu móvil"},
+  "USB dial code": {"it": "Codice USB del dispositivo", "es": "Código USB del dial"}
 }

@@ -84,7 +84,7 @@ void token(int i,Point p){
 }
 int entry(int n){return isSave?checks::saves+n:group*6+n;}
 int dieAt(int x,int y){for(int i=0;i<7;i++) if(near(x,y,dicePos[i],32)) return i;return -1;}
-unsigned diceCount(){unsigned n=0;for(auto v:mix)n+=v;return n;}
+unsigned diceCount(const uint8_t (&counts)[7]=mix){unsigned n=0;for(auto v:counts)n+=v;return n;}
 void editDie(int i,bool remove){
     if(remove && mix[i]) --mix[i];
     else if(!remove && diceCount()<100) ++mix[i];
@@ -97,13 +97,19 @@ String moveFormula(){
 void drawRolling(){
     String heading=sourceRoll.valid()?sourceName:rollingPool?String(ui::tr("Rolling dice")):String(ui::tr(checks::name(selected)));
     label(heading,180,91,258,heading.length()>17?&lv_font_montserrat_20:&lv_font_montserrat_28,ivory);
-    rollanim::draw();
-    label(sourceRoll.valid()?moveFormula():rollingPool?poolFormula():String("d20"),180,244,234,&lv_font_montserrat_18,gold);
+    rollanim::draw(rollingPool?mix:nullptr);
+    String formula=sourceRoll.valid()?moveFormula():rollingPool?poolFormula():String("d20");
+    if(rollingPool && formula.length()>23)formula=String(diceCount())+" "+ui::tr("dice");
+    label(formula,180,rollingPool?265:244,256,&lv_font_montserrat_18,gold);
 }
 void arm(View target,uint32_t now){
     reactionBonus=0;reactionError="";aidPicker={};
     view=target;
     waitForQuiet=lastDetent && now-lastDetent<220;
+}
+void startTray(){
+    memset(mix,0,sizeof(mix));subtract=false;
+    arm(View::Tray,millis());
 }
 int randomFace(int n){
     uint32_t sides=uint32_t(n),threshold=(0u-sides)%sides,value;
@@ -216,7 +222,8 @@ void drawTray(){
         }
         String formula=poolFormula();
         label(!formula.length()?ui::tr("Choose dice"):formula,180,167,166,formula.length()>13?&lv_font_montserrat_14:&lv_font_montserrat_20,ivory);
-        label(ui::tr("Tap or spin to roll"),180,207,150,&lv_font_montserrat_14,gold);
+        if(formula.length()) label(ui::tr("Tap or spin to roll"),180,207,150,&lv_font_montserrat_14,gold);
+        else if(diceCount(savedMix)) label(ui::tr("Tap for last pool"),180,207,150,&lv_font_montserrat_14,gold);
         for(int j=0;j<2;j++){
             auto *button=lv_obj_create(lv_scr_act());lv_obj_remove_style_all(button);
             int cx=j?228:132;
@@ -274,14 +281,15 @@ void drawSource(const Sheet &sheet){
 void open(uint32_t id,bool saves){
     aidPicker={};
     if(character!=id){
-        memset(mix,0,sizeof(mix));auto k=mixKey(id);
-        if(recipesOpen() && recipes.getBytesLength(k.c_str())==sizeof(mix)) recipes.getBytes(k.c_str(),mix,sizeof(mix));
-        if(diceCount()>100)memset(mix,0,sizeof(mix));
-        memcpy(savedMix,mix,sizeof(mix));
+        memset(savedMix,0,sizeof(savedMix));auto k=mixKey(id);
+        if(recipesOpen() && recipes.getBytesLength(k.c_str())==sizeof(savedMix)){
+            if(recipes.getBytes(k.c_str(),savedMix,sizeof(savedMix))!=sizeof(savedMix) || diceCount(savedMix)>100)
+                memset(savedMix,0,sizeof(savedMix));
+        }
     }
     character=id;isSave=saves;selected=saves?checks::saves:0;group=0;view=View::Select;subtract=false;directTray=false;sourceRoll={};
 }
-void openTray(uint32_t id){open(id,false);directTray=true;arm(View::Tray,millis());}
+void openTray(uint32_t id){open(id,false);directTray=true;startTray();}
 void openMove(uint32_t id,const String &name,const String &label,const moves::Roll &roll){
     open(id,false);sourceName=name;sourceLabel=label;sourceRoll=roll;manual=dnd::Mode::Normal;arm(View::Ready,millis());
 }
@@ -350,7 +358,7 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
         if(nearest>=0){
             selected=entry(nearest);manual=dnd::Mode::Normal;arm(View::Ready,millis());return Event::Paint;
         }
-        if(near(x,y,{180,205},35)){arm(View::Tray,millis());return Event::Paint;}
+        if(near(x,y,{180,205},35)){startTray();return Event::Paint;}
     }else if(view==View::Ready || view==View::Result){
         if(view==View::Result && !fromMove()){
             auto b=reactionBuild(sheet);
@@ -371,6 +379,10 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     }else if(view==View::Tray){
         int i=dieAt(x,y);if(i>=0){editDie(i,subtract);return Event::Paint;}
         if(x>=112 && x<=248 && y>=141 && y<=223){
+            if(!diceCount()){
+                if(!diceCount(savedMix))return Event::None;
+                memcpy(mix,savedMix,sizeof(mix));return Event::Paint;
+            }
             waitForQuiet=false;return wheel(sheet,1,millis())?Event::Paint:Event::None;
         }
         for(int j=0;j<2;j++){

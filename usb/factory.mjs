@@ -1,10 +1,10 @@
 import {checkFlash, checkRom, flashDigest, verifyImage, words} from "./update.mjs";
 
 export const flashBytes = 16 * 1024 * 1024;
-export const current = {version:"0.1.8",buildId:"e4a9e8b38",size:2377312,sha256:"6550ac90beede667c3acfc547ba81085a530035ae936ec04353790b66f2d84db"};
+export const current = {version:"0.1.10",buildId:"2cfdf2195",size:2657344,sha256:"02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"};
 // The same DIO bootloader, layout and NEW app0 selector used by the qualified USB kit.
 const files = [
-  {name:"app.bin",address:0x10000,...current,md5:"f46eb21d9ed7981abcedc6072e573644"},
+  {name:"app.bin",address:0x10000,...current,md5:"d4dd83f12cd9315591bfbae3e90f5d7e"},
   {name:"partitions.bin",address:0x8000,size:3072,sha256:"ace02503447d0f470692e65fa76002f2d77a92dc81cd3813d8aa66718d716da9",md5:"ba686c6c6fdf2b963448683d5bbd8380"},
   {name:"selector.bin",address:0xe000,size:8192,sha256:"7c0e7928b9f8d90fd5b0d4dcf7bf325674bf4367576345e4789c032e5475741f",md5:"78c57223ebf1edd9a21982ba805df8c5"},
   {name:"bootloader.bin",address:0,size:20096,sha256:"57be7946f0ada18ae40cb1fa1e6794ac903bd97ccc0de06e0291fd2a93431e84",md5:"8d772f0abec267d7c05e3504396be45a"},

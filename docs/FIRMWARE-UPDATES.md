@@ -1,6 +1,6 @@
-# Install and update your dial
+# Firmware update engineering and qualification
 
-**The first install uses USB. After that, the player chooses USB or Wi-Fi for each update.** The player guide includes a USB orientation checker and a preserving one-time update for the qualified 0.1.3 development build. Browser first-install on factory firmware is still in development. Release 0.1.5 supports player-initiated restore after the qualified Wi-Fi update from 0.1.4. [Installation routes and downloads](INSTALL.md)
+**0.1.10 is the first player release.** Use the [current installation and recovery guide](INSTALL.md) for first install, Wi-Fi updates and Previous firmware. The records below describe development builds and the tests used to qualify the updater. Historical version numbers identify test inputs.
 
 ## Check the USB connection
 

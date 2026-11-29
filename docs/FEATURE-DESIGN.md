@@ -74,7 +74,7 @@ sheet cannot be imported. See the [player manual](MANUAL.md).
   a phone or computer. Accept normal and shared links and normalize duplicates
   by character ID. Support at least 12 saved characters, with campaign labels,
   portraits, favorites and a recently used view.
-- Choose a picker-wide appearance: background and icon together, icon only, or background only. Each linked character owns one replaceable phone-cropped 360 × 360 background and a separate centered 128 × 128 profile icon.
+- Choose a picker-wide appearance: background and icon together, icon only, or background only. Each linked character owns one replaceable browser-cropped 360 × 360 background and a centered 128 × 128 portrait with an optional upload that overrides the linked profile icon.
 - Switch characters on the device using touch or the dial. Keep each character's
   play state, appearance, favorites and companions separate.
 - Fetch the selected character directly over Wi-Fi. Provide Refresh, optional
@@ -142,7 +142,7 @@ separate, unverified integration, not part of the initial refresh promise.
   ring in either direction. Offer a touch Roll control. A roll settles once.
   Residual encoder movement leaves the result visible. Wheel speed affects
   neither the random draw nor its odds.
-- Open **Dice tray** by tapping the character portrait or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. A numbered d20 tumbles in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe vertically for more faces. Tap the total to edit. Each character keeps their last rolled tray. Pinned formulas and a flat tray bonus are planned.
+- Open **Dice tray** by tapping **Dice** on the character sheet or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. The selected dice tumble together in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe vertically for more faces. Tap the total to edit. The tray opens empty. Tap the center to recall the character’s last rolled mix. Pinned formulas and a flat tray bonus are planned.
 
 - Saves presents all six abilities on one face. Checks presents the eighteen
   named skills in three groups of six, followed by the six plain abilities. Tap

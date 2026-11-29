@@ -71,7 +71,7 @@ void draw(const Sheet &sheet){
     if(auto art=playBackdrop(false)){auto *img=lv_img_create(lv_scr_act());lv_img_set_src(img,art);lv_obj_set_style_img_opa(img,LV_OPA_70,0);}
     arcText(ui::tr(effects?"Roll effects":"Health"),ArcLabel::PlayTitle,gold);
     auto heading=[](const String &str){dial::text(str,89,242,&lv_font_montserrat_20,ivory,true);};
-    auto number=[](const String &str){dial::text(str,133,256,&lv_font_montserrat_28,gold,true);};
+    auto number=[](const String &str,int y=133){dial::text(str,y,256,&lv_font_montserrat_28,gold,true);};
     if(!casting::playable(bookui::currentBook(sheet)["schema"]|0u)){
         heading(ui::tr("Refresh your sheet"));middle.draw(ui::tr("Tap to refresh"),ink,gold);
         returnArc(ui::tr("Back to sheet"));return;
@@ -83,9 +83,9 @@ void draw(const Sheet &sheet){
             heading(ui::tr("Set up hit points"));line(ui::tr("Use the maximum on your sheet"),155);
             middle.draw(ui::tr("Set maximum"),ink,gold);break;
         }
-        heading(ui::tr(status(h.status)));number(String(h.current)+" / "+h.maximum+" HP");
+        heading(ui::tr(status(h.status)));number(String(h.current)+" / "+h.maximum+" HP",h.status==Status::Dying?120:133);
         if(h.status==Status::Dying){
-            line(counts(h),155);
+            line(counts(h),148);
             upperL.draw(ui::tr("Death save"),ink,gold);upperR.draw(ui::tr("Stabilize"),ivory,ink);
         }else if(h.status==Status::Dead){line(ui::tr("Confirm revival at the table"),185);middle.draw(ui::tr("Revival"),ivory,ink);break;}
         else if(h.status==Status::Stable){line(ui::tr("Unconscious  •  no saves"),172);line(h.recoveryRounds?String((h.recoveryRounds+9)/10)+ui::tr(" min until 1 HP"):String(ui::tr("1 HP after 1d4 hours")),201);}

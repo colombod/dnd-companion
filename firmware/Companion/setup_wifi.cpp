@@ -3,12 +3,11 @@
 #include <WebServer.h>
 #include "networks.h"
 #include <esp_random.h>
-#include <DNSServer.h>
 #include "phone_page.h"
 #include "photo_portal.h"
+#include "usb_art.h"
 
 static WebServer server(80);
-static DNSServer dns;
 static uint32_t opened;
 String accessName, accessPassword;
 bool setupActive;
@@ -50,8 +49,19 @@ void wifiBegin() {
     photoRoutes(server);
     server.on("/", HTTP_GET, [] {
         if (!fromSetupNetwork()) return;
+        // Only an intentional request to the local address opens the phone UI.
+        const String address=WiFi.softAPIP().toString();
+        if (server.hostHeader()!=address && server.hostHeader()!=address+":80") {
+            server.send(404,"text/plain","Not found");
+            return;
+        }
         server.sendHeader("Cache-Control","no-store");
         server.send_P(200, "text/html; charset=utf-8", phonePage());
+    });
+    server.on("/setup.css", HTTP_GET, [] {
+        if (!fromSetupNetwork()) return;
+        server.sendHeader("Cache-Control","no-cache");
+        server.send_P(200, "text/css; charset=utf-8", phone_css);
     });
     server.on("/status", HTTP_GET, [] {
         if (!fromSetupNetwork()) return;
@@ -60,8 +70,7 @@ void wifiBegin() {
     });
     server.onNotFound([] {
         if (!fromSetupNetwork()) return;
-        server.sendHeader("Location", "http://192.168.4.1/");
-        server.send(302, "text/plain", ui::tr("Open dial setup"));
+        server.send(404, "text/plain", "Not found");
     });
     server.on("/wifi", HTTP_POST, [] {
         if (!fromSetupNetwork()) return;
@@ -116,18 +125,18 @@ void wifiBegin() {
 }
 bool setupOpen() {
     if (setupActive) return true;
+    if (!networkEnabled()) return false;
     char secret[13];
     snprintf(secret, sizeof(secret), "%08lX%04lX", (unsigned long)esp_random(), (unsigned long)(esp_random() & 0xffff));
     accessPassword = secret;
     accessName = "Companion-" + String((uint16_t)(ESP.getEfuseMac() >> 32), HEX);
     WiFi.mode(WIFI_AP_STA);
     setupActive = WiFi.softAP(accessName.c_str(), secret);
-    if (setupActive) { dns.start(53, "*", WiFi.softAPIP()); server.begin(); opened = millis(); scanNetworks(); }
+    if (setupActive) { server.begin(); opened = millis(); scanNetworks(); }
     return setupActive;
 }
 void setupClose() {
     if (!setupActive) return;
-    dns.stop();
     server.stop();
     WiFi.softAPdisconnect(true);
     accessPassword = "";
@@ -136,6 +145,7 @@ void setupClose() {
 void setupPoll() {
     networksPoll(setupActive);
     photoPoll();
+    usbArtPoll();
     if (!setupActive) return;
     server.handleClient();
     if (millis() - opened >= 600000) setupClose();

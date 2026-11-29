@@ -4,11 +4,13 @@
 
 **Start at the character sheet.** Tap **Dice** at the lower edge of the portrait whenever you want a handful of dice. Swipe sideways or turn the ring to change the two shortcuts beside it. A right swipe on a detail screen takes you back one step.
 
-| First pair | Second pair | Third pair | Fourth pair | Fifth pair |
-| --- | --- | --- | --- | --- |
-| **Checks** · **Saves** | **Spells** · **Actions** | **Magic** · **Rest** | **Health** · **Effects** | **Pack** · **Turn** |
-
-Swipe **up** on the sheet to open Health from any pair. Jump to [Pack and Purse](#use-your-pack-and-purse), [Turn](#track-your-turn), [HP and death saves](#hit-points-death-saves-and-stabilization), [roll reminders](#received-roll-effects), [phone setup](#set-up-at-the-table), [the dice tray](#build-a-dice-pool), [casting](#cast-a-spell), or [the Forge Artificer](#playing-a-forge-artificer). To see what the engine handles for your character’s books, open [rulebooks and expansions](RULES.md#rulebooks-and-expansions).
+| Turn the ring to reach | On the sheet |
+| --- | --- |
+| Checks and Saves | Choose a skill, ability check or saving throw. |
+| Spells and Actions | Open your spellbook or use an attack. |
+| Magic and Rest | Spend class resources or preview a rest. |
+| Health and Effects | Adjust hit points or track a roll reminder. Swipe up from any pair for Health. |
+| Pack and Turn | Use an item or track your actions this turn. |
 
 The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the dial screens using example characters. Other play screens were captured on the dial. Phone illustrations show the English setup with example data. Your own sheet supplies the totals and available options.
 
@@ -24,13 +26,13 @@ The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the d
 | Open sheet | Swipe **up** for Health or **down** for the character picker. Start inside the screen, away from the rim, and keep contact until the end of the stroke. | Hit points or character selection |
 | Open sheet | Swipe left for the next pair or right for the previous pair. Turning the ring also pages. Tap a side shortcut to open it. | Checks/Saves → Spells/Actions → Magic/Rest → Health/Effects → Pack/Turn |
 | Open sheet | Tap the **Dice** control below the portrait’s center. | Mixed dice tray |
-| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap **Language** or **Firmware** for its controls. | Device status |
+| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. | Device status |
 | Bottom arc | Tap **Phone setup** on the picker or **Refresh sheet** on an open sheet. | Setup QR or an online check for this character |
 | Detail screen | Swipe right or tap the curved return caption. During a roll animation, wait for the result first. | The parent screen. On the character sheet, a right swipe pages the shortcuts instead. |
 
 | Open Health | Make a mixed roll |
 | --- | --- |
-| ![Health screen with current and maximum HP, Damage and Heal](screens/guide/health-awake.png) | ![Round dice tray with die types at the rim and the pool in the center](screens/guide/pool.png) |
+| ![Health screen with current and maximum HP, Damage and Heal](screens/guide/health-awake.png) | ![Empty dice tray with seven die sizes around the rim](screens/guide/dice-empty.png) |
 | Swipe up **from the sheet** to get here. Tap **Damage** or **Heal**, turn to set the amount, then confirm. This illustration is a firmware render. | Tap a rim die to add it. Hold the same die to remove one every half-second. Lift or slide off to stop. Spin the ring or tap the center to throw the pool. |
 
 ### During play
@@ -80,23 +82,34 @@ For a weapon attack, mark **Action** for the Attack action or **Reaction** for a
 
 ## Choose a language
 
-Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. The same selector appears at the top of phone setup. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
+Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. Both setup pages also offer **Language** in **Dial preferences**. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
 
 ## Which D&D Beyond characters work?
 
-**Each character must be accessible by its individual link while signed out of D&D Beyond.** Paste the character sheet’s share link into phone setup. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
+**Each character must be accessible by its individual link while signed out of D&D Beyond.** Paste the character sheet’s share link into either setup page. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
+
+## Set up from a computer over USB
+
+1. Plug the powered dial into the computer with a USB data cable. Open [USB setup](../usb/setup.html) in desktop Chrome or Edge and click **Choose dial**. Select the Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close other serial monitors first.
+2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code under **USB dial code** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
+3. Paste individually accessible D&D Beyond links under **Your characters → Add character** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. The open row previews the saved portrait and background. Use the controls beneath either picture to change it. [Edit or restore the pictures](#profile-icon-and-alternate-background).
+4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
+
+![USB setup with Birch’s portrait, background and the table Wi-Fi connection. Illustrated with an example character.](screens/guide/desktop-setup.png)
+
+![Round crop preview with a game illustration, zoom control and Use crop button in the USB setup page.](screens/guide/usb-art-crop.png)
 
 ## Set up at the table
 
-1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. If setup does not open automatically, scan the second QR after the phone joins.
+1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **2 · Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
-3. In **Your characters**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
+3. Open **Your characters → Add character**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
 4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe down on the character sheet to return to Characters.
 
-| 1 · Start at the bottom rim | 2 · Open setup on your phone |
+| 1 · Join dial Wi-Fi | 2 · Open setup on your phone |
 | --- | --- |
-| ![Empty picker with Phone setup curved along the bottom of the dial](screens/guide/picker-empty.png) | ![Second QR screen labeled Open setup with Done at the bottom](screens/guide/setup-page.png) |
-| Tap **Phone setup** and scan the join code on **your own dial**. | Once connected, scan the **second** code on that same dial if the page has not opened. |
+| ![First QR screen labeled 1 · Join dial Wi-Fi](screens/guide/setup-join.png) | ![Second QR screen labeled 2 · Open setup with Done at the bottom](screens/guide/setup-page.png) |
+| Tap **Phone setup** and scan the join code on **your own dial**. | Once connected, scan the **second** code on that same dial to open setup in your browser. |
 
 | 3 · Connect the dial to table Wi-Fi | 4 · Add the character |
 | --- | --- |
@@ -109,30 +122,34 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 ## Profile icon and alternate background
 
-The character’s D&D Beyond icon appears in a **128 × 128 circle at the center**. Phone setup prepares it from the character link. Keep the page open until the icon is saved. It then works offline. If the sheet has no usable icon, the dial shows that character’s initial in the circle.
+Open **Your characters** in either **Phone setup** or **USB setup** and expand the character you want to edit. **Edit link** changes the sheet address. The **Portrait** and **Background** controls let you edit the pictures independently.
 
-Each character can have **one replaceable background**. In phone setup, choose **Upload background** beside the character, or attach a picture when adding a single link. Drag the picture and adjust **Zoom** in the round preview, then tap **Use crop**. The initial crop already fills the screen. **Cancel** keeps the current artwork. **Replace background** and **Remove background** affect only that character. A sheet refresh preserves your background.
-
-| Artwork | What the dial stores |
+| What you want to change | What to choose |
 | --- | --- |
-| Profile icon from the link | 128 × 128 baseline JPEG, up to 12 KiB |
-| Background from your phone | 360 × 360 baseline JPEG, up to 40 KiB |
+| The face in the center | Under **Portrait**, choose **Upload portrait**. Drag and zoom in the round preview, then choose **Use crop**. This becomes the character’s portrait on the picker and sheet, even if their D&D Beyond profile has no picture. |
+| An existing custom portrait | **Reframe portrait** starts with the saved image. **Replace portrait** starts with a new file. **Cancel** keeps the current portrait. |
+| Return to the profile picture | Choose **Use D&D Beyond portrait**. The current cached icon works offline. If the linked picture has changed, keep setup open while the dial fetches it over Wi-Fi. A character with no linked picture offers **Use character initial**. |
+| The illustration behind the face | Under **Background**, choose **Upload background**, **Replace background**, **Reframe background**, or **Remove background**. You can also attach a background when adding a single link. |
 
-**360 × 360 pixels** is the full resolution of the round screen. Keep faces and important details inside the circle. You can choose a larger photo (up to 16 MiB) on the phone to give yourself room to crop. The phone resizes the selection and sends only the finished JPEG. Replacing an image releases the previous file after the new one saves.
+![Birch’s cropped portrait and full-screen background, each shown above its replace and reframe controls.](screens/guide/character-art-edit.png)
 
-Under **Character picker**, choose **Background + icon**, **Icon only**, or **Background only**. This setting applies across the picker and survives a restart. Choose **Background only** to give a character’s alternative illustration the whole face. Characters without uploaded art use the dial’s illustrated background when a background is visible. The character sheet continues to show both layers.
+A sheet refresh preserves your custom portrait and background for that character. Both work offline. The centered portrait is a **128 × 128 JPEG, up to 12 KiB**. The full-screen background is a **360 × 360 JPEG, up to 40 KiB**. You can choose an original image up to 16 MiB. The dial stores the finished crop. To include pixels outside a saved crop, choose **Replace** and select the original again.
+
+Under **Dial preferences**, choose **Background + icon**, **Icon only**, or **Background only** for the picker. The character sheet shows both layers. Removing a background returns that character to the dial’s built-in illustration.
 
 ![Phone crop dialog framing a dragon eye inside the circular preview, with Zoom and Use crop below it](screens/guide/phone-crop.png)
 
-Drag the subject inside the circle before you tap **Use crop**. The phone discards pixels outside the saved 360 × 360 square. The glass hides the corners.
-
 ## Battery and Wi-Fi
 
-The top arc shows the Wi-Fi symbol and connected network name, or **Offline**. A long name shortens to leave room for power and the picker position. Tap the arc to read the full name and supply voltage. The bottom arc opens **Phone setup** in the picker or **Refresh sheet** on the character sheet. Both arcs accept taps up to 48 pixels inward. On the picker, tap the portrait to open the sheet. On the sheet, tap **Dice** to open the tray. **USB** means a
-USB host is connected. A high supply voltage without a host is shown as
-**External**. On battery, the percentage is a voltage-based estimate. The S3
-has no documented signal for actual charge current or completion, so the dial
-shows **Charging status unavailable** while plugged in.
+Tap the **top status arc** on the picker or sheet to see the full network name. **Turn Wi-Fi off** disables the radio, including phone setup. The dial remembers this choice across restarts. Tap **Turn Wi-Fi on** to reconnect. You can also reach this switch from **Wi-Fi settings** on the picker while offline with the radio off.
+
+At startup or after losing a connection, the dial scans for saved networks and tries the strongest visible one first. If it cannot join, it tries the others. It keeps searching when the table router appears later. A working connection stays in use. Hidden saved networks are tried in rotation when visible options are exhausted.
+
+| Connected to table Wi-Fi | Radio switched off |
+| --- | --- |
+| ![Device status with The Lantern connected, Turn Wi-Fi off and the USB supply voltage](screens/guide/device-wifi.png) | ![Device status with Wi-Fi off, Turn Wi-Fi on and battery supply voltage](screens/guide/device-wifi-off.png) |
+
+These host renders show the 360 × 360 dial controls. **USB** means a USB host is present. **External** indicates a high supply voltage without a detected host. On battery the top arc shows volts, and Device status shows the measured supply rail to two decimal places. The hardware cannot report the percentage remaining or whether charging has finished.
 
 ## Refresh and play offline
 
@@ -203,19 +220,21 @@ The dial allows each effect once per roll. Apply each qualifying die before sett
 
 ## Build a dice pool
 
-Tap **Dice** on any page of the character sheet, or tap the central **Dice tray** die on a check or save selector. All seven sizes are on one face. To build **3d6 + 1d8**, tap d6 three times and d8 once. The badges and center formula update as you touch.
+Tap **Dice** on your character sheet, or the central die on a check or save selector. Each visit starts with an empty tray. If this character has rolled a pool before, tap **Tap for last pool** to bring it back.
 
-- **Tap** adds one of that die in Add mode.
-- **Hold** removes one at 0.5 seconds and one every 0.5 seconds while you stay on the same die. Each removal gives a short pulse. Lift or slide off to stop. At zero, the pulse stops and releasing leaves the count at zero.
-- **− Remove** makes quick taps subtract one. Tap **+ Add** to resume adding.
-- **Tap the center or spin** to roll the whole pool once. Every throw animates a numbered d20. A faster spin turns the d20 faster and a little longer. Direction follows the ring. The selected dice determine the result. Tap the result total to edit, or swipe vertically through groups of six individual faces.
-
-The tray holds up to 100 dice. Each character remembers their last **rolled** mix across restarts.
-
-| Build the pool | Spin once and read every die |
+| Start empty | Choose your dice |
 | --- | --- |
-| ![Seven touchable dice circling a pool of one d4, one d10 and one d100](screens/guide/pool.png) | ![Pool total 85, with d4 showing 1, d10 showing 8 and d100 showing 76](screens/guide/pool-total.png) |
-| Tap **d4**, **d10** and **d100** once each. If you add an extra, hold that die for half a second to remove one. | **1 + 8 + 76 = 85.** Tap **85** to take the same pool back into the tray and edit it. |
+| ![Empty tray on the Waveshare dial with seven dice around the rim and Tap for last pool in the center](screens/guide/dice-empty.png) | ![Three-count badge on d6 and one-count badge on d8, with 3d6 + 1d8 in the center](screens/guide/dice-selected.png) |
+| The rim shows the seven die sizes you can tap. | For **3d6 + 1d8**, tap **d6** three times and **d8** once. |
+
+To remove one, hold that die for half a second. Keep holding to remove one every half second. Lift when you feel the last pulse you want. You can also tap **− Remove** and tap individual dice, then tap **+ Add** to resume adding.
+
+| Spin the ring | Read the result |
+| --- | --- |
+| ![Physical dial during a roll, showing three green six-sided dice and one blue eight-sided die](screens/guide/dice-rolling.png) | ![Dial showing a total of 21 with individual results d6 5, d6 6, d6 2 and d8 8](screens/guide/dice-result.png) |
+| A faster spin makes the dice turn faster and longer. Tapping the center also rolls. | This roll gave **5 + 6 + 2 + 8 = 21**. Tap the total to edit the same pool. |
+
+The dial shows up to eight tumbling dice individually. For larger pools, it shows one die of each selected type with a quantity badge. Every die counts toward the total, up to 100 dice. Percentile dice show tens and units. Swipe vertically on the result to read groups of six faces.
 
 ## Look up spells and actions
 
@@ -301,7 +320,7 @@ After a compatible Wi-Fi update, **Previous firmware** shows the version you can
 
 | Review the Wi-Fi offer | Review the restore target |
 | --- | --- |
-| ![The dial offering firmware 0.1.8 with Install update](screens/guide/offer-v018.png) | ![The dial previewing a return to firmware 0.1.7 with Restore now](screens/guide/restore-v017.png) |
+| ![The dial offering firmware 0.1.10 with Install update](screens/guide/offer-v010.png) | ![The dial previewing a return to the previous development firmware with Restore now](screens/guide/restore-v019.png) |
 
 For first installation or a **USB update required** message, find your starting version in the [installation guide](INSTALL.md). It identifies the correct file and shows how to check the cable orientation.
 

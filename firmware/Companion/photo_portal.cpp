@@ -47,29 +47,15 @@ void download(void *arg) {
 void clearPreview() {free(cached.data);cached={};}
 void source() {
     if (!onAP()) {web->send(403);return;}
-    uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
-    auto *sheet=getSheet(id);
-    if (!sheet || !trusted(sheet->avatar)) {web->send(404,"text/plain",ui::tr("No supported avatar URL"));return;}
-    usedAt=millis();
-    uint32_t fingerprint=iconSource(sheet->avatar);
-    if (cached.id==id && cached.source==fingerprint) {
-        if (!cached.data) {web->send(422,"text/plain",ui::tr("Profile icon unavailable. Try again later."));return;}
-        if (!web->hasArg("offset")) {web->send(200,"text/plain",String(cached.size));return;}
-        size_t offset=strtoul(web->arg("offset").c_str(),nullptr,10);
-        if (offset>=cached.size) {web->send(416);return;}
-        size_t n=std::min(size_t(12288),cached.size-offset);
-        web->send_P(200,"application/octet-stream",reinterpret_cast<const char *>(cached.data+offset),n);
-        return;
-    }
-    if (!busy) {
-        if (!WiFi.isConnected()) {web->send(409,"text/plain",ui::tr("Table Wi-Fi is offline"));return;}
-        clearPreview();
-        if (!results) results=xQueueCreate(1,sizeof(Preview));
-        auto *q=new(std::nothrow) Request{sheet->avatar,id,fingerprint};
-        busy=results && q && xTaskCreate(download,"avatar-https",10000,q,1,nullptr)==pdPASS;
-        if (!busy) {delete q;web->send(503,"text/plain",ui::tr("Try again when the dial is idle"));return;}
-    }
-    web->send(202,"text/plain",ui::tr("Fetching avatar"));
+    const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
+    const uint32_t sourceId=strtoul(web->arg("source").c_str(),nullptr,10);
+    const IconPreview view=profileIconPreview(id,sourceId);
+    if (view.status!=200) {web->send(view.status,"text/plain",ui::tr(view.message));return;}
+    if (!web->hasArg("offset")) {web->send(200,"text/plain",String(view.size));return;}
+    const size_t offset=strtoul(web->arg("offset").c_str(),nullptr,10);
+    if (offset>=view.size) {web->send(416);return;}
+    web->send_P(200,"application/octet-stream",reinterpret_cast<const char *>(view.data+offset),
+                std::min(size_t(12288),view.size-offset));
 }
 void receive() {
     if (!onAP() || !web->hasUpload()) return;
@@ -78,11 +64,11 @@ void receive() {
         free(upload);upload=nullptr;used=0;uploadOk=false;
         uploadId=strtoul(web->arg("id").c_str(),nullptr,10);
         String kind=web->arg("kind");
-        uploadLayer=kind=="icon"?ArtLayer::Icon:ArtLayer::Background;
+        if (!parseArtLayer(kind,uploadLayer)) return;
         uploadSource=strtoul(web->arg("source").c_str(),nullptr,10);
         auto *sheet=getSheet(uploadId);
-        uploadLimit=uploadLayer==ArtLayer::Icon?iconLimit:backgroundLimit;
-        if (sheet && (kind=="background" || (kind=="icon" && uploadSource && uploadSource==iconSource(sheet->avatar))))
+        uploadLimit=uploadLayer==ArtLayer::Background?backgroundLimit:iconLimit;
+        if (sheet && (uploadLayer!=ArtLayer::Icon || (uploadSource && uploadSource==iconSource(sheet->avatar))))
             upload=static_cast<uint8_t *>(ps_malloc(uploadLimit));
         uploadOk=upload!=nullptr;
     } else if (u.status==UPLOAD_FILE_WRITE && uploadOk) {
@@ -91,10 +77,43 @@ void receive() {
     } else if (u.status==UPLOAD_FILE_ABORTED) {free(upload);upload=nullptr;uploadOk=false;}
 }
 }
+IconPreview profileIconPreview(uint32_t id, uint32_t expectedSource) {
+    const auto *sheet=getSheet(id);
+    if (!sheet || !trusted(sheet->avatar)) return {404,nullptr,0,"No supported avatar URL"};
+    const uint32_t sourceId=iconSource(sheet->avatar);
+    if (expectedSource && sourceId!=expectedSource) return {409,nullptr,0,"Profile icon changed. Refresh the sheet."};
+    usedAt=millis();
+    if (cached.id==id && cached.source==sourceId) {
+        if (cached.data) return {200,cached.data,cached.size,nullptr};
+        clearPreview(); // A manual retry can start a fresh request once the failure has been reported.
+        return {422,nullptr,0,"Profile icon unavailable. Try again later."};
+    }
+    if (!busy) {
+        if (!WiFi.isConnected()) return {409,nullptr,0,"Table Wi-Fi is offline"};
+        clearPreview();
+        if (!results) results=xQueueCreate(1,sizeof(Preview));
+        auto *q=new(std::nothrow) Request{sheet->avatar,id,sourceId};
+        busy=results && q && xTaskCreate(download,"avatar-https",10000,q,1,nullptr)==pdPASS;
+        if (!busy) {delete q;return {503,nullptr,0,"Try again when the dial is idle"};}
+    }
+    return {202,nullptr,0,"Fetching avatar"};
+}
+const char *resetCharacterBackground(uint32_t id) {
+    if (!getSheet(id)) return "Unknown character";
+    if (!removeBackground(id)) return "Could not remove background.";
+    artworkChanged();
+    return nullptr;
+}
+const char *restoreLinkedPortrait(uint32_t id) {
+    if (!getSheet(id)) return "Unknown character";
+    if (!removeCustomPortrait(id)) return "Could not remove custom portrait.";
+    artworkChanged();
+    return nullptr;
+}
 void photoPoll() {
     Preview done{};
     if (busy && xQueueReceive(results,&done,0)==pdTRUE) {clearPreview();cached=done;busy=false;usedAt=millis();}
-    if (cached.id && (!setupActive || millis()-usedAt>90000)) clearPreview();
+    if (cached.id && millis()-usedAt>90000) clearPreview();
 }
 void photoRoutes(WebServer &s) {
     web=&s;
@@ -102,16 +121,36 @@ void photoRoutes(WebServer &s) {
     s.on("/avatar",HTTP_POST,[] {
         if (!onAP()) {web->send(403);return;}
         const auto *sheet=getSheet(uploadId);
-        bool ok=upload && uploadOk && sheet && (uploadLayer==ArtLayer::Background || uploadSource==iconSource(sheet->avatar)) &&
+        bool ok=upload && uploadOk && sheet && (uploadLayer!=ArtLayer::Icon || uploadSource==iconSource(sheet->avatar)) &&
                 saveArtwork(uploadId,uploadLayer,upload,used,uploadSource);
         free(upload);upload=nullptr;uploadOk=false;used=0;
         if (ok) artworkChanged();
         web->send(ok?200:422,"text/plain",ui::tr(ok?"Artwork saved":"Check image dimensions, size and selected character."));
     },receive);
+    s.on("/avatar/saved",HTTP_GET,[] {
+        if (!onAP()) {web->send(403);return;}
+        const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
+        ArtLayer layer;
+        const auto *sheet=getSheet(id);
+        if (!sheet || !parseArtLayer(web->arg("kind"),layer) ||
+            (layer==ArtLayer::Icon && !iconCurrent(id,iconSource(sheet->avatar)))) {web->send(404);return;}
+        size_t size=0;
+        auto *image=readSavedArtwork(id,layer,size);
+        if (!image) {web->send(404);return;}
+        web->sendHeader("Cache-Control","no-store");
+        web->send_P(200,"image/jpeg",reinterpret_cast<const char *>(image),size);
+        free(image);
+    });
+    s.on("/avatar/restore-portrait",HTTP_POST,[] {
+        if (!onAP()) {web->send(403);return;}
+        const uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
+        const char *error=restoreLinkedPortrait(id);
+        web->send(error?400:200,"text/plain",ui::tr(error?error:"Portrait reset to default."));
+    });
     s.on("/avatar/reset",HTTP_POST,[] {
         if (!onAP()) {web->send(403);return;}
         uint32_t id=strtoul(web->arg("id").c_str(),nullptr,10);
-        if (!getSheet(id)) {web->send(404);return;}
-        bool ok=removeBackground(id);artworkChanged();web->send(ok?200:500,"text/plain",ui::tr(ok?"Background removed.":"Could not remove background."));
+        const char *error=resetCharacterBackground(id);
+        web->send(error?400:200,"text/plain",ui::tr(error?error:"Background removed."));
     });
 }
