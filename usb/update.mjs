@@ -1,5 +1,12 @@
 // USB updates write only the inactive app slot and its OTA selector.
 export const release = Object.freeze({
+  "version": "0.1.14",
+  "buildId": "fe467dca4",
+  "size": 2688208,
+  "md5": "54593681f422ee5190de30979c816813",
+  "sha256": "e89f7a1a100aac7f06c911a8c18e842141cb29772b68a48c40f7611de679c46a"
+});
+export const gestures = Object.freeze({
   "version": "0.1.13",
   "buildId": "b66bc9949",
   "size": 2688336,
@@ -22,6 +29,7 @@ export const launch = Object.freeze({
 });
 export const prelaunch = Object.freeze({"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"});
 const routes = [
+  { source: gestures, channel: "release", target: release },
   { source: offlinePack, channel: "release", target: release },
   { source: launch, channel: "release", target: release },
   { source: prelaunch, channel: "release", target: release },

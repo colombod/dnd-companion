@@ -20,8 +20,8 @@ flowchart TD
 Install Arduino IDE 2 and install **esp32 by Espressif Systems 4.0.0** in Boards Manager. Use Python 3.10 or later. From a fresh checkout on macOS:
 
 ```sh
-git clone --branch v0.1.11 https://github.com/colombod/dnd-companion.git
-cd dnd-companion
+git clone --branch v0.1.11 https://github.com/colombod/questwheel.git
+cd questwheel
 python3 -m venv .build/venv
 .build/venv/bin/python -m pip install -r tools/requirements-build.txt
 .build/venv/bin/python tools/check_device_art.py

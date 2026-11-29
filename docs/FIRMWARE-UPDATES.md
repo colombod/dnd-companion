@@ -1,6 +1,6 @@
 # Firmware update engineering and qualification
 
-**0.1.13 offers an opt-in Wi-Fi update from 0.1.12 and a Previous firmware route back to that build.** First installation, USB updates, player-data transfer and recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
+**0.1.14 offers an opt-in Wi-Fi update from 0.1.13 and a Previous firmware route back to that build.** First installation, USB updates, player-data transfer and recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
 
 For saved-data changes, use the [character format and compatibility tests](CHARACTER-FORMAT.md).
 
@@ -191,12 +191,12 @@ To offer a reversible update, add `--ota-from X.Y.Z` for each starting version t
 
 ## Prepare the distribution feed
 
-The default feed for firmware 0.1.6 and later is `https://github.com/colombod/dnd-companion/releases/latest/download/companion.json`. Publish the manifest and app as assets on the same source release. The legacy repository retains older downloads and USB migration notices. Devices use signed-out HTTPS for release discovery and installation.
+The embedded feed in 0.1.6 through 0.1.13 is `https://github.com/colombod/dnd-companion/releases/latest/download/companion.json`. Firmware built for Questwheel uses `https://github.com/colombod/questwheel/releases/latest/download/companion.json`. Keep the old repository slug vacant so installed dials can follow GitHub’s repository redirects. The HTTPS client accepts up to five redirects. The manifest filename, board target, partition map, USB protocol, setup network name and player-data format retain their original identifiers. Publish the manifest and app as assets on the same source release. The legacy repository retains older downloads and USB migration notices. Devices use signed-out HTTPS for release discovery and installation.
 
 ```sh
 version=$(cat firmware/VERSION)
 dist=".build/releases/$version"
-repo=colombod/dnd-companion
+repo=colombod/questwheel
 gh release create "v$version" "$dist/companion.json" "$dist/waveshare-esp32-s3-knob-touch-lcd-1.8.bin" \
   --repo "$repo" --draft --title "Dial firmware $version" --notes-file release-notes.md
 ```

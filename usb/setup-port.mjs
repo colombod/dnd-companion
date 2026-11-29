@@ -74,7 +74,7 @@ export async function openSetup(port, onClose, timeout = 4000) {
   try {
     const identity = await request("hello");
     if (identity.board !== "waveshare-esp32-s3-knob-touch-lcd-1.8" || identity.protocol !== 1 || !/^[0-9A-F]{6}$/.test(identity.dial))
-      throw new Error("The selected port did not identify a compatible Companion dial.");
+      throw new Error("The selected port did not identify a compatible Questwheel dial.");
     return {identity,request,close};
   } catch (error) { await close(); throw error; }
 }

@@ -377,7 +377,7 @@ The player supplies the target, range, hit outcome, creature type, advantage sou
 
 On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe up to dismiss the offer. Keep the dial powered through its restart.
 
-From 0.1.12, **Check now** offers 0.1.13 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.12. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
+From 0.1.13, **Check now** offers Questwheel 0.1.14 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.13. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
 
 ## Playing a Forge Artificer
 

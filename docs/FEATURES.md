@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.13
+## What’s new in 0.1.14
 
-Swipe up to go back and sideways to browse your character, spells and choices. The picker shows each character’s position above the name. Device status lets you set screen brightness and check the estimated battery level. The first touch or turn after idle dimming restores your chosen brightness.
+Your dial now starts as Questwheel. Open the new guide to install or configure it over USB. Your existing public character links, artwork and table saves carry forward from 0.1.13.
 
 ## What works today
 
@@ -22,11 +22,11 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
 | Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
-| Install or update | Install the current firmware from your browser. Update from 0.1.12 over Wi-Fi, or use the preserving USB installer from 0.1.10 through 0.1.12. [Install and recover](INSTALL.md) |
+| Install or update | Install the current firmware from your browser. Update from 0.1.13 over Wi-Fi, or use the preserving USB installer from 0.1.10 through 0.1.13. [Install and recover](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)
 
 For your class or spell, see what the dial calculates and what your table resolves. [D&D editions and rule coverage](RULES.md)
 
-Missing something your character does in play? Tell us your edition, the feature or item, and what you would like to do on the dial. [Request a feature on GitHub](https://github.com/colombod/dnd-companion/issues/new/?template=player-feature.yml)
+Missing something your character does in play? Tell us your edition, the feature or item, and what you would like to do on the dial. [Request a feature on GitHub](https://github.com/colombod/questwheel/issues/new/?template=player-feature.yml)
 <!-- player-guide:end -->

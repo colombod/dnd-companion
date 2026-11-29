@@ -201,8 +201,8 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
   function offer(release) {
     current=release;
     stage="ready";label.hidden=true;install.hidden=false;
-    install.textContent="Install Companion "+current.version;
-    show("Ready to replace the factory demo","Install Companion "+current.version+" on "+mac+". Keep the dial powered until it restarts.","reading",2);
+    install.textContent="Install Questwheel "+current.version;
+    show("Ready to replace the factory demo","Install Questwheel "+current.version+" on "+mac+". Keep the dial powered until it restarts.","reading",2);
   }
   install.onclick=async()=>{
     if(stage!=="ready" || busy)return;
@@ -223,13 +223,13 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
     try{
       const labels = {"app.bin":"Firmware", "partitions.bin":"Flash layout", "selector.bin":"Boot selection", "bootloader.bin":"Startup software"};
       await withRom(selected, loader => writeFactory(loader, mac, images, (name, pct) =>
-        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100), current, sourceHash));
+        show("Installing Questwheel", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100), current, sourceHash));
       show("Checking first boot","Waiting for the dial to confirm its firmware and build.","reading",2,null);
       for(let i=0;i<30;i++){
         await new Promise(r=>setTimeout(r,850));
         const app=await readCompanion(selected,1000).catch(()=>null);
         if(healthyTarget(app,"app0",current)){
-          show("Companion is ready","Firmware "+app.version+" · Build "+app.buildId+". Open Phone setup on the dial to add your first character.","confirmed",3);
+          show("Questwheel is ready","Firmware "+app.version+" · Build "+app.buildId+". Open Phone setup on the dial to add your first character.","confirmed",3);
           return;
         }
       }

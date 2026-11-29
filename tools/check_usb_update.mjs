@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { bootPlan, eligible, healthyTarget, install, launch, offlinePack, prelaunch, release, updateRoute, verifyImage } from "../usb/update.mjs";
+import { bootPlan, eligible, healthyTarget, install, gestures, launch, offlinePack, prelaunch, release, updateRoute, verifyImage } from "../usb/update.mjs";
 
 const old = Uint8Array.from(Buffer.from("01000000ffffffffffffffffffffffffffffffffffffffffffffffff9a984347", "hex"));
 const valid = Uint8Array.from(Buffer.from("02000000ffffffffffffffffffffffffffffffffffffffff020000007437f655", "hex"));
@@ -44,7 +44,7 @@ test("require exact healthy source, target, and local image", async () => {
 const packaged = process.env.COMPANION_USB_SITE;
 const packagedVersion = packaged ? JSON.parse(await readFile(packaged + "/firmware/release.json")).version : null;
 const imagePath = process.env.COMPANION_USB_IMAGE || (packagedVersion === release.version && packaged + "/firmware/app.bin");
-for (const from of [prelaunch, launch, offlinePack]) test(`update from ${from.version} switches slots only after verifying the source and readback`, {
+for (const from of [prelaunch, launch, offlinePack, gestures]) test(`update from ${from.version} switches slots only after verifying the source and readback`, {
   skip: !imagePath && "Run with the candidate USB package to exercise the image",
 }, async () => {
   const bytes = new Uint8Array(await readFile(imagePath));
@@ -80,10 +80,10 @@ for (const from of [prelaunch, launch, offlinePack]) test(`update from ${from.ve
   }
 });
 
-test("all supported official sources lead to the exact gesture release", () => {
+test("all supported official sources lead to the Questwheel release", () => {
   const route = updateRoute(source);
-  assert.equal(route.target.version, "0.1.13");
-  for (const from of [launch, offlinePack]) assert.equal(updateRoute({...source, ...from}).target, route.target);
+  assert.equal(route.target.version, "0.1.14");
+  for (const from of [launch, offlinePack, gestures]) assert.equal(updateRoute({...source, ...from}).target, route.target);
   for (const app of [{...source, ...release}, {...source, version:"0.1.5"}, {...source, buildId:"unknown"}])
     assert.equal(updateRoute(app), null);
 });

@@ -14,7 +14,7 @@ from build_usb_probe import build_site as build_usb_checker, latest_release
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
-REPO = "colombod/dnd-companion"
+RELEASE_API = "repositories/1473703236/releases"
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 GUIDE = ROOT / "guide"
 ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
@@ -65,7 +65,7 @@ def content(path, revision):
 
 def released_tags():
     tags = subprocess.check_output([
-        "gh", "api", "--paginate", f"repos/{REPO}/releases",
+        "gh", "api", "--paginate", RELEASE_API,
         "--jq", ".[] | select(.draft == false and .prerelease == false) | .tag_name",
     ], text=True).splitlines()
     tags = [tag for tag in tags if tag.startswith("v") and VERSION.fullmatch(tag[1:])
@@ -112,6 +112,8 @@ def render_version(output, tag, latest_tag=None):
         revisions = INSTALL_REVISIONS if filename == "install.html" else PLAY_REVISIONS
         revision = revisions.get(tag, release)
         body = content(source, revision).decode()
+        # Published tags keep their original controls and screenshots. Resolve their live links here.
+        body = body.replace("https://colombod.github.io/dnd-companion/", "https://colombod.github.io/questwheel/")
         if excerpt:
             sections = re.findall(r"<!-- player-guide:start -->(.*?)<!-- player-guide:end -->", body, re.S)
             if not sections:
