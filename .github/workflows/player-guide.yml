@@ -1,7 +1,7 @@
 name: Publish player guides
 on:
   release:
-    types: [published]
+    types: [published, released, edited, unpublished, deleted]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   queue-guide:
-    if: github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v')
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v') && (github.event.action != 'published' || !github.event.release.prerelease)
     runs-on: ubuntu-24.04
     permissions:
       actions: write
@@ -37,6 +37,10 @@ jobs:
       - run: python3 tools/build_player_guide.py --published
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Check latest-release selection
+        run: python3 tools/check_latest_installer.py
+        env:
+          COMPANION_USB_SITE: .build/player-guide/usb
       - name: Check the packaged USB installer
         run: node --test tools/check_usb_factory.mjs tools/check_usb_probe.mjs tools/check_usb_setup.mjs tools/check_usb_update.mjs
         env:

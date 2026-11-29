@@ -1,14 +1,41 @@
 import {checkFlash, checkRom, flashDigest, verifyImage, words} from "./update.mjs";
 
 export const flashBytes = 16 * 1024 * 1024;
-export const current = {version:"0.1.10",buildId:"2cfdf2195",size:2657344,sha256:"02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"};
-// The same DIO bootloader, layout and NEW app0 selector used by the qualified USB kit.
-const files = [
-  {name:"app.bin",address:0x10000,...current,md5:"d4dd83f12cd9315591bfbae3e90f5d7e"},
+const bootFiles = [
   {name:"partitions.bin",address:0x8000,size:3072,sha256:"ace02503447d0f470692e65fa76002f2d77a92dc81cd3813d8aa66718d716da9",md5:"ba686c6c6fdf2b963448683d5bbd8380"},
   {name:"selector.bin",address:0xe000,size:8192,sha256:"7c0e7928b9f8d90fd5b0d4dcf7bf325674bf4367576345e4789c032e5475741f",md5:"78c57223ebf1edd9a21982ba805df8c5"},
   {name:"bootloader.bin",address:0,size:20096,sha256:"57be7946f0ada18ae40cb1fa1e6794ac903bd97ccc0de06e0291fd2a93431e84",md5:"8d772f0abec267d7c05e3504396be45a"},
 ];
+
+function flashFiles(release) {
+  const {version, size, sha256, md5} = release;
+  return [{name:"app.bin", address:0x10000, version, size, sha256, md5}, ...bootFiles];
+}
+
+export async function factoryRelease() {
+  const result = await fetch("./firmware/release.json", {cache:"no-store"});
+  if (!result.ok) throw Error("Could not read the USB install version. Try again.");
+  const release = await result.json();
+  if (!/^\d+\.\d+\.\d+$/.test(release.version) || !/^[0-9a-f]{9}$/.test(release.buildId) ||
+      !/^[0-9a-f]{64}$/.test(release.sha256) || !/^[0-9a-f]{64}$/.test(release.kitSha256) ||
+      !/^[0-9a-f]{32}$/.test(release.md5) || !Number.isSafeInteger(release.size) ||
+      release.size < 208 || release.size > 3*1024*1024) {
+    throw Error("The USB kit is incomplete. Try again when it is available.");
+  }
+  return release;
+}
+
+export async function verifyLatest(release) {
+  const response = await fetch("https://api.github.com/repos/colombod/dnd-companion/releases/latest", {cache:"no-store"});
+  if (!response.ok) throw Error("Could not confirm the latest GitHub release. Try again before installing.");
+  const latest = await response.json();
+  const digest = name => latest.assets?.find(asset => asset.name === name)?.digest;
+  if (latest.draft || latest.prerelease || latest.tag_name !== "v"+release.version ||
+      digest("first-usb-"+release.version+".zip") !== "sha256:"+release.kitSha256 ||
+      digest("waveshare-esp32-s3-knob-touch-lcd-1.8.bin") !== "sha256:"+release.sha256) {
+    throw Error("GitHub’s latest release and the USB kit differ. Try again when the new kit is available.");
+  }
+}
 
 export async function identifyFactory(loader, expectedMac) {
   await checkRom(loader);
@@ -57,7 +84,8 @@ export async function backupFactory(loader,mac,progress) {
   return {bytes,sha};
 }
 
-export async function loadKit() {
+export async function loadKit(release) {
+  const files = flashFiles(release);
   return Promise.all(files.map(async file=>{
     const r=await fetch("./firmware/"+file.name,{cache:"no-cache"});
     if(!r.ok) throw Error("Could not download the installer. You can retry before writing.");
@@ -67,7 +95,8 @@ export async function loadKit() {
   }));
 }
 
-export async function writeFactory(loader,mac,images,progress) {
+export async function writeFactory(loader,mac,images,progress,release) {
+  const files = flashFiles(release);
   if (images.length!==files.length) throw Error("Incomplete installer.");
   for (const [i,file] of files.entries()) await verifyImage(images[i],file);
   await identifyFactory(loader,mac);

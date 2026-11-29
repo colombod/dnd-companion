@@ -4,9 +4,11 @@ On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **
 
 ## First install over USB
 
+A factory dial installs the latest stable player release, even when you open the installer from an older manual. The installer shows the exact version before it writes.
+
 1. Open the [USB installer](https://colombod.github.io/dnd-companion/usb/index.html) in desktop Chrome or Edge and connect a USB data cable. Choose **Choose dial**. With several Espressif devices attached, unplug only the dial and select the port that returns. If the checker sees the other processor, flip the plug **at the dial**.
 2. After the checker identifies the Waveshare factory demo, choose **Save recovery backup**. Keep the 16 MiB file. When prompted, select that saved file to verify it.
-3. Choose **Install Companion 0.1.10**. Keep the cable connected until the installer confirms **0.1.10 · build 2cfdf2195**. Open **USB setup** or scan the two phone setup QR codes on the dial to add your character.
+3. Choose **Install Companion** for the version shown. Keep the cable connected until the installer confirms the same version and its build ID. Open **USB setup** or scan the two phone setup QR codes on the dial to add your character.
 
 ![USB cable orientation at the Waveshare dial](screens/guide/usb-check.png)
 

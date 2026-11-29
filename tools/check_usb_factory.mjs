@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {resolve} from "node:path";
 import {createHash} from "node:crypto";
-import {identifyFactory,backupFactory,writeFactory,flashBytes} from "../usb/factory.mjs";
+import {identifyFactory,backupFactory,writeFactory,verifyLatest,flashBytes} from "../usb/factory.mjs";
 
 const md5=b=>createHash("md5").update(b).digest("hex");
 const mac="AA:01:02:03:04:05";
@@ -51,11 +51,34 @@ test("built release kit writes verified ranges only and preserves NVS, filesyste
   const image=process.env.FACTORY_FIXTURE?await readFile(process.env.FACTORY_FIXTURE):undefined;
   const dev=device({image}),before=Buffer.from(dev.memory);
   if(image){const saved=await backupFactory(dev,mac,()=>{});assert.deepEqual(Buffer.from(saved.bytes),before);dev.IS_STUB=false;}
+  const {sha256,md5:appMd5,size,version,buildId}=JSON.parse(await readFile(resolve(firmware,"release.json"),"utf8"));
+  const release={version,sha256,size,md5:appMd5,buildId};
+  assert.equal(parts[0].subarray(176,208).toString("hex").slice(0,9),buildId);
   const bad=parts.map(p=>p.slice());bad[0]=Buffer.from(parts[0]);bad[0][8]^=1;
-  await assert.rejects(writeFactory(dev,mac,bad,()=>{}));assert.deepEqual(dev.writes,[]);
-  await writeFactory(dev,mac,parts,()=>{});
+  await assert.rejects(writeFactory(dev,mac,bad,()=>{},release));assert.deepEqual(dev.writes,[]);
+  await writeFactory(dev,mac,parts,()=>{},release);
   assert.deepEqual(dev.writes,[0x10000,0x8000,0xe000,0]);
   for(const [a,b] of [[0x9000,0xe000],[0x310000,flashBytes]])assert.deepEqual(dev.memory.subarray(a,b),before.subarray(a,b));
+});
+
+test("a cached installer cannot flash a superseded release or mismatched asset",async t=>{
+  const tag="v1.2.3";
+  const release={version:"1.2.3",sha256:"a".repeat(64),kitSha256:"b".repeat(64)};
+  const assets=[
+    {name:"first-usb-1.2.3.zip",digest:"sha256:"+release.kitSha256},
+    {name:"waveshare-esp32-s3-knob-touch-lcd-1.8.bin",digest:"sha256:"+release.sha256},
+  ];
+  let published={tag_name:tag,draft:false,prerelease:false,assets};
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    assert.equal(url,"https://api.github.com/repos/colombod/dnd-companion/releases/latest");
+    assert.equal(options.cache,"no-store");
+    return {ok:true,json:async()=>published};
+  });
+  await verifyLatest(release);
+  for(const patch of [{tag_name:"v1.2.4"},{draft:true},{prerelease:true},{assets:assets.slice(1)}]){
+    published={tag_name:tag,draft:false,prerelease:false,assets,...patch};
+    await assert.rejects(verifyLatest(release),/latest release and the USB kit differ/);
+  }
 });
 
 test("a factory dial can return with a new Chrome port handle while another ESP stays connected", async () => {
