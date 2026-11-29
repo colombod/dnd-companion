@@ -30,7 +30,7 @@ The skill selector, spell list, Forge, Health, Effects, Pack and Turn illustrati
 | Open sheet | Swipe **up** to return to the character picker. For hit points, browse sideways to **Health / Effects** and tap **Health**. | Character selection or hit points |
 | Open sheet | Swipe left for the next pair or right for the previous pair. Turning the ring also pages. Tap a side shortcut to open it. | Checks/Saves → Spells/Actions → Magic/Rest → Health/Effects → Pack/Turn |
 | Open sheet | Tap the **Dice** control below the portrait’s center. | Mixed dice tray |
-| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. On the brightness build, turn the ring or tap **− / +** here to adjust the screen. | Device status |
+| Top status arc | Tap the Wi-Fi name or power indicator on the picker or sheet. Tap the Wi-Fi switch, **Language** or **Firmware**. Turn the ring or tap **− / +** here to adjust the screen. | Device status |
 | Bottom arc | Tap **Phone setup** on the picker or **Refresh sheet** on an open sheet. | Setup QR or an online check for this character |
 | Detail screen | Swipe up or tap the curved **Back** caption. Let a roll animation finish first. | The parent screen. The character picker is the root. |
 
@@ -131,7 +131,7 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 ## Browse saved characters
 
-On the 0.1.13 development picker, the gold line immediately above the name reads **Character 1 of 2** when you are looking at the first of two saved characters. Turn the ring or swipe sideways to see the next name and position. Tap the portrait to play that character. A dial with one character shows **1 saved character**.
+On the picker, the gold line immediately above the name reads **Character 1 of 2** when you are looking at the first of two saved characters. Turn the ring or swipe sideways to see the next name and position. Tap the portrait to play that character. A dial with one character shows **1 saved character**.
 
 ![Host render of Birch on the round picker, with Character 1 of 2 above the name and Wi-Fi and power on the outer rim.](screens/guide/picker-position.png)
 
@@ -164,7 +164,7 @@ At startup or after losing a connection, the dial scans for saved networks and t
 | --- | --- |
 | ![Device status with The Lantern connected, Turn Wi-Fi off and the charger indicator and 60% screen brightness](screens/guide/device-wifi.png) | ![Device status with Wi-Fi off, Turn Wi-Fi on and an estimated 80% battery level above 60% screen brightness](screens/guide/device-wifi-off.png) |
 
-These 360 × 360 host renders show the 0.1.13 development build. On battery, the top arc shows an estimate such as **~80%**. Device status labels it **Estimated level**. Allow up to ten seconds after unplugging for the reading to settle. The dial rounds to the nearest ten percentage points. Temperature, the installed cell and the load on it affect the estimate.
+These 360 × 360 host renders show Device status. On battery, the top arc shows an estimate such as **~80%**. Device status labels it **Estimated level**. Allow up to ten seconds after unplugging for the reading to settle. The dial rounds to the nearest ten percentage points. Temperature, the installed cell and the load on it affect the estimate.
 
 With USB power detected, the dial shows **⚡ On charger**. Device status adds **Last on battery** if the dial has taken a battery reading since it started. Otherwise it shows **Unplug for level**. The board cannot tell how much the battery has charged while plugged in or whether charging has finished. The percentage beside **Brightness** is the screen setting.
 
@@ -377,7 +377,7 @@ The player supplies the target, range, hit outcome, creature type, advantage sou
 
 On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe up to dismiss the offer. Keep the dial powered through its restart.
 
-With 0.1.11 installed, **Check now** reports the current release. Existing 0.1.10 dials move to this release through the [USB installation guide](INSTALL.md). Each character carries its local play state into the new format.
+From 0.1.12, **Check now** offers 0.1.13 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.12. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
 
 ## Playing a Forge Artificer
 

@@ -1,5 +1,8 @@
 # Feature design notes
 
+[Party Mode design](PARTY-MODE.md) covers saved Bluetooth parties, optional spell targets, and player-confirmed effects and inventory handoffs.
+
+
 These proposals describe design goals. For features you can use on a released dial, see the [supported feature list](FEATURES.md). [Screen design previews](SCREEN-FLOWS.md)
 
 ## The active character comes first
