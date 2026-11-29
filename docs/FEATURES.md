@@ -22,7 +22,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
 | Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
-| Install or update | Install the current firmware from your browser. Existing 0.1.10 dials use a preserving USB update. [Install and recover](INSTALL.md) |
+| Install or update | Install the current firmware from your browser. Update from 0.1.12 over Wi-Fi, or use the preserving USB installer from 0.1.10 through 0.1.12. [Install and recover](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)
 
