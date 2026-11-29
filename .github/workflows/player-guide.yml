@@ -42,7 +42,7 @@ jobs:
         env:
           COMPANION_USB_SITE: .build/player-guide/usb
       - name: Check the packaged USB installer
-        run: node --test tools/check_usb_factory.mjs tools/check_usb_probe.mjs tools/check_usb_setup.mjs tools/check_usb_update.mjs
+        run: node --test tools/check_usb_factory.mjs tools/check_usb_probe.mjs tools/check_usb_setup.mjs tools/check_usb_update.mjs tools/check_usb_player_data.mjs
         env:
           COMPANION_USB_SITE: .build/player-guide/usb
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

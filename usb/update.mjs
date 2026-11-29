@@ -6,8 +6,9 @@ export const release = Object.freeze({
   "md5": "05ab167b7823ecb097cbcadc42431f6d",
   "sha256": "79ea75a293007157b1c9b7bf5c5f274e7684d8b0ccf6fc77a65a7a3dbb53aadb"
 });
+export const prelaunch = Object.freeze({"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"});
 const routes = [
-  { source: {"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"}, channel: "release", target: release },
+  { source: prelaunch, channel: "release", target: release },
 ];
 const appAddress = [0x10000, 0x310000];
 const selectorAddress = [0xe000, 0xf000];
@@ -107,7 +108,7 @@ export async function checkRom(loader) {
   await loader.checkCommand("set flash geometry", 0x0b, words(0, 16 * 1024 * 1024, 65536, sector, 256, 0xffff));
 }
 
-export async function install(loader, app, image, progress) {
+export async function install(loader, app, image, progress, checkpoint) {
   const route = updateRoute(app);
   if (!route) throw Error("The installed build is outside this USB update path.");
   await verifyImage(image, route.target);
@@ -119,6 +120,11 @@ export async function install(loader, app, image, progress) {
   const records = [];
   for (const address of selectorAddress) records.push(await readRecord(loader, address));
   const plan = bootPlan(records, app.slot);
+  if(!checkpoint)throw Error("Save and verify your player-data export before updating.");
+  const {checkCurrent,migration}=await import("./player-data.mjs");
+  migration(checkpoint,route.target);
+  const mac=(await loader.chip.readMac(loader)).toUpperCase();
+  await checkCurrent(loader,{...app,mac},checkpoint);
   // ROM erases in multiples of the transfer block, rounded up to flash sectors.
   // A larger default block would erase the neighbouring boot record.
   loader.FLASH_WRITE_SIZE = 0x400;

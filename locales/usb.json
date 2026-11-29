@@ -1,4 +1,7 @@
 {
+  "Player data": {"it": "Dati del giocatore", "es": "Datos del jugador"},
+  "Inventory changes stay on the dial. Accepting a Beyond refresh can remove items and their local edits.": {"it": "Le modifiche all’inventario restano sul dispositivo. Accettare un aggiornamento da Beyond può rimuovere oggetti e modifiche locali.", "es": "Los cambios del inventario se guardan en el dispositivo. Aceptar una actualización de Beyond puede eliminar objetos y sus cambios locales."},
+  "Export or import over USB": {"it": "Esporta o importa tramite USB", "es": "Exportar o importar por USB"},
   "USB installer":{"it":"Installazione USB","es":"Instalación USB"},
   "Set up your dial":{"it":"Configura il tuo dispositivo","es":"Configura tu dial"},
   "Connect once to manage Wi-Fi, characters and artwork. On 0.1.8, open Phone setup on the dial.":{"it":"Collega il dispositivo per gestire Wi-Fi, personaggi e immagini. Con la versione 0.1.8 usa la configurazione da telefono.","es":"Conecta el dial para gestionar redes Wi-Fi, personajes e imágenes. Con la versión 0.1.8, abre la configuración por teléfono en el dial."},

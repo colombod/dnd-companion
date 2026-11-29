@@ -70,7 +70,7 @@ Swipe the sheet once to the **left or right** per pair, or turn the ring. From t
 
 **Loot and refresh.** Tap an imported stack and **Adjust** to add or remove units. If you have no imported common healing potion, **Add healing potion** creates a separate local stack for bottles picked up at the table. New scrolls and other kinds of potion can be added on Beyond and imported by refreshing. If you later add the same local bottles to Beyond, reduce **Table healing potions** to zero to avoid counting them twice.
 
-Each character can keep ten independently adjusted imported stacks plus the local potion stack and all five balances. Untouched stacks follow the accepted sheet. An edited stack or denomination keeps its local count until Beyond matches it or you choose **Use sheet** on the adjustment screen and confirm. Removing an imported stack on Beyond removes its dial entry after refresh. A changed source count also ends Undo for an earlier transaction on that stack or denomination. On-dial spending stays local.
+Each character can keep ten independently adjusted imported stacks plus the local potion stack and all five balances. Untouched stacks follow the accepted sheet. An edited stack or denomination keeps its local count until Beyond matches it or you choose **Use sheet** on the adjustment screen and confirm. Removing an imported stack on Beyond removes its dial entry after refresh. A changed source count also ends Undo for an earlier transaction on that stack or denomination. On-dial spending never syncs back to D&D Beyond.
 
 ## Track your turn
 
@@ -154,6 +154,10 @@ At startup or after losing a connection, the dial scans for saved networks and t
 These host renders show the 360 × 360 dial controls. **USB** means a USB host is present. **External** indicates a high supply voltage without a detected host. On battery the top arc shows volts, and Device status shows the measured supply rail to two decimal places. The hardware cannot report the percentage remaining or whether charging has finished.
 
 ## Refresh and play offline
+
+**D&D Beyond → dial is a one-way import.** Using a potion, spending gold or adjusting inventory on the dial never updates your Beyond profile. Checking the link leaves your local data in place. When you accept a changed sheet, an item removed on Beyond and its local adjustment disappear. A changed source quantity can also clear the previous Undo. Adjusted counts for items still on the sheet keep their local value until the source matches or you choose **Use sheet**.
+
+To keep a point-in-time copy before a refresh, [export your player data over USB](INSTALL.md#export-or-import-player-data). To carry a change back to Beyond, edit the character there yourself.
 
 Tap **Refresh sheet** while connected. The dial checks an available HTTP version tag first and skips rapid repeat checks. Some D&D Beyond responses carry their revision inside the full sheet and require a download to compare. When a change is detected, review the old and new summaries and choose **Apply update** or **Keep current**, on the dial or phone. The cache arc shows how many KiB have arrived. The dial requests a compressed copy when available, so this count can be smaller than the full character sheet. It retries an early network interruption once. If the check fails or you decline the update, the previously saved sheet stays available offline.
 

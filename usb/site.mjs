@@ -1,3 +1,5 @@
+import {playerDataControls} from "./player-data-ui.mjs";
+import {supported,identify} from "./player-data.mjs";
 import {factoryRelease, verifyLatest} from "./factory.mjs";
 import {factoryControls} from "./factory-ui.mjs";
 import { readCompanion, pulseCompanion, withProcessor } from "./probe.mjs";
@@ -19,6 +21,24 @@ const locate=document.querySelector("#locate"), setupLink=document.querySelector
 const withRom=(selected,action)=>withProcessor(selected,{ESPLoader,Transport},action);
 const factory=factoryControls({show,withRom,choose:connect,connectedPorts:()=>navigator.serial.getPorts()});
 let route;
+const recovery=document.getElementById("data-recover");
+const data=playerDataControls({withRom,lock(busy){connect.disabled=locate.disabled=recovery.disabled=busy;confirm.disabled=busy || !data.saved;},
+  onReceipt(saved){confirm.disabled=!saved;}});
+recovery.disabled=!navigator.serial || !window.isSecureContext;
+recovery.onclick=async()=>{
+  if(connect.disabled || factory.busy || data.busy)return;
+  factory.reset();clearUpdate();data.clear();port=null;locate.hidden=setupLink.hidden=true;
+  connect.disabled=recovery.disabled=true;
+  try{
+    const selected=await navigator.serial.requestPort({filters:[filter]});
+    const running=await readCompanion(selected).catch(()=>null);
+    if(running && !supported(running))throw Error("Use a supported Companion build and finish its current update first.");
+    const identity=await withRom(selected,loader=>identify(loader,running));
+    port=selected;data.attach(selected,identity);
+    show("Recovery dial identified","Companion "+identity.version+" · "+identity.mac+". Save the current state to a new file, then preview the export you want to restore.","confirmed",-1);
+  }catch(error){show("Recovery stopped",error.message);}
+  finally{connect.disabled=recovery.disabled=false;}
+};
 
 function clearUpdate() {
   update.hidden = true;
@@ -53,10 +73,11 @@ if (navigator.serial && window.isSecureContext) {
   navigator.serial.addEventListener("connect",event=>factory.arrived(event.port || event.target));
   navigator.serial.addEventListener("disconnect", event => {
     const selected=event.port || event.target;
+    if(data.busy)return;
     if(factory.lost(selected)){port=null;return;}
     if(factory.busy || selected!==port)return;
     locate.hidden=setupLink.hidden=true;
-    clearUpdate();
+    data.clear();clearUpdate();
     port = null;
     hardware.hidden = true;
     show("Dial disconnected", "Reconnect the cable and select Choose dial to verify this orientation.", "choose");
@@ -68,7 +89,7 @@ if (navigator.serial && window.isSecureContext) {
 connect.addEventListener("click", async () => {
   connect.disabled = true;
   locate.hidden = setupLink.hidden = true;
-  port = null;
+  data.clear();port = null;
   clearUpdate();
   show("Choose the dial’s port", "If the names match, unplug the intended dial and choose the row that reappears when you reconnect.", "choose", 0);
   try {
@@ -92,11 +113,12 @@ connect.addEventListener("click", async () => {
       locate.hidden=false;
       const [major,minor,patch]=app.version.split(".").map(Number);
       setupLink.hidden=major===0 && (minor<1 || (minor===1 && patch<9));
+      if(supported(app))data.attach(selected,app);
       route = updateRoute(app);
       update.hidden = !route;
       if (route) {
         const version = route.target.version;
-        preview.textContent = `Update to ${version} · Build ${route.target.buildId}. Characters and Wi-Fi stay on this dial. Earlier firmware cannot read new combat saves.`;
+        preview.textContent = `Update to ${version} · Build ${route.target.buildId}. Save and verify your player-data export above to unlock this one-way update.`;
         confirm.hidden = false;
         confirm.textContent = `Install ${version}`;
       }
@@ -126,13 +148,14 @@ locate.onclick=async()=>{
 };
 
 confirm.addEventListener("click", async () => {
-  if (!route || !port || connect.disabled) return;
+  if (!route || !port || connect.disabled || !data.saved) return;
   const selected = port;
   const selectedRoute = route;
   port = null;
   clearUpdate();
   hardware.hidden = true;
-  connect.disabled = true;
+  connect.disabled = recovery.disabled = true;
+  document.getElementById("data-controls").disabled=true;
   const progress = detail => show("Updating over USB", detail);
   try {
     progress("Checking the installed build and flash layout…");
@@ -146,7 +169,7 @@ confirm.addEventListener("click", async () => {
     await verifyImage(bytes, selectedRoute.target);
     const source = await readCompanion(selected);
     if (!selectedRoute || updateRoute(source) !== selectedRoute) throw Error("Recheck the dial’s running firmware before installing.");
-    const slot = await withProcessor(selected, { ESPLoader, Transport }, loader => install(loader, source, bytes, progress));
+    const slot = await withProcessor(selected, { ESPLoader, Transport }, loader => install(loader, source, bytes, progress, data.checkpoint));
     progress("Restarting and waiting for the dial to confirm its build…");
     const deadline = Date.now() + 45000;
     while (Date.now() < deadline) {
@@ -157,10 +180,10 @@ confirm.addEventListener("click", async () => {
         return;
       }
     }
-    throw Error("The dial has not confirmed the new build. Choose Choose dial to read the installed version.");
+    throw Error("The dial has not confirmed the new build. Select Choose dial to read the installed version.");
   } catch (error) {
     show("Recheck the dial", error.message + " Reconnect if needed, then check the cable and installed build.");
   } finally {
-    connect.disabled = false;
+    data.clear();connect.disabled = recovery.disabled = false;
   }
 });

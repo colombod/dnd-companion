@@ -41,3 +41,5 @@ Keep player instructions in the present tense. Put the single current release hi
 ## Saved character compatibility
 
 Keep the launch catalog, sheet summary and session core layouts stable. Add source attributes as optional book keys, player choices as per-character profile fields, and play counters through the session transaction so Undo restores them. Follow the field allocation and release-pair tests in [the character format](docs/CHARACTER-FORMAT.md) when changing stored data.
+
+Every breaking player release needs a customer export on the source build and a verified import or migration on the destination. Record exact supported build pairs, archive version, conversion, interruption recovery, and before/after player-state evidence. Expose the route in the default USB installer and versioned guide. Keep incompatible versions out of the Wi-Fi offer. Document Beyond inventory as a one-way import everywhere a player reviews a refresh.
