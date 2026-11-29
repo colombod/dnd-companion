@@ -1,6 +1,6 @@
 # Firmware update engineering and qualification
 
-**0.1.11 is the launch release.** Current installation, the one-way USB migration and full-device recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
+**0.1.12 supports opt-in Wi-Fi update and Previous firmware from the released 0.1.11 build.** First installation, USB updates, player-data transfer and recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
 
 For saved-data changes, use the [character format and compatibility tests](CHARACTER-FORMAT.md).
 
@@ -209,4 +209,8 @@ For another HTTPS host, build the initial USB image **and every subsequent OTA i
 
 Desktop Chrome exported two characters from the reference dial on the official 0.1.10 firmware. Both exported data regions matched an independent full-device backup. Changing a background and the picker appearance exercised the filesystem and settings. After importing the original file, both characters reopened, the saved Wi-Fi reconnected, and an independent read-only verification matched all 16 MiB of flash to the original backup.
 
-A simulated USB dial exercised the 0.1.10 → 0.1.11 installer and player-data import. Tests also exercised wrong passwords, damaged archives, a different dial, unregistered builds, changed data since export, refusal of a reverse migration and retry after an interrupted restore. This qualification used the same installed firmware for the physical round trip.
+A simulated USB dial exercised the 0.1.10 → 0.1.11 installer and player-data import. Tests also exercised wrong passwords, damaged archives, a different dial, unregistered builds, changed data since export, refusal of a reverse migration and retry after an interrupted restore.
+
+The live USB installer subsequently migrated two characters on the Waveshare reference dial from 0.1.10 `2cfdf2195` to 0.1.11 `fe8370202`. The restored character filesystem and settings matched the export. On 0.1.11, Pack still asked both players to refresh because their cached inventories used book schema 7.
+
+On the same ESP32-S3 (chip revision 0.2), development build `01f73465d` opened both restored Packs with the Wi-Fi radio switched off. The physical screens showed both item names and quantities for one character, the empty consumables list for the other, and all five coin balances for each. The existing schema 7 books were read directly from flash.

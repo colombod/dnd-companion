@@ -61,7 +61,6 @@ bool record(const session::Build &b,session::Change c,Face after,const String &m
     if(auto err=session::commit(character,b,c)){notice=ui::tr(err);return false;}
     returnTo=after;face=Face::Receipt;receiptOp=c.op;notice=message;pulse();return true;
 }
-bool known(JsonDocument &book){return book["schema"]==casting::version;}
 }
 
 void open(const Sheet &sheet,bool turns){
@@ -74,7 +73,7 @@ void draw(const Sheet &sheet){
     if(auto art=playBackdrop(false)){auto *im=lv_img_create(lv_scr_act());lv_img_set_src(im,art);lv_obj_set_style_img_opa(im,LV_OPA_70,0);}
     bool turns=face==Face::Turn || face==Face::Next || (face==Face::Receipt && returnTo==Face::Turn);
     arcText(ui::tr(turns?"My turn":"Pack"),ArcLabel::PlayTitle,gold);
-    if(!known(book) && !turns){
+    if(!turns && !casting::canOpenPack(book["schema"]|0u,b.bag)){
         title(ui::tr("Refresh your sheet"));line(ui::tr("Import potions, scrolls and coins"),166);
         mainButton.draw(ui::tr("Tap to refresh"),dark,gold);returnArc(ui::tr("Back to sheet"));return;
     }
@@ -193,8 +192,10 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     }
     if(!tap)return abs(dy)>=42 && abs(dy)>=abs(dx) && turn(sheet,dy<0?1:-1)?E::Paint:E::None;
     auto &book=bookui::currentBook(sheet);
-    if(!known(book) && face!=Face::Turn && face!=Face::Next && face!=Face::Receipt)return mainButton.contains(x,y)?E::Refresh:E::None;
-    auto b=casting::build(book);auto s=session::read(character,b);auto item=selected(book);
+    auto b=casting::build(book);
+    if(face!=Face::Turn && face!=Face::Next && face!=Face::Receipt && !casting::canOpenPack(book["schema"]|0u,b.bag))
+        return mainButton.contains(x,y)?E::Refresh:E::None;
+    auto s=session::read(character,b);auto item=selected(book);
     session::Change c{Op::Stock};c.itemId=itemId;c.tablePotion=localItem;
     if(face!=Face::Receipt)notice="";
     switch(face){

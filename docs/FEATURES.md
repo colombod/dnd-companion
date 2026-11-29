@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.11
+## What’s new in 0.1.12
 
-Resolve a weapon attack from your character sheet. Spin to roll, record the hit, then preview damage and resource costs. Paladins can add Divine Smite and Monks can spend Ki or Focus on Flurry. Extra Attack and Undo share the same turn tracker.
+Open Pack after restoring a character to see its saved items and coins, even with Wi-Fi off. Quantities you changed at the table stay with the character. Players on 0.1.11 can install this update over Wi-Fi and use Previous firmware to return.
 
 ## What works today
 
