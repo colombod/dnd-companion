@@ -10,8 +10,8 @@ struct Track {
     int spacing;
 };
 constexpr Track tracks[] = {
-    {true,  dial::labelRadius, 238, 1}, // Status
-    {true,  131, 206, 0},               // Level and proficiency
+    {true,  dial::labelRadius, 238, 0}, // Status
+    {true,  131, 206, 0},               // Picker position or sheet level and proficiency
     {true,   93, 232, 0},               // Character name, above the portrait
     {false, 106, 294, 0},               // Class names and levels
     {false, 130, 236, 0},               // Cache and refresh information

@@ -1,4 +1,5 @@
 #include "board.h"
+#include "battery_estimate.h"
 #include <Wire.h>
 #include <lvgl.h>
 #include <SensorDRV2605.hpp>
@@ -14,7 +15,8 @@ static uint32_t pulses, touches, turns;
 static int touchChip = -1;
 static int rail;
 static bool usbHost;
-int railMillivolts(){return rail;}
+static battery::Gauge gauge;
+int lastBatteryPercent(){return gauge.lastPercent;}
 const char *dialCode() {
     static char code[7];
     if (!code[0]) snprintf(code,sizeof(code),"%06lX",(unsigned long)((ESP.getEfuseMac() >> 24) & 0xffffff));
@@ -25,12 +27,15 @@ void samplePower() {
     for (int i=0;i<8;i++) total+=analogReadMilliVolts(1);
     rail=(total*2+4)/8;
     usbHost=HWCDC::isPlugged();
+    gauge.sample(rail,usbHost);
 }
+bool usbHostPresent() { return usbHost; }
+bool onCharger() { return gauge.charger; }
 String powerSummary() {
-    if (usbHost) return "USB";
-    if (rail>4350) return "External";
+    if (onCharger()) return "On charger";
     if (rail<2800 || rail>4250) return "Power ?";
-    return String(rail/1000.0,1)+" V";
+    if (gauge.currentPercent<0) return "Reading battery";
+    return String("~")+gauge.currentPercent+"%";
 }
 
 static void right(void *, void *) { steps.fetch_add(1); }
@@ -86,7 +91,7 @@ bool pulse() {
     return true;
 }
 void boardStatus() {
-    Serial.printf("POWER rail_mV=%d source=%s chargeTelemetry=unavailable\n",rail,powerSummary().c_str());
+    Serial.printf("POWER rail_mV=%d source=%s chargeTelemetry=unavailable lastBatteryEstimate=%d\n",rail,powerSummary().c_str(),lastBatteryPercent());
     Serial.printf("HW lcdTransfers=%u touchID=%d touchSamples=%lu detents=%lu motor=%d pulses=%lu psram=%u heap=%u\n",
                   display_transfers(), touchChip, (unsigned long)touches, (unsigned long)turns, motorPresent,
                   (unsigned long)pulses, ESP.getPsramSize(), ESP.getFreeHeap());

@@ -160,7 +160,7 @@ void drawSelector(const Sheet &sheet,const String &status){
             label(roll.modifier(mod)?sign(mod):String("?"),p.x,p.y+20,65,&lv_font_montserrat_18,gold);
         }
         label(isSave?ui::tr("Saves"):group==3?ui::tr("Abilities"):ui::tr("Skills"),180,142,140,&lv_font_montserrat_28,ivory);
-        label(isSave?ui::tr("Choose a save"):String(LV_SYMBOL_UP "  ")+String(group+1)+"/4  " LV_SYMBOL_DOWN,180,163,124,&lv_font_montserrat_14,gold);
+        label(isSave?ui::tr("Choose a save"):String(LV_SYMBOL_LEFT "  ")+String(group+1)+"/4  " LV_SYMBOL_RIGHT,180,163,124,&lv_font_montserrat_14,gold);
         token(5,{180,204});label(ui::tr("Dice tray"),180,237,84,&lv_font_montserrat_14,teal);
     }
     returnArc(ui::tr("Back to sheet"));
@@ -322,12 +322,13 @@ void draw(const Sheet &sheet,const String &status){
 }
 Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     if(view==View::Rolling)return Event::None;
-    bool swipe=dx>=42 && abs(dx)>abs(dy);
+    const auto move=dial::classifyGesture(dx,dy);
     if(view==View::Result && (!fromMove() || sourceRoll.attack)){
         const auto kind=fromMove()?vitals::Roll::Attack:isSave?vitals::Roll::Save:selected<checks::plain?vitals::Roll::Skill:vitals::Roll::Ability;
-        const bool tap=abs(dx)<=18 && abs(dy)<=18;
+        const bool tap=move.tap;
         if(aidPicker.open){
-            if(swipe || (tap && dial::inReturn(x,y)))aidPicker.open=false;
+            if(move.returns(x,y))aidPicker.open=false;
+            else if(move.pageStep)aidPicker.choose(session::read(character,reactionBuild(sheet)).aids,kind,selected,move.pageStep);
             else if(tap && dial::Capsule{180,250,174,44}.contains(x,y)){
                 int extra=aidPicker.take(character,reactionBuild(sheet),kind,selected);
                 result.result.total+=extra;result.bonus+=extra;if(extra)pulse();
@@ -336,16 +337,15 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
         }
         if(tap && dial::Capsule{180,71,230,42}.contains(x,y) && aidPicker.start(session::read(character,reactionBuild(sheet)).aids,kind,selected))return Event::Paint;
     }
-    if(!swipe && abs(dy)>=42 && abs(dy)>=abs(dx)){
-        int step=dy<0?1:-1;
-        if(view==View::Select && !isSave)group=(group+step+4)%4;
-        else if((view==View::Ready || view==View::Result) && (!fromMove() || sourceRoll.attack)){manual=dy<0?dnd::Mode::Advantage:dnd::Mode::Disadvantage;arm(View::Ready,millis());}
-        else if(view==View::PoolResult)poolPage=std::clamp(poolPage+step,0,int((faceCount-1)/6));
+    if(move.pageStep){
+        if(view==View::Select && !isSave)group=(group+move.pageStep+4)%4;
+        else if(view==View::PoolResult)poolPage=std::clamp(poolPage+move.pageStep,0,int((faceCount-1)/6));
+        else return Event::None;
         return Event::Paint;
     }
-    if(!swipe && (abs(dx)>18 || abs(dy)>18))return Event::None;
-    if(swipe || dial::inReturn(x,y)){
-        if(adjudicateAttack && view==View::Result && !swipe)martialui::rolled(result.result.total,result.result.kept);
+    if(!move.back && !move.tap)return Event::None;
+    if(move.returns(x,y)){
+        if(adjudicateAttack && view==View::Result && move.tap)martialui::rolled(result.result.total,result.result.kept);
         if(fromMove() || view==View::Select || (view==View::Tray && directTray))return Event::Back;
         if(view==View::PoolResult)arm(View::Tray,millis());
         else view=View::Select;

@@ -116,15 +116,23 @@ void draw(JsonDocument &book){
         dial::Capsule{234,250,103,42}.draw(ui::tr("Next"),ink,gold);
     }
     if(error.length())dial::text(error,281,224,&lv_font_montserrat_14,gold,true);
-    returnArc(ui::tr("Back to weapon"));
+    returnArc(ui::tr(stage==Stage::Confirm?"Back to outcome":stage==Stage::Outcome?"Back to attack":"Back to weapon"));
 }
 bool turn(JsonDocument &book,int steps){
     if(stage!=Stage::Confirm || !steps || strike.outcome==Outcome::Miss)return false;
     auto b=casting::build(book);cycle(b,session::read(character,b),steps>0?1:-1);return true;
 }
 Event touch(JsonDocument &book,int x,int y,int dx,int dy){
-    bool tap=abs(dx)<=18 && abs(dy)<=18;
-    if((dx>=42 && dx>abs(dy)) || (tap && dial::inReturn(x,y))){reset();return Event::Paint;}
+    const auto move=dial::classifyGesture(dx,dy);
+    const bool tap=move.tap;
+    if(move.returns(x,y)){
+        error="";
+        if(stage==Stage::Confirm)stage=Stage::Outcome;
+        else if(stage==Stage::Outcome)stage=Stage::Choose;
+        else reset();
+        return Event::Paint;
+    }
+    if(move.pageStep)return turn(book,move.pageStep)?Event::Paint:Event::None;
     if(!tap)return Event::None;
     auto b=casting::build(book);auto s=session::read(character,b);
     if(stage==Stage::Choose){

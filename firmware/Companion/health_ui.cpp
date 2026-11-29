@@ -66,7 +66,7 @@ String reminder(const vitals::Aids &a,vitals::Roll roll,int skill){
     }
     return out;
 }
-void draw(const Sheet &sheet){
+void draw(const Sheet &sheet,const char *parentLabel){
     auto b=build(sheet);auto s=session::read(character,b);const auto &h=s.hp;
     if(auto art=playBackdrop(false)){auto *img=lv_img_create(lv_scr_act());lv_img_set_src(img,art);lv_obj_set_style_img_opa(img,LV_OPA_70,0);}
     arcText(ui::tr(effects?"Roll effects":"Health"),ArcLabel::PlayTitle,gold);
@@ -74,7 +74,7 @@ void draw(const Sheet &sheet){
     auto number=[](const String &str,int y=133){dial::text(str,y,256,&lv_font_montserrat_28,gold,true);};
     if(!casting::playable(bookui::currentBook(sheet)["schema"]|0u)){
         heading(ui::tr("Refresh your sheet"));middle.draw(ui::tr("Tap to refresh"),ink,gold);
-        returnArc(ui::tr("Back to sheet"));return;
+        returnArc(ui::tr(parentLabel));return;
     }
     if(aidPicker.open){aidPicker.draw(s.aids);returnArc(ui::tr("Back to roll"));return;}
     switch(face){
@@ -136,7 +136,7 @@ void draw(const Sheet &sheet){
         middle.draw(ui::tr("Received"),ink,gold);break;
     }
     if(notice.length() && face!=Face::Receipt)line(notice,278,210);
-    returnArc(ui::tr(face==Face::Health || face==Face::Effects?"Back to sheet":face==Face::Modifier?"Back to roll":effects?"Back to effects":"Back to health"));
+    returnArc(ui::tr(face==Face::Health || face==Face::Effects?parentLabel:(face==Face::Modifier || face==Face::Review)?"Back to roll":effects?"Back to effects":"Back to health"));
 }
 bool turn(const Sheet &sheet,int steps){
     if(!steps || sheet.id!=character)return false;
@@ -158,21 +158,26 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     using E=bookui::Event;
     if(sheet.id!=character)return E::Back;
     if(face==Face::Rolling)return E::None;
-    bool tap=abs(dx)<=18 && abs(dy)<=18;
-    bool back=(dx>=42 && dx>abs(dy)) || (tap && dial::inReturn(x,y));
+    const auto move=dial::classifyGesture(dx,dy);
+    const bool tap=move.tap;
+    bool back=move.returns(x,y);
     if(aidPicker.open){
         if(back)aidPicker.open=false;
+        else if(move.pageStep)turn(sheet,move.pageStep);
         else if(tap && dial::Capsule{180,250,174,44}.contains(x,y))adjust+=aidPicker.take(character,build(sheet),vitals::Roll::Death,-1);
         else if(tap && y>=107 && y<=157)turn(sheet,x<180?-1:1);
         return E::Paint;
     }
     if(back){
         if(face==Face::Health || face==Face::Effects)return E::Back;
-        face=face==Face::Modifier?Face::Review:effects?Face::Effects:Face::Health;notice="";return E::Paint;
+        if(face==Face::Modifier)face=Face::Review;
+        else if(face==Face::Review)face=Face::Death;
+        else face=effects?Face::Effects:Face::Health;
+        notice="";return E::Paint;
     }
     if(!tap){
-        if(abs(dy)>=42 && abs(dy)>=abs(dx) && (face==Face::EditEffect || face==Face::Effects))
-            return turn(sheet,dy<0?1:-1)?E::Paint:E::None;
+        if(move.pageStep && (face==Face::EditEffect || face==Face::Effects))
+            return turn(sheet,move.pageStep)?E::Paint:E::None;
         return E::None;
     }
     if(!casting::playable(bookui::currentBook(sheet)["schema"]|0u))return middle.contains(x,y)?E::Refresh:E::None;

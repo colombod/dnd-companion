@@ -1,4 +1,5 @@
 #include "ui_language.h"
+#include "backlight.h"
 #include <Preferences.h>
 #include <algorithm>
 #include <cstring>
@@ -20,6 +21,14 @@ void loadLanguage(){
     writable=preferences.begin("dnd-ui");
     unsigned value=writable?preferences.getUChar("language",0):0;
     selected=value<3?static_cast<Language>(value):Language::English;
+}
+unsigned loadBrightness(){
+    unsigned level=writable?preferences.getUChar("brightness",backlight::maxLevel):backlight::maxLevel;
+    return level>=backlight::minLevel && level<=backlight::maxLevel?level:backlight::maxLevel;
+}
+bool saveBrightness(unsigned level){
+    return writable && level>=backlight::minLevel && level<=backlight::maxLevel &&
+           preferences.putUChar("brightness",level)==1;
 }
 bool setLanguage(const char *value){
     for(unsigned i=0;i<3;i++)if(!strcmp(codes[i],value)){

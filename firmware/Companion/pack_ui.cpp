@@ -8,7 +8,7 @@
 namespace packui {
 namespace {
 enum class Face { Bag, Item, Purse, Adjust, Reset, Use, Turn, Next, Receipt };
-Face face,returnTo;
+Face face,returnTo,adjustReturn;
 uint32_t character,itemId;
 int page,coin,delta,stepSize;
 bool paying,spending,modern,localItem;
@@ -176,21 +176,22 @@ bool turn(const Sheet &sheet,int steps){
 bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     using E=bookui::Event;using session::Op;
     if(sheet.id!=character)return E::Back;
-    bool tap=abs(dx)<=18 && abs(dy)<=18;
-    if((dx>=42 && dx>abs(dy)) || (tap && dial::inReturn(x,y))){
+    const auto move=dial::classifyGesture(dx,dy);
+    const bool tap=move.tap;
+    if(move.returns(x,y)){
         notice="";
         switch(face){
         case Face::Bag:case Face::Turn:return E::Back;
         case Face::Use:face=Face::Item;break;
         case Face::Reset:face=Face::Adjust;break;
-        case Face::Adjust:face=paying?Face::Purse:Face::Item;break;
+        case Face::Adjust:face=adjustReturn;break;
         case Face::Next:face=Face::Turn;break;
         case Face::Receipt:face=returnTo;break;
         default:face=Face::Bag;break;
         }
         return E::Paint;
     }
-    if(!tap)return abs(dy)>=42 && abs(dy)>=abs(dx) && turn(sheet,dy<0?1:-1)?E::Paint:E::None;
+    if(!tap)return move.pageStep && face!=Face::Adjust && turn(sheet,move.pageStep)?E::Paint:E::None;
     auto &book=bookui::currentBook(sheet);
     auto b=casting::build(book);
     if(face!=Face::Turn && face!=Face::Next && face!=Face::Receipt && !casting::canOpenPack(book["schema"]|0u,b.bag))
@@ -207,19 +208,19 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
             bool local=index==int(book["pack"].size()) && offerTablePotion(book,s.bag);
             if(id || local){
                 itemId=id;localItem=local;paying=false;face=Face::Item;
-                if(local && !s.bag.tablePotions){delta=stepSize=1;face=Face::Adjust;}
+                if(local && !s.bag.tablePotions){delta=stepSize=1;adjustReturn=Face::Bag;face=Face::Adjust;}
             }
         }else if(pages(book,s.bag)>1 && dial::Capsule{180,267,148,44}.contains(x,y))advance(x<180?-1:1,book);
         break;
     case Face::Purse:
         if(selector.contains(x,y))advance(x<180?-1:1,book);
         else if(pack::balance(s.bag,b.bag,coin)>=0 && (left.contains(x,y) || right.contains(x,y))){
-            spending=left.contains(x,y);delta=spending?-1:1;stepSize=1;face=Face::Adjust;
+            spending=left.contains(x,y);delta=spending?-1:1;stepSize=1;adjustReturn=face;face=Face::Adjust;
         }
         break;
     case Face::Item:
         if(!item.id && !item.local){face=Face::Bag;break;}
-        if(left.contains(x,y)){delta=1;stepSize=1;face=Face::Adjust;}
+        if(left.contains(x,y)){delta=1;stepSize=1;adjustReturn=face;face=Face::Adjust;}
         else if(right.contains(x,y) && pack::stock(s.bag,item)>0){
             target=pack::Target::Self;modern=b.revisedRest;timing=pack::Timing::None;face=Face::Use;
         }

@@ -1,9 +1,21 @@
 #include "../firmware/Companion/dice_gestures.h"
 #include "../firmware/Companion/pool_layout.h"
 #include <cassert>
+#include "../firmware/Companion/rim.h"
 #include <iostream>
 
 int main() {
+    for(int dx=-60;dx<=60;++dx)for(int dy=-60;dy<=60;++dy){
+        const auto move=dial::classifyGesture(dx,dy);
+        assert(move.tap+move.back+(move.pageStep!=0)<=1);
+        assert(move.back==(dy<=-42 && -dy>std::abs(dx)));
+        assert(move.tap==(std::abs(dx)<=18 && std::abs(dy)<=18));
+        int step=std::abs(dx)>=42 && std::abs(dx)>std::abs(dy)?(dx<0?1:-1):0;
+        assert(move.pageStep==step);
+        assert(move.returns(180,316)==(move.back || move.tap));
+        assert(move.returns(180,180)==move.back);
+    }
+
     const uint8_t empty[7]{}, mixed[]{0,3,1,0,0,0,0}, eight[]{1,2,1,1,1,1,1}, many[]{1,94,1,1,1,1,1};
     assert(rollanim::PoolLayout(empty).count==0);
     for(const auto *pool:{mixed,eight,many}){
@@ -41,5 +53,5 @@ int main() {
     assert(spin.strength == 4 && spin.direction == -1);
     spin.sample(1, 1200);
     assert(spin.direction == -1);
-    std::cout << "Continuous hold, drift, cancellation, clock wrap and spin envelopes passed.\n";
+    std::cout << "Swipe directions, tap and return areas, continuous hold, drift, clock wrap and spin envelopes passed.\n";
 }

@@ -5,7 +5,7 @@
 namespace healthui {
 void open(const Sheet &sheet,bool effects);
 uint32_t owner();
-void draw(const Sheet &sheet);
+void draw(const Sheet &sheet,const char *parentLabel="Back to sheet");
 bool tick(uint32_t now);
 bool turn(const Sheet &sheet,int steps);
 bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy);

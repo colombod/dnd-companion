@@ -1,28 +1,28 @@
 # Screen design previews
 
-These concept images explore future play flows, including featured moves, profile colors and PDF imports. For the gestures and controls available in firmware 0.1.3, follow the [illustrated player manual](MANUAL.md). For implemented mechanics, use the [coverage table](RULES.md#rulebooks-and-expansions).
+These concept images explore future play flows, including featured moves, profile colors and PDF imports. For the gestures and controls in the development firmware, follow the [illustrated player manual](MANUAL.md). For implemented mechanics, use the [coverage table](RULES.md#rulebooks-and-expansions).
 
 A returning player lands on **their character**. A signature move occupies the top
 of the face. The portrait opens the profile, imported class resources and source
-status. Touch a landmark around it to play. A right swipe returns to the parent,
+status. Touch a landmark around it to play. An upward swipe returns to the parent,
 and the notch at six o’clock names a touch alternative. Switching characters
 brings back that player's featured move, spell choices, skill training and dice tray.
 
 ![Six proposed round screens for a fictional ranger showing the character hub, mixed dice tray, settled total, save selection, named skills and the spellbook.](screens/play-faces.png)
 
-The installed firmware includes sheets, checks, saves, mixed dice and imported spells and actions with base attack and single-formula rolls. Swipe the sheet sideways for the second pair or tap its portrait for Dice. A third pair opens Magic and Rest. Casting, individual spell rolls, point conversions and rest previews are installed. Featured moves and Hit Dice expenditure below are design previews. The fourth pair opens Health and Effects. The fifth opens Pack and Turn in the 0.1.3 development build.
+The installed firmware includes sheets, checks, saves, mixed dice and imported spells and actions with base attack and single-formula rolls. Swipe the sheet sideways for the second pair or tap its Dice shortcut. A third pair opens Magic and Rest. Casting, individual spell rolls, point conversions and rest previews are installed. Featured moves and Hit Dice expenditure below are design previews. The fourth pair opens Health and Effects. The fifth opens Pack and Turn in the 0.1.3 development build.
 
 ## A turn on the character’s dial
 
 | At the table | Gesture and result |
 | --- | --- |
 | “I use my usual move.” | Touch the top landmark. A warlock can feature a multi-beam attack and see the beam count and casting cost immediately. A ranger can put Stealth in that spot and open the roll with their own bonus. Hold a spell, skill or save to feature it for that character. |
-| “Make a Wisdom save.” | Touch **Saves**, then **WIS** among the six names. Swipe up toward advantage or down toward disadvantage, or touch a mode. Spin to roll. The result shows the kept die and that character’s save modifier. |
-| “What do I know about this?” | Touch **Checks**, then **History** or **Arcana** on the first face. Swipe up for the next six skills, swipe down to return, or turn to browse. The fourth face offers plain ability checks. On a skill result, the calculation shows the ability contribution and applicable proficiency. |
-| “Roll 3d6 + 1d8.” | Tap **Dice** on the sheet or the center die in Checks or Saves. The tray opens empty. Tap d6 three times and d8 once. A continuous hold removes one die every half-second. **Remove** lets you subtract with taps. Spin once to roll the pool. Three cubes and one octahedron tumble faster with a quicker turn. Tapping the pool also rolls it. Swipe up for more faces, or tap the total to edit the mix. |
-| “I cast a spell.” | Open the illustrated grimoire. Brush up or down over the page or turn the ring to browse this character’s spells. Touch the spell, inspect the available pool and projected effect, then cast. |
+| “Make a Wisdom save.” | Touch **Saves**, then **WIS** among the six names. Tap the advantage, normal or disadvantage mode. Spin to roll. The result shows the kept die and that character’s save modifier. |
+| “What do I know about this?” | Touch **Checks**, then **History** or **Arcana** on the first face. Swipe left for the next six skills, right for the previous group, or turn to browse. The fourth face offers plain ability checks. On a skill result, the calculation shows the ability contribution and applicable proficiency. |
+| “Roll 3d6 + 1d8.” | Tap **Dice** on the sheet or the center die in Checks or Saves. The tray opens empty. Tap d6 three times and d8 once. A continuous hold removes one die every half-second. **Remove** lets you subtract with taps. Spin once to roll the pool. Three cubes and one octahedron tumble faster with a quicker turn. Tapping the pool also rolls it. Swipe left for more faces, or tap the total to edit the mix. |
+| “I cast a spell.” | Open the illustrated grimoire. Swipe sideways over the page or turn the ring to browse this character’s spells. Touch the spell, inspect the available pool and projected effect, then cast. |
 | “My attacks go to different targets.” | Assign a target to each beam, roll its attack and roll damage on a confirmed hit. For a dart spell, select the slot and divide the resulting darts before rolling their damage. A save-based area spell shows the DC and damage outcomes for each target’s save. |
-| “Let me back out.” | Swipe right from the body of the face, even when your finger starts on a die. Swipe up or down in selectors to browse. Where a return makes sense, the destination is also visible at six o’clock. |
+| “Let me back out.” | Swipe up from the body of the face, even when your finger starts on a die. Swipe sideways in selectors to browse. Where a return makes sense, the destination is also visible at six o’clock. |
 
 The review uses character snapshots. A real import must honor save and skill
 overrides, expertise and conditional bonuses before its totals can be described

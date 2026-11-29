@@ -133,7 +133,7 @@ The preparation script marks the initial app as new. The bootloader requests ver
 
 ## Check for a Wi-Fi update on the dial
 
-On the picker or character sheet, tap the top Wi-Fi and power arc. Open **Firmware → Check now**. The dial retrieves a small release notice over the saved Wi-Fi network. When a newer version is available, it shows the version, download size and publisher's note. Swipe right to keep playing, or tap **Install update** and leave the dial powered through the restart. Checking and installing are separate taps. The player can play offline between updates.
+On the picker or character sheet, tap the top Wi-Fi and power arc. Open **Firmware → Check now**. The dial retrieves a small release notice over the saved Wi-Fi network. When a newer version is available, it shows the version, download size and publisher's note. Swipe up to keep playing, or tap **Install update** and leave the dial powered through the restart. Checking and installing are separate taps. The player can play offline between updates.
 
 ![Firmware screen showing the installed version at the top and Check now at the bottom](screens/guide/updater.png)
 
@@ -146,14 +146,14 @@ flowchart TD
     check["Tap Check now"] --> result{"Newer release available?"}
     result -->|No| play["Return to your character"]
     result -->|Yes| preview["Read version, size and release note"]
-    preview -->|Swipe right| play
+    preview -->|Swipe up| play
     preview -->|Tap Install update| install["Keep powered until the dial restarts"]
     install --> verify["Open Firmware and read Installed"]
 ```
 
 ## Restore the firmware you were using
 
-Open **Device status → Firmware → Previous firmware**. Check the version, then tap **Restore now**. Swipe right or tap the return arc to cancel. After restart, check **Installed** and the **Build ID**. Open your character and continue from the last saved action, including actions taken on the newer firmware.
+Open **Device status → Firmware → Previous firmware**. Check the version, then tap **Restore now**. Swipe up or tap the return arc to cancel. After restart, check **Installed** and the **Build ID**. Open your character and continue from the last saved action, including actions taken on the newer firmware.
 
 ![On-dial restore preview with the saved version and the Restore now confirmation](screens/guide/restore-previous.png)
 

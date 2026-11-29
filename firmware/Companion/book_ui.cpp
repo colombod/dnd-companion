@@ -339,7 +339,7 @@ void draw(const Sheet &sheet,const String &status){
             if(row["defense"]==true){auto b=casting::build(book);auto s=session::read(character,b);int ac=session::armorClass(b,s);sub=ui::tr("AC ")+(ac?String(ac):String("?"))+"   •   "+s.temp+ui::tr(" temp HP");}
             text(sub,120+j*66,248,&lv_font_montserrat_14,teal,true);
         }
-        text(String(LV_SYMBOL_UP "  ")+String(page+1)+" / "+String(pages())+"  " LV_SYMBOL_DOWN,269,158,&lv_font_montserrat_14,gold);
+        text(String(LV_SYMBOL_LEFT "  ")+String(page+1)+" / "+String(pages())+"  " LV_SYMBOL_RIGHT,269,158,&lv_font_montserrat_14,gold);
     }else if(cast==Cast::Cost){
         drawCost(entries()[selected].as<JsonObjectConst>());
     }else if(cast==Cast::Resolve){
@@ -407,7 +407,7 @@ void draw(const Sheet &sheet,const String &status){
             };
             chip(left,119);chip(damage.valid()?(row["weapon"]==true?ui::tr("Damage"):row["missile"]==true?ui::tr("Roll dart"):row["beams"].is<int>()?ui::tr("Roll beam"):ui::tr("Roll dice")):"",241);
         }
-        if(lineCount>4)text(String(LV_SYMBOL_UP "  ")+String(detailPage+1)+" / "+String((lineCount+3)/4)+"  " LV_SYMBOL_DOWN,273,150,&lv_font_montserrat_14,teal);
+        if(lineCount>4)text(String(LV_SYMBOL_LEFT "  ")+String(detailPage+1)+" / "+String((lineCount+3)/4)+"  " LV_SYMBOL_RIGHT,273,150,&lv_font_montserrat_14,teal);
     }
     returnArc(pendingBond?ui::tr("Back to weapon"):defenseEntry>=0?ui::tr("Equipment"):defenses && !defenseui::overview()?ui::tr("Back to defenses"):cast!=Cast::None?ui::tr("Back to spell"):detail?(actions?ui::tr("Back to actions"):ui::tr("Back to spells")):ui::tr("Back to sheet"));
 }
@@ -434,15 +434,19 @@ bool turn(int steps){
 }
 Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     if(martialui::active())return martialui::touch(book,x,y,dx,dy);
-    if((dx>=42 && abs(dx)>abs(dy)) || (abs(dx)<=18 && abs(dy)<=18 && dial::inReturn(x,y))){
+    const auto move=dial::classifyGesture(dx,dy);
+    if(move.returns(x,y)){
         if(pendingBond){pendingBond=0;return Event::Paint;}
         if(!detail)return Event::Back;
         if(entries()[selected]["defense"]==true && defenseui::back())return Event::Paint;
         if(cast!=Cast::None){leaveCast();return Event::Paint;}
         detail=false;return Event::Paint;
     }
-    if(abs(dy)>=42 && abs(dy)>=abs(dx))return turn(dy<0?1:-1)?Event::Paint:Event::None;
-    if(abs(dx)>18 || abs(dy)>18)return Event::None;
+    if(move.pageStep){
+        const bool defense=detail && !pendingBond && entries()[selected]["defense"]==true;
+        return (defense?defenseui::browse(move.pageStep):turn(move.pageStep))?Event::Paint:Event::None;
+    }
+    if(!move.tap)return Event::None;
     if(!available)return y>110 && y<252?Event::Refresh:Event::None;
     if(pendingBond){
         auto row=entries()[selected].as<JsonObjectConst>();
