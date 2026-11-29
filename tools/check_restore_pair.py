@@ -51,6 +51,12 @@ def main():
             if result.returncode:
                 raise SystemExit(f"FAIL at {step} with {label}")
         print("PASS: both synthetic sessions survived, including the new cast and Undo.", flush=True)
+        if args.previous == args.candidate and (candidate.parent / "pack_rules.h").exists():
+            resumed = tmp / "resume"
+            resumed.mkdir()
+            for step in ("resume-play", "resume-check"):
+                subprocess.run([candidate, step], cwd=resumed, check=True)
+            print("PASS: cold process reload preserves two characters, HP, spent slots, zero stock and coins, turn and Undo.")
         if (candidate.parent / "character_fields.h").exists():
             subprocess.run([candidate, "extend"], cwd=state, check=True)
             if (previous.parent / "character_fields.h").exists():

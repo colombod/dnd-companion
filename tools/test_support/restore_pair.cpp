@@ -54,6 +54,58 @@ void cast(uint32_t id, const session::Build &build) {
         throw std::runtime_error(error);
 }
 
+#if __has_include("pack_rules.h")
+void resumeGame(const std::string &step, session::Build build) {
+    using session::Change;
+    using session::Op;
+    const pack::Item scroll{42, 1, 0, 0, false};
+    build.bag.book = &scroll;
+    build.bag.find = [](const void *book, uint32_t id, pack::Item &out) {
+        const auto &item = *static_cast<const pack::Item *>(book);
+        if (id != item.id) return false;
+        out = item;
+        return true;
+    };
+    build.bag.money[0] = 20;
+    if (step == "resume-play") {
+        auto apply = [&](uint32_t id, Change change, int amount = 0) {
+            change.amount = amount;
+            if (const char *error = session::commit(id, build, change)) throw std::runtime_error(error);
+        };
+        apply(companion, {Op::SetMaxHP}, 21);
+        apply(caster, {Op::SetMaxHP}, 43);
+        apply(caster, {Op::GrantTemp}, 2);
+        apply(caster, {Op::TakeHit}, 6);
+        cast(caster, build);
+        apply(caster, {Op::Coin, 0}, -20);
+        apply(caster, {Op::StartTurn});
+        Change use{Op::ItemUse};
+        use.itemId = scroll.id;
+        use.timing = pack::Timing::Action;
+        apply(caster, use);
+        return;
+    }
+    auto resumed = session::read(caster, build);
+    checkSlots(caster, build, 2);
+    if (resumed.hp.current != 39 || resumed.hp.maximum != 43 || resumed.temp != 0 ||
+        pack::stock(resumed.bag, scroll) != 0 || pack::balance(resumed.bag, build.bag, 0) != 0 ||
+        !resumed.turn.tracking || resumed.turn.used != pack::timingMask(pack::Timing::Action))
+        throw std::runtime_error("Committed play state changed across restart");
+    auto other = session::read(companion, build);
+    checkSlots(companion, build, 3);
+    if (other.hp.current != 21 || other.hp.maximum != 21 || other.turn.tracking ||
+        pack::stock(other.bag, scroll) != 1 || pack::balance(other.bag, build.bag, 0) != 20)
+        throw std::runtime_error("The second character changed across restart");
+    session::Op last;
+    if (!session::last(caster, last) || last != Op::ItemUse || !session::undo(caster))
+        throw std::runtime_error("Last inventory transaction could not be undone after restart");
+    const auto undone = session::read(caster, build);
+    if (pack::stock(undone.bag, scroll) != 1 || undone.turn.used != 0 || undone.hp.current != 39 ||
+        session::remaining(build, undone, 0) != 2)
+        throw std::runtime_error("Undo after restart did not restore the item and action together");
+}
+#endif
+
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
     const std::string step = argv[1];
@@ -61,6 +113,13 @@ int main(int argc, char **argv) {
         session::Build build{};
         build.limit[0] = 3;
         transferSessions(false);
+#if __has_include("pack_rules.h")
+        if (step == "resume-play" || step == "resume-check") {
+            resumeGame(step, build);
+            transferSessions(true);
+            return 0;
+        }
+#endif
         if (step == "seed") {
             cast(caster, build);
             cast(companion, build);
