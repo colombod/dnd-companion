@@ -1,8 +1,22 @@
 #include "../firmware/Companion/dice_gestures.h"
+#include "../firmware/Companion/pool_layout.h"
 #include <cassert>
 #include <iostream>
 
 int main() {
+    const uint8_t empty[7]{}, mixed[]{0,3,1,0,0,0,0}, eight[]{1,2,1,1,1,1,1}, many[]{1,94,1,1,1,1,1};
+    assert(rollanim::PoolLayout(empty).count==0);
+    for(const auto *pool:{mixed,eight,many}){
+        rollanim::PoolLayout layout(pool);
+        assert(layout.count==(pool==mixed?4:pool==eight?8:7));
+        uint8_t shown[7]{};
+        for(int i=0;i<layout.count;++i){
+            const auto &tile=layout.tiles[i];shown[tile.type]+=tile.quantity;
+            assert(tile.x>=80 && tile.x<=280 && tile.y>=142 && tile.y<=213);
+            for(int j=0;j<i;++j)assert(tile.x!=layout.tiles[j].x || tile.y!=layout.tiles[j].y);
+        }
+        for(int type=0;type<7;++type)assert(shown[type]==pool[type]);
+    }
     play::DieHold hold;
     hold.begin(1, 0);
     for (unsigned now = 0; now <= 1600; now++)

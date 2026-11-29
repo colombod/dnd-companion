@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.9
+## What’s new in 0.1.10
 
-Configure Wi-Fi, character links, profile icons and cropped artwork from your computer over USB or your phone through the two setup codes. The dial looks for the strongest saved network after startup or a lost connection. Tap the top status arc to switch Wi-Fi on or off and see the measured supply voltage.
+The dice tray opens empty. Tap dice around the rim, then spin to see the chosen dice tumble together. Tap the center of an empty tray to recall that character’s last rolled pool. On a computer, USB setup now gives you the same character, artwork and Wi-Fi controls as phone setup.
 
 ## What works today
 

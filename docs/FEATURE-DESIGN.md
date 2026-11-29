@@ -142,7 +142,7 @@ separate, unverified integration, not part of the initial refresh promise.
   ring in either direction. Offer a touch Roll control. A roll settles once.
   Residual encoder movement leaves the result visible. Wheel speed affects
   neither the random draw nor its odds.
-- Open **Dice tray** by tapping the character portrait or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. A numbered d20 tumbles in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe vertically for more faces. Tap the total to edit. Each character keeps their last rolled tray. Pinned formulas and a flat tray bonus are planned.
+- Open **Dice tray** by tapping **Dice** on the character sheet or the center die on Checks or Saves. Seven die shapes follow the upper arc. Tap to add, hold to remove one every 0.5 seconds, or switch to Remove and tap. Tap the center or spin once. The selected dice tumble together in the direction and at a speed set by the ring, and the result shows the total and each face. Swipe vertically for more faces. Tap the total to edit. The tray opens empty. Tap the center to recall the character’s last rolled mix. Pinned formulas and a flat tray bonus are planned.
 
 - Saves presents all six abilities on one face. Checks presents the eighteen
   named skills in three groups of six, followed by the six plain abilities. Tap

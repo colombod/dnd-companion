@@ -10,6 +10,7 @@ import sys
 import zipfile
 import firmware_release as release
 from spin_art import lvgl_frames
+from pool_art import lvgl_pool_frames
 from locale_assets import prepare_languages, with_accents
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,6 +104,7 @@ def prepare(config, clean):
     write(SKETCH / "seed.h", seed.read_bytes() if not clean and seed.exists() else "#pragma once\n")
     write(SKETCH / "dice_tiles.inc",dice_tiles())
     write(SKETCH / "spin_frames.inc",",\n".join(lvgl_frames()))
+    write(SKETCH / "pool_frames.inc",lvgl_pool_frames())
     dice = (ROOT / "docs/screens/art/dice.jpg").read_bytes()
     write(SKETCH / "dice_face.inc", ",".join(map(str,dice)))
     write(SKETCH / "spell_face.inc", ",".join(map(str,(ROOT/"docs/screens/art/spell.jpg").read_bytes())))

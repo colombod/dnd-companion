@@ -32,7 +32,7 @@ The Forge, Health, Effects, Pack and Turn illustrations are Mac renders of the d
 
 | Open Health | Make a mixed roll |
 | --- | --- |
-| ![Health screen with current and maximum HP, Damage and Heal](screens/guide/health-awake.png) | ![Round dice tray with die types at the rim and the pool in the center](screens/guide/pool.png) |
+| ![Health screen with current and maximum HP, Damage and Heal](screens/guide/health-awake.png) | ![Empty dice tray with seven die sizes around the rim](screens/guide/dice-empty.png) |
 | Swipe up **from the sheet** to get here. Tap **Damage** or **Heal**, turn to set the amount, then confirm. This illustration is a firmware render. | Tap a rim die to add it. Hold the same die to remove one every half-second. Lift or slide off to stop. Spin the ring or tap the center to throw the pool. |
 
 ### During play
@@ -220,19 +220,21 @@ The dial allows each effect once per roll. Apply each qualifying die before sett
 
 ## Build a dice pool
 
-Tap **Dice** on any page of the character sheet, or tap the central **Dice tray** die on a check or save selector. All seven sizes are on one face. To build **3d6 + 1d8**, tap d6 three times and d8 once. The badges and center formula update as you touch.
+Tap **Dice** on your character sheet, or the central die on a check or save selector. Each visit starts with an empty tray. If this character has rolled a pool before, tap **Tap for last pool** to bring it back.
 
-- **Tap** adds one of that die in Add mode.
-- **Hold** removes one at 0.5 seconds and one every 0.5 seconds while you stay on the same die. Each removal gives a short pulse. Lift or slide off to stop. At zero, the pulse stops and releasing leaves the count at zero.
-- **− Remove** makes quick taps subtract one. Tap **+ Add** to resume adding.
-- **Tap the center or spin** to roll the whole pool once. Every throw animates a numbered d20. A faster spin turns the d20 faster and a little longer. Direction follows the ring. The selected dice determine the result. Tap the result total to edit, or swipe vertically through groups of six individual faces.
-
-The tray holds up to 100 dice. Each character remembers their last **rolled** mix across restarts.
-
-| Build the pool | Spin once and read every die |
+| Start empty | Choose your dice |
 | --- | --- |
-| ![Seven touchable dice circling a pool of one d4, one d10 and one d100](screens/guide/pool.png) | ![Pool total 85, with d4 showing 1, d10 showing 8 and d100 showing 76](screens/guide/pool-total.png) |
-| Tap **d4**, **d10** and **d100** once each. If you add an extra, hold that die for half a second to remove one. | **1 + 8 + 76 = 85.** Tap **85** to take the same pool back into the tray and edit it. |
+| ![Empty tray on the Waveshare dial with seven dice around the rim and Tap for last pool in the center](screens/guide/dice-empty.png) | ![Three-count badge on d6 and one-count badge on d8, with 3d6 + 1d8 in the center](screens/guide/dice-selected.png) |
+| The rim shows the seven die sizes you can tap. | For **3d6 + 1d8**, tap **d6** three times and **d8** once. |
+
+To remove one, hold that die for half a second. Keep holding to remove one every half second. Lift when you feel the last pulse you want. You can also tap **− Remove** and tap individual dice, then tap **+ Add** to resume adding.
+
+| Spin the ring | Read the result |
+| --- | --- |
+| ![Physical dial during a roll, showing three green six-sided dice and one blue eight-sided die](screens/guide/dice-rolling.png) | ![Dial showing a total of 21 with individual results d6 5, d6 6, d6 2 and d8 8](screens/guide/dice-result.png) |
+| A faster spin makes the dice turn faster and longer. Tapping the center also rolls. | This roll gave **5 + 6 + 2 + 8 = 21**. Tap the total to edit the same pool. |
+
+The dial shows up to eight tumbling dice individually. For larger pools, it shows one die of each selected type with a quantity badge. Every die counts toward the total, up to 100 dice. Percentile dice show tens and units. Swipe vertically on the result to read groups of six faces.
 
 ## Look up spells and actions
 
