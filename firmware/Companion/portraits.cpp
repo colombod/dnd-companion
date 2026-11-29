@@ -206,6 +206,11 @@ const lv_img_dsc_t *bootBackdrop(){
 
 namespace sessionfiles {
 static String path(uint32_t id,bool bank){return String("/s")+id+(bank?"b.bin":"a.bin");}
+size_t size(uint32_t id,bool bank){
+    if(!mount())return 0;
+    auto file=FFat.open(path(id,bank),"r");
+    return file ? file.size() : 0;
+}
 bool read(uint32_t id,bool bank,void *record,size_t bytes){
     if(!mount())return false;
     auto file=FFat.open(path(id,bank),"r");

@@ -35,6 +35,10 @@ public:
 namespace sessionfiles {
 inline std::map<std::pair<uint32_t,bool>,std::vector<uint8_t>> files;
 inline bool failWrite=false,corruptWrite=false;
+inline size_t size(uint32_t id,bool bank){
+    auto it=files.find({id,bank});
+    return it==files.end()?0:it->second.size();
+}
 inline bool read(uint32_t id,bool bank,void *out,size_t bytes){
     auto it=files.find({id,bank});
     if(it==files.end() || it->second.size()!=bytes)return false;

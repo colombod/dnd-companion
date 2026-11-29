@@ -2,6 +2,8 @@
 
 **0.1.11 is the launch release.** Current installation, the one-way USB migration and full-device recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
 
+For saved-data changes, use the [character format and compatibility tests](CHARACTER-FORMAT.md).
+
 ## Check the USB connection
 
 Open **Check USB** in the player guide using desktop Chrome or Edge. Plug a data cable into the dial, choose **Check my dial** and, if the browser asks, select **USB JTAG/serial debug unit** (Espressif USB Serial/JTAG) and **Connect**. On this Waveshare, the dial-end plug routes one way to the main ESP32-S3 and the other way to the second ESP32. [Waveshare USB routing](https://www.waveshare.com/esp32-s3-knob-touch-lcd-1.8.htm)

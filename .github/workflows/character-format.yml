@@ -1,0 +1,39 @@
+name: Character save compatibility
+on:
+  pull_request:
+    paths:
+      - 'firmware/Companion/**'
+      - 'tools/check_character_format.cpp'
+      - 'tools/check_restore_pair.py'
+      - 'tools/test_support/**'
+      - '.github/workflows/character-format.yml'
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the pinned ArduinoJson headers
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ArduinoJson.zip" https://downloads.arduino.cc/libraries/github.com/bblanchon/ArduinoJson-7.4.2.zip
+          echo "5848dbc2a2eca7eb469710f64106195e90e6788a2365859f88c491214a108230  $RUNNER_TEMP/ArduinoJson.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/ArduinoJson.zip" -d "$RUNNER_TEMP/headers"
+      - name: Test profile edits, refresh, session banks and Undo
+        run: |
+          c++ -std=c++17 -Itools/test_support -I"$RUNNER_TEMP/headers/ArduinoJson-7.4.2/src" \
+            -fsanitize=address,undefined -fno-sanitize-recover=all tools/check_character_format.cpp \
+            firmware/Companion/library.cpp firmware/Companion/session_store.cpp -o "$RUNNER_TEMP/character-format"
+          "$RUNNER_TEMP/character-format"
+      - name: Read and write across firmware revisions
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 tools/check_restore_pair.py v0.1.11 HEAD
+          if [ "$(git rev-parse v0.1.11^{commit})" != "$BASE_SHA" ]; then
+            python3 tools/check_restore_pair.py "$BASE_SHA" HEAD
+          fi
+          python3 tools/check_restore_pair.py HEAD HEAD

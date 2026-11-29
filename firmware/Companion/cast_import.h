@@ -3,7 +3,13 @@
 #include "session_rules.h"
 #include "pack_import.h"
 namespace casting {
+// Keep schema 8 for additive keys. Increment the importer revision when a
+// new feature needs to rebuild an otherwise current cache from Beyond.
 constexpr unsigned version=8;
+constexpr uint8_t importRevision=0;
+constexpr bool newerBook(unsigned schema,unsigned revision) {
+    return schema>version || (schema==version && revision>importRevision);
+}
 inline bool playable(unsigned schema){
     return schema>=3 && schema<=version;
 }
@@ -99,6 +105,7 @@ inline void resources(JsonObjectConst d,JsonDocument &book){
     auto cap=book["limits"].to<JsonArray>(); auto spent=book["spent"].to<JsonArray>();
     for(int i=0;i<18;i++){cap.add(b.limit[i]);spent.add(b.spent[i]);}
     book["schema"]=version;
+    if constexpr(importRevision!=0)book["revision"]=importRevision;
 }
 inline session::Build build(JsonDocument &book){
     session::Build b;
