@@ -32,7 +32,7 @@ The job enumerates published stable firmware releases in the source repository, 
 
 ### Publish a correction to installation instructions
 
-Use an annotated correction tag and pin its full ref in `INSTALL_REVISIONS` or `PLAY_REVISIONS` before dispatching Pages. The firmware tag stays fixed. The public guide index begins at v0.1.10. Earlier development releases stay outside the player guide.
+Use an annotated correction tag and pin its full ref in `INSTALL_REVISIONS` or `PLAY_REVISIONS` before dispatching Pages. The firmware tag stays fixed. The public guide index begins at v0.1.11. Earlier development releases stay outside the player guide.
 
 ## Build the first-install kit
 

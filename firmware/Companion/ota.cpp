@@ -64,6 +64,8 @@ static void loadReceipt() {
         prefs.getBytes("previous", &r, sizeof(r)) != sizeof(r)) return;
     unsigned parts[3];
     if (r.version[sizeof(r.version)-1] || !parseVersion(r.version, parts)) return;
+    // Pre-launch firmware cannot read martial session records.
+    if (parts[0] == 0 && (parts[1] < 1 || (parts[1] == 1 && parts[2] < 11))) return;
     prior = r;
     const auto *slot = restoreSlot();
     uint8_t hash[32];

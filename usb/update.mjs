@@ -1,21 +1,13 @@
-// This pair has a verified rollback-capable bootloader and an unchanged save format.
+// The launch migration writes only the inactive app slot and its OTA selector.
 export const release = Object.freeze({
-  version: "0.1.4", buildId: "ccc889911", size: 2369344,
-  md5: "68ea1c2ffbc990a0e212518fe7437191",
-  sha256: "08bbb9b88ae7c3328d212b3bdc16a4c6153defb945cc97b3387f9a857bc44dcc",
-});
-const release015 = Object.freeze({
-  version: "0.1.5", buildId: "95a184a82", size: 2369344, md5: "be681b5b3a2673cabbafe17f15a9be6d",
-  sha256: "7c7d387c30f4f97753b836a22d9ca3e30af01b1a9d7bc7c49ffd2cc1cf182879",
-});
-const release016 = Object.freeze({
-  version: "0.1.6", buildId: "dcf978eee", size: 2369344, md5: "a2b57f2910732441df6ad402b43018a2",
-  sha256: "d32437730e92bad4e3a776b7d2268885277e1d00bd7654b1ac178e3e42bd4059",
+  "version": "0.1.11",
+  "buildId": "fe8370202",
+  "size": 2674128,
+  "md5": "05ab167b7823ecb097cbcadc42431f6d",
+  "sha256": "79ea75a293007157b1c9b7bf5c5f274e7684d8b0ccf6fc77a65a7a3dbb53aadb"
 });
 const routes = [
-  { source: { version: "0.1.3", buildId: "1a8dc714d", size: 2365792, md5: "9ec6d6553f775838fcc5a9e3be1a92e3" }, channel: "dev", target: release },
-  { source: release, channel: "release", target: release015 },
-  { source: release015, channel: "release", target: release016 },
+  { source: {"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"}, channel: "release", target: release },
 ];
 const appAddress = [0x10000, 0x310000];
 const selectorAddress = [0xe000, 0xf000];

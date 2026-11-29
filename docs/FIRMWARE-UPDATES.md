@@ -1,6 +1,6 @@
 # Firmware update engineering and qualification
 
-**0.1.10 is the first player release.** Use the [current installation and recovery guide](INSTALL.md) for first install, Wi-Fi updates and Previous firmware. The records below describe development builds and the tests used to qualify the updater. Historical version numbers identify test inputs.
+**0.1.11 is the launch release.** Current installation, the one-way USB migration and full-device recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
 
 ## Check the USB connection
 
@@ -30,16 +30,6 @@ flowchart TD
     restart --> board["Check ESP32-S3, 16 MiB and exact model marking"]
 ```
 
-## One-time USB update to 0.1.4
-
-1. Open **Check USB** and confirm the cable orientation. This update requires the 0.1.3 development build with ID `1a8dc714d` on the matching 16 MiB board. A previously paired dial can open directly.
-2. Under **One-time USB update**, choose the qualified 0.1.4 app file, `waveshare-esp32-s3-knob-touch-lcd-1.8.bin`. The same verified image is available as [usb-bridge-0.1.4.bin](https://github.com/colombod/dnd-companion-firmware/releases/download/v0.1.5/usb-bridge-0.1.4.bin). The checker verifies the full SHA-256 and previews build `ccc889911`.
-3. Choose **Install 0.1.4**. Keep the cable connected. The installer checks the running app, bootloader, partition map and both boot records. It writes and verifies the other application slot before selecting it for first boot.
-4. Wait for **USB update verified**. Tap the dial’s top status arc, open **Firmware**, and match the two build IDs. Open each saved character and check that the dial reconnects to Wi-Fi.
-
-![Browser preview of the one-time USB update showing the file chooser, verified target build and separate Install control](screens/guide/usb-update.png)
-
-A failed initial boot can fall back to the original app. The player-facing **Previous firmware** control requires a restore record created by a compatible Wi-Fi installation. For a return to the pre-USB build after a successful boot, retain the private USB recovery copy. Future Wi-Fi updates are opt-in under **Firmware → Check now**.
 
 ## Choosing an installation method
 

@@ -1,3 +1,4 @@
+import {factoryRelease, verifyLatest} from "./factory.mjs";
 import {factoryControls} from "./factory-ui.mjs";
 import { readCompanion, pulseCompanion, withProcessor } from "./probe.mjs";
 import { ESPLoader, Transport } from "./esptool.js";
@@ -10,7 +11,6 @@ const message = document.querySelector("#message");
 const flip = document.querySelector("#flip");
 const bothWays = document.querySelector("#both-ways");
 const update = document.querySelector("#update");
-const fileInput = document.querySelector("#image");
 const preview = document.querySelector("#preview");
 const confirm = document.querySelector("#install");
 const filter = { usbVendorId: 0x303a, usbProductId: 0x1001 };
@@ -18,15 +18,12 @@ let port;
 const locate=document.querySelector("#locate"), setupLink=document.querySelector("#setup-link");
 const withRom=(selected,action)=>withProcessor(selected,{ESPLoader,Transport},action);
 const factory=factoryControls({show,withRom,choose:connect,connectedPorts:()=>navigator.serial.getPorts()});
-let image;
 let route;
 
 function clearUpdate() {
   update.hidden = true;
   confirm.hidden = true;
-  image = null;
   route = null;
-  fileInput.value = "";
   preview.textContent = "";
 }
 
@@ -99,7 +96,8 @@ connect.addEventListener("click", async () => {
       update.hidden = !route;
       if (route) {
         const version = route.target.version;
-        document.querySelector('label[for="image"]').textContent = `Choose the ${version} app-only firmware (.bin)`;
+        preview.textContent = `Update to ${version} · Build ${route.target.buildId}. Characters and Wi-Fi stay on this dial. Earlier firmware cannot read new combat saves.`;
+        confirm.hidden = false;
         confirm.textContent = `Install ${version}`;
       }
     } else {
@@ -127,30 +125,9 @@ locate.onclick=async()=>{
   finally{locate.disabled=connect.disabled=false;}
 };
 
-fileInput.addEventListener("change", async () => {
-  const file = fileInput.files[0];
-  image = null;
-  confirm.hidden = true;
-  preview.textContent = "";
-  if (!file || !route) return;
-  const target = route.target;
-  try {
-    if (file.size !== target.size) throw Error(`Choose the ${target.version} app-only firmware file.`);
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    await verifyImage(bytes, target);
-    if (fileInput.files[0] !== file || route?.target !== target) return;
-    image = bytes;
-    preview.textContent = `Ready to install ${target.version} · Build ID ${target.buildId}. Keep the cable connected through the restart.`;
-    confirm.hidden = false;
-  } catch (error) {
-    if (fileInput.files[0] === file) preview.textContent = error.message;
-  }
-});
-
 confirm.addEventListener("click", async () => {
-  if (!image || !port || connect.disabled) return;
+  if (!route || !port || connect.disabled) return;
   const selected = port;
-  const bytes = image;
   const selectedRoute = route;
   port = null;
   clearUpdate();
@@ -159,6 +136,14 @@ confirm.addEventListener("click", async () => {
   const progress = detail => show("Updating over USB", detail);
   try {
     progress("Checking the installed build and flash layout…");
+    const published = await factoryRelease();
+    if (published.sha256 !== selectedRoute.target.sha256 || published.version !== selectedRoute.target.version)
+      throw Error("The release changed. Reload the installer.");
+    await verifyLatest(published);
+    const response = await fetch("./firmware/app.bin", {cache:"no-store"});
+    if (!response.ok) throw Error("Could not download the firmware.");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    await verifyImage(bytes, selectedRoute.target);
     const source = await readCompanion(selected);
     if (!selectedRoute || updateRoute(source) !== selectedRoute) throw Error("Recheck the dial’s running firmware before installing.");
     const slot = await withProcessor(selected, { ESPLoader, Transport }, loader => install(loader, source, bytes, progress));

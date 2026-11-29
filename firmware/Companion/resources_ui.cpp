@@ -9,7 +9,7 @@
 namespace resources {
 namespace {
 enum class Stage { Menu,Preview,Receipt };
-Stage stage;bool rest,restore;uint32_t character;
+Stage stage;bool rest,restore,meditated;uint32_t character;
 int candidates[30],count,index,metaLevel,metaCost;
 session::Op op;
 String message;
@@ -29,6 +29,7 @@ const char *name(session::Op op){
     case session::Op::PointsToSlot:return ui::tr("Points to slot");
     case session::Op::ShortRest:return ui::tr("Short rest");
     case session::Op::LongRest:return ui::tr("Long rest");
+    case session::Op::Strike:return ui::tr("Attack");
     case session::Op::Cast:return ui::tr("Cast");
     case session::Op::Stock:case session::Op::ItemUse:return ui::tr("Pack");
     case session::Op::Coin:return ui::tr("Purse");
@@ -49,7 +50,7 @@ const char *name(session::Op op){
     }
 }
 void preview(JsonDocument &book,session::Op next){
-    stage=Stage::Preview;op=next;index=count=0;restore=false;metaLevel=metaCost=1;message="";
+    stage=Stage::Preview;op=next;index=count=0;restore=false;meditated=false;metaLevel=metaCost=1;message="";
     auto b=casting::build(book);auto s=session::read(character,b);
     if(op==session::Op::SlotToPoints){
         for(int p=0;p<18;p++)if(session::remaining(b,s,p))candidates[count++]=p;
@@ -59,7 +60,7 @@ void preview(JsonDocument &book,session::Op next){
         for(unsigned i=0;i<book["metamagic"].size() && i<30;i++)candidates[count++]=i;
     }else candidates[count++]=-1;
 }
-session::Change change(){return {op,count?candidates[index]:-1,op==session::Op::Metamagic?metaCost:0,restore};}
+session::Change change(){session::Change c{op,count?candidates[index]:-1,op==session::Op::Metamagic?metaCost:0,restore};c.meditated=meditated;return c;}
 }
 void open(uint32_t id,bool resting){character=id;rest=resting;stage=Stage::Menu;message="";}
 uint32_t owner(){return character;}
@@ -108,6 +109,9 @@ void draw(const Sheet &sheet,const String &notice){
             if(op==session::Op::LongRest && s.hp.maximum)recovery=String("HP  ")+s.hp.current+" > "+trial.hp.current;
             if(expiring.length()){if(recovery.length())recovery+="   •   ";recovery+=expiring+ui::tr(" ends");}
             if(s.temp && !trial.temp){if(recovery.length())recovery+="   •   ";recovery+=ui::tr("Temporary HP   ")+String(s.temp)+ui::tr(" to 0");}
+            if(b.martial.monk>=2 && !b.martial.monk2024 && s.combat.focusUsed){
+                recovery=ui::tr(meditated?"Meditated 30 min":"Meditated 30 min?");
+            }
             if(recovery.length())dial::text(recovery,199,266,&lv_font_montserrat_14,teal,true);
             if(op==session::Op::ShortRest && b.modern && b.sorcerer>=5 && !s.restored && s.spUsed)
                 label(restore?ui::tr("Restoration on"):ui::tr("Use Sorcerous Restoration?"),215,250,&lv_font_montserrat_14,teal);
@@ -164,6 +168,7 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     }else if(stage==Stage::Preview){
         if(!rest && y>=120 && y<=171 && count)turn(x<180?-1:1);
         else if(op==session::Op::Metamagic && y>=172 && y<=210)metaLevel=std::clamp(metaLevel+(x<180?-1:1),1,9);
+        else if(rest && b.martial.monk>=2 && !b.martial.monk2024 && y>=179 && y<=208)meditated=!meditated;
         else if(op==session::Op::ShortRest && y>=199 && y<=229)restore=!restore;
         else if(count && y>=228 && y<=274){
             if(op==session::Op::Metamagic)metaCost=session::metamagicCost(book["metamagic"][candidates[index]]|"",b.modern,metaLevel);

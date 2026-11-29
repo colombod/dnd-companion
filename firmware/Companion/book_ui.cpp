@@ -1,5 +1,6 @@
 #include "ui_language.h"
 #include "book_ui.h"
+#include "martial_ui.h"
 #include "round_controls.h"
 #include "defense_ui.h"
 #include "portraits.h"
@@ -250,6 +251,7 @@ void describeEntry(const Sheet &s,JsonObjectConst r){
     }
 
     if(r["effects"].size())damage=casting::effect(r,s.rolls,effectIndex,slot,critical && attack.valid());
+    if(r["fixedDamage"].is<int>())line(String(r["fixedDamage"].as<int>())+" "+(r["type"]|""));
     if(r["die"].is<const char *>()){
         damage=moves::readDice(twoHand && r["twoHand"].is<const char *>()?r["twoHand"]:r["die"]);
         if(r["weapon"]==true){
@@ -286,7 +288,7 @@ void load(const Sheet &sheet){
 }
 }
 void open(const Sheet &sheet,bool actionList){
-    defenseEntry=-1;pendingBond=0;
+    martialui::reset();defenseEntry=-1;pendingBond=0;
     character=sheet.id;actions=actionList;page=selected=detailPage=effectIndex=0;detail=false;slot=1;cast=Cast::None;critical=false;
     // The library may have removed and re-added an identical cached sheet.
     if(actionList && available && loadedId==sheet.id && loadedHash==sheet.bookHash)
@@ -298,6 +300,7 @@ JsonDocument &currentBook(const Sheet &s){load(s);return book;}
 void draw(const Sheet &sheet,const String &status){
     load(sheet);
     auto art=bookBackdrop();if(art){auto *im=lv_img_create(lv_scr_act());lv_img_set_src(im,art);lv_obj_set_pos(im,0,0);}
+    if(martialui::active()){martialui::draw(book);return;}
     bool defenses=actions && detail && entries()[selected]["defense"]==true;
     arcText(pendingBond?ui::tr("Weapon bond"):defenses?ui::tr("Defenses"):actions?ui::tr("Actions"):cast==Cast::Cost?ui::tr("Cast preview"):ui::tr("Spellbook"),ArcLabel::PlayTitle,gold);
     if(!available){
@@ -392,7 +395,7 @@ void draw(const Sheet &sheet,const String &status){
         for(int j=0;j<4 && detailPage*4+j<lineCount;j++)
             text(detailLines[detailPage*4+j],154+j*23,266,&lv_font_montserrat_14,ivory,true);
         if(!actions || attack.valid() || damage.valid()){
-            String left=!actions?ui::tr("Cast..."):attack.valid()?ui::tr("Roll attack"):"";
+            String left=!actions?ui::tr(book["martial"]["paladin2024"]==true && row["name"]=="Divine Smite"?"Choose weapon":"Cast..."):attack.valid()?ui::tr("Roll attack"):"";
             auto chip=[&](String title,int cx){
                 if(!title.length())return;
                 auto *b=lv_obj_create(lv_scr_act());lv_obj_remove_style_all(b);
@@ -409,6 +412,7 @@ void draw(const Sheet &sheet,const String &status){
     returnArc(pendingBond?ui::tr("Back to weapon"):defenseEntry>=0?ui::tr("Equipment"):defenses && !defenseui::overview()?ui::tr("Back to defenses"):cast!=Cast::None?ui::tr("Back to spell"):detail?(actions?ui::tr("Back to actions"):ui::tr("Back to spells")):ui::tr("Back to sheet"));
 }
 bool turn(int steps){
+    if(martialui::active())return martialui::turn(book,steps);
     if(!available || !steps || pendingBond)return false;
     if(detail && entries()[selected]["defense"]==true)return defenseui::turn(steps);
     if(cast==Cast::Cost){
@@ -429,6 +433,7 @@ bool turn(int steps){
     return true;
 }
 Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
+    if(martialui::active())return martialui::touch(book,x,y,dx,dy);
     if((dx>=42 && abs(dx)>abs(dy)) || (abs(dx)<=18 && abs(dy)<=18 && dial::inReturn(x,y))){
         if(pendingBond){pendingBond=0;return Event::Paint;}
         if(!detail)return Event::Back;
@@ -471,7 +476,11 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     if(!detail && (actions?book["schema"]!=casting::version:!casting::playable(book["schema"]|0u)) && y>=44 && y<76)return Event::Refresh;
     if(!detail && y>=75 && y<253){
         int i=page*3+(y-75)/66;
-        if(i<int(entries().size())){selected=i;detail=true;geniusSpentHere=false;castMessage="";twoHand=false;defenseui::open();detailPage=effectIndex=0;slot=std::max(1,entries()[i]["lv"]|0);critical=false;return Event::Paint;}
+        if(i<int(entries().size())){
+            if(actions && book["martial"]["monk"].as<int>() && entries()[i]["name"]=="Flurry of Blows"){
+                for(unsigned n=0;n<entries().size();++n)if(entries()[n]["unarmed"]==true){i=n;break;}
+            }
+            selected=i;detail=true;geniusSpentHere=false;castMessage="";twoHand=false;defenseui::open();detailPage=effectIndex=0;slot=std::max(1,entries()[i]["lv"]|0);critical=false;return Event::Paint;}
     }
     if(cast==Cast::Cost){
         if(!choiceCount)return Event::None;
@@ -536,9 +545,15 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
         auto row=entries()[selected].as<JsonObjectConst>();
         describeEntry(sheet,row);
         if(x>=62 && x<=176 && !actions){
+            if(book["martial"]["paladin2024"]==true && row["name"]=="Divine Smite"){
+                open(sheet,true);return Event::Paint;
+            }
             costChoices(row);cast=Cast::Cost;return Event::Paint;
         }
         if(x>=62 && x<=176 && attack.valid()){
+            if(row["weapon"]==true && book["martial"].is<JsonObjectConst>() && (damage.valid() || row["fixedDamage"].is<int>())){
+                martialui::open(character,row,attack,damage);return Event::Paint;
+            }
             const char *kind=row["weapon"]==true?ui::tr("Weapon attack"):ui::tr("Base attack");
             play::openMove(character,row["name"]|"",kind,attack);return Event::Roll;
         }
@@ -550,6 +565,7 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     return Event::None;
 }
 void describe(){
+    if(martialui::active())martialui::describe(book);
     const char *name=available && entries().size()?entries()[detail?selected:page*3]["name"]|"": "";
     Serial.printf("BOOK id=%u available=%d actions=%d entries=%u page=%d detail=%d slot=%d name=%s\n",character,available,actions,unsigned(entries().size()),page,detail,slot,name);
     if(actions && book["gear"].is<JsonObject>()){
