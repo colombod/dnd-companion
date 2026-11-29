@@ -13,3 +13,4 @@
 *.nvs
 *.bin
 __pycache__/
+*.dialdata

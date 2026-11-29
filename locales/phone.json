@@ -1,4 +1,5 @@
 {
+  "Inventory edits stay on the dial. Applying a sheet update can remove items and their local changes.": {"it": "Le modifiche all’inventario restano sul dispositivo. Applicare un aggiornamento della scheda può rimuovere oggetti e modifiche locali.", "es": "Los cambios del inventario se guardan en el dispositivo. Aplicar una actualización de la ficha puede eliminar objetos y sus cambios locales."},
   "Working…": {"it": "Attendi…", "es": "Un momento…"},
   "Save network": {"it": "Salva rete", "es": "Guardar red"},
   "Forget network": {"it": "Dimentica rete", "es": "Olvidar red"},

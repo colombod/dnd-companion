@@ -103,7 +103,7 @@ def build_site(output, release=None):
         for member, filename in [("bundle.js", "esptool.js"), ("LICENSE", "esptool-LICENSE")]:
             with archive.extractfile("package/" + member) as source:
                 (output / filename).write_bytes(source.read())
-    for name in ["index.html", "setup.html", "setup.mjs", "setup-port.mjs", "settings-api.mjs", "factory.mjs", "factory-ui.mjs", "probe.mjs", "site.mjs", "update.mjs", "style.css", "dial-end.svg"]:
+    for name in ["index.html", "setup.html", "setup.mjs", "setup-port.mjs", "settings-api.mjs", "factory.mjs", "factory-ui.mjs", "player-data.mjs", "player-data-ui.mjs", "probe.mjs", "site.mjs", "update.mjs", "style.css", "dial-end.svg"]:
         shutil.copyfile(ROOT / "usb" / name, output / name)
     for source in ["guide-hero.webp", "fonts/instrument-serif.woff2", "fonts/instrument-serif-italic.woff2", "fonts/OFL-InstrumentSerif.txt"]:
         shutil.copyfile(ROOT / "guide" / source, output / Path(source).name)

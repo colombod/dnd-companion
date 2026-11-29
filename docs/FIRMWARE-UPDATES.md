@@ -4,6 +4,16 @@
 
 For saved-data changes, use the [character format and compatibility tests](CHARACTER-FORMAT.md).
 
+## Player-data migrations for breaking releases
+
+The default desktop USB installer exports player data before enabling a breaking update. It verifies the exact installed build, partition map, boot state and physical device, and compares the current settings and character files with the verified export before writing. Full-device factory recovery is a separate operation.
+
+Archive format 1 encrypts a versioned manifest and two fixed-size data regions with AES-256-GCM. PBKDF2-SHA-256 derives the key from the player’s password, a random salt and 600,000 iterations. Region addresses come from the installer. The filesystem is restored before the settings pointers. A failed restore can be retried from its verified file after reconnecting in recovery mode. Repeating it skips blocks whose contents already match. The current utility is specific to the same physical dial and certified storage layout.
+
+For every new breaking release, add the exporting build and the exact forward edge in `usb/player-data.mjs`. Supply a converter when on-flash layouts or save semantics differ, or qualify the destination firmware’s migration of the source records. The launch edge uses the 0.1.11 v6 session reader. The browser rejects an unlisted edge before touching data. Version the archive when its representation changes and retain a reader for customers’ existing exports.
+
+Exercise source export, wrong-dial refusal, wrong password or damaged file, interrupted replacement, destination import, normal play and Undo with two characters, plus a repeat restore. Check artwork, inventory, saved Wi-Fi and the running build on the reference dial before offering a new route. The Pages workflow checks that the default USB kit supports a data export and import. [Customer instructions](INSTALL.md#export-or-import-player-data)
+
 ## Check the USB connection
 
 Open **Check USB** in the player guide using desktop Chrome or Edge. Plug a data cable into the dial, choose **Check my dial** and, if the browser asks, select **USB JTAG/serial debug unit** (Espressif USB Serial/JTAG) and **Connect**. On this Waveshare, the dial-end plug routes one way to the main ESP32-S3 and the other way to the second ESP32. [Waveshare USB routing](https://www.waveshare.com/esp32-s3-knob-touch-lcd-1.8.htm)
@@ -194,3 +204,9 @@ gh release create "v$version" "$dist/companion.json" "$dist/waveshare-esp32-s3-k
 Supply your own release notes file. Leave the release in draft until the physical upgrade, interruption, restore and saved-data checks pass on its supported upgrade paths. The dial uses HTTPS with certificate validation for both requests. The checked manifest identifies the exact binary installed after review. Release authenticity relies on the HTTPS publisher and its account. The SHA-256 checks transfer integrity.
 
 For another HTTPS host, build the initial USB image **and every subsequent OTA image** with `--feed-url https://your-host.example/dial/companion.json`. For release packaging also supply `--image-url https://your-host.example/dial/v1.2.3/waveshare-esp32-s3-knob-touch-lcd-1.8.bin` and the release note. Upload the versioned image first and replace the feed manifest last. Hosts must allow a signed-out GET and supply a certificate trusted by the device. The Wi-Fi setup needs network time for certificate validation. [GitHub release asset access](https://docs.github.com/en/rest/releases/assets#get-a-release-asset)
+
+### Player-data utility qualification
+
+Desktop Chrome exported two characters from the reference dial on the official 0.1.10 firmware. Both exported data regions matched an independent full-device backup. Changing a background and the picker appearance exercised the filesystem and settings. After importing the original file, both characters reopened, the saved Wi-Fi reconnected, and an independent read-only verification matched all 16 MiB of flash to the original backup.
+
+A simulated USB dial exercised the 0.1.10 → 0.1.11 installer and player-data import. Tests also exercised wrong passwords, damaged archives, a different dial, unregistered builds, changed data since export, refusal of a reverse migration and retry after an interrupted restore. This qualification used the same installed firmware for the physical round trip.

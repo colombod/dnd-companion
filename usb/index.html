@@ -37,6 +37,25 @@
         <button id="retry-release" class="quiet" hidden>Check installer again</button>
         <button id="first-install" hidden>Install Companion @FACTORY_VERSION@</button>
       </div>
+      <section id="player-data" class="transfer" hidden aria-labelledby="data-title">
+        <h2 id="data-title">Player data</h2>
+        <p>Keep characters, inventory, saved rolls, artwork and Wi-Fi on your computer. This encrypted file restores to this dial.</p>
+        <fieldset id="data-controls"><legend class="sr-only">Player data transfer</legend>
+          <label for="data-password">Export file password</label>
+          <input id="data-password" type="password" minlength="8" autocomplete="off" spellcheck="false" aria-describedby="password-help">
+          <small id="password-help">Choose at least eight characters for a new file. Keep the password for import.</small>
+          <label for="data-repeat">Repeat password for export</label><input id="data-repeat" type="password" autocomplete="off" spellcheck="false">
+          <button id="data-export" type="button">Export player data</button>
+          <label id="data-saved" hidden>Verify your downloaded file<input id="data-verify-file" type="file" accept=".dialdata"></label>
+          <details id="data-restore"><summary>Import a saved export</summary>
+            <p>Enter the file’s password above. Save a current export before replacing this dial’s data.</p>
+            <label>Your export<input id="data-file" type="file" accept=".dialdata"></label>
+            <button class="quiet" id="data-preview" type="button">Preview import</button>
+            <p id="data-plan" role="status"></p><button id="data-import" type="button" hidden>Confirm replacement</button>
+          </details>
+        </fieldset>
+        <p id="data-message" role="status"></p><progress id="data-progress" max="1" aria-label="Player data transfer" hidden></progress>
+      </section>
       <div id="update" hidden>
         <p id="preview" role="status"></p><button id="install" hidden>Install update</button>
       </div>
@@ -48,6 +67,8 @@
       <p id="flip" hidden>If the list is empty, turn the plug over <strong>at the dial</strong>, then choose its port again.</p>
       <details id="both-ways"><summary>Cable &amp; browser help</summary>
         <p>Use desktop Chrome or Edge on macOS, Windows or Linux. Close any serial monitor that has the port open. The screen can stay black during backup and installation. Leave the dial powered until its build is confirmed.</p>
+        <p>If an import was interrupted and the dial cannot show its roster, reconnect it and identify the installed Companion in recovery mode.</p>
+        <button class="quiet" type="button" id="data-recover">Recover player data</button>
         <p>Supported board<br><strong>Waveshare ESP32-S3-Knob-Touch-LCD-1.8</strong></p>
         <p id="chip-info" hidden>Matched chip<br><code id="chip-id"></code></p>
         <a href="https://colombod.github.io/dnd-companion/guide/v@FACTORY_VERSION@/install.html#restore-a-usb-recovery-backup">USB recovery instructions</a>

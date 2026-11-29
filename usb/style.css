@@ -97,3 +97,12 @@ input::file-selector-button{border:0;border-radius:.2rem;background:#33484c;colo
 .dial-list button { justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; width:100%; min-height:3.15rem; font-variant-numeric:tabular-nums; }
 .dial-list strong { letter-spacing:.04em; }
 .dial-list small { color:var(--muted); font-weight:450; }
+.transfer{margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--rule)}
+.transfer fieldset{display:grid;gap:.7rem;min-width:0;margin:1rem 0 0;padding:0;border:0}
+.transfer label,.transfer small{display:block}.transfer small{color:var(--muted)}
+.transfer input{box-sizing:border-box;width:100%;padding:.65rem;color:inherit;background:#132127;border:1px solid var(--rule);border-radius:.35rem}
+.transfer input[type=file]{margin:.45rem 0}.transfer button{justify-self:start}
+.transfer details>p{margin-bottom:.8rem}.transfer summary{cursor:pointer}
+.transfer #data-plan:not(:empty){padding:.7rem 0}.transfer button:disabled{opacity:.55}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#player-data button:disabled:not([hidden]){display:inline-flex}

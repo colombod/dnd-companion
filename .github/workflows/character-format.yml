@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'firmware/Companion/**'
+      - 'usb/**'
+      - 'tools/check_usb_player_data.mjs'
+      - 'tools/check_usb_update.mjs'
+      - 'tools/build_usb_probe.py'
       - 'tools/check_character_format.cpp'
       - 'tools/check_restore_pair.py'
       - 'tools/test_support/**'
@@ -37,3 +41,16 @@ jobs:
             python3 tools/check_restore_pair.py "$BASE_SHA" HEAD
           fi
           python3 tools/check_restore_pair.py HEAD HEAD
+
+  player-transfer:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 tools/build_usb_probe.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node --test tools/check_usb*.mjs
+        env:
+          COMPANION_USB_SITE: .build/usb-site

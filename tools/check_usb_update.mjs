@@ -48,10 +48,12 @@ test("qualified artifact stages only after source checks and switches only after
   skip: !launchImage && "Run with the launch USB package to exercise the image",
 }, async () => {
   const bytes = new Uint8Array(await readFile(launchImage));
-  for (const fail of ["chip", "protected", "capacity", "bootloader", "partition map", "running firmware", "app write", "new firmware", null]) {
+  const mac="00:11:22:33:44:55";
+  const receipt={mac,version:source.version,buildId:source.buildId,parts:[{md5:"1".repeat(32)},{md5:"2".repeat(32)}]};
+  for (const fail of ["missing export","stale export","wrong dial","chip", "protected", "capacity", "bootloader", "partition map", "running firmware", "app write", "new firmware", null]) {
     const writes = [];
     const mock = {
-      chip: { CHIP_NAME: fail === "chip" ? "other" : "ESP32-S3" }, IS_STUB: false,
+      chip: { CHIP_NAME: fail === "chip" ? "other" : "ESP32-S3", readMac:async()=>fail==="wrong dial"?"66:55:44:33:22:11":mac }, IS_STUB: false,
       async getSecurityInfo() { return { flashCryptCnt: 0, parsedFlags: { SECURE_BOOT_EN: fail === "protected", SECURE_DOWNLOAD_ENABLE: false } }; },
       async flashSpiAttach() {}, async detectFlashSize() { return fail === "capacity" ? "8MB" : "16MB"; },
       async checkCommand(label, op, args) {
@@ -59,7 +61,7 @@ test("qualified artifact stages only after source checks and switches only after
         if (op === 0x0b) { assert.equal(new DataView(args.buffer).getUint32(4, true), 0x1000000); return 0; }
         if (op === 0x0e) return address === 0xe000 ? (writes.length === 2 ? plan.record : old) : valid;
         assert.equal(op, 0x13);
-        const md5 = { 0: "15bf2a1f056b4eabbc98313956c90ffd", 32768: "e26072f13a22f8f614b8e8b48bd41d7a",
+        const md5 = { [0x9000]:"1".repeat(32),[0x610000]:fail==="stale export"?"3".repeat(32):"2".repeat(32), 0: "15bf2a1f056b4eabbc98313956c90ffd", 32768: "e26072f13a22f8f614b8e8b48bd41d7a",
           3211264: "d4dd83f12cd9315591bfbae3e90f5d7e", 65536: release.md5 };
         return new TextEncoder().encode(label === "verify " + fail ? "0".repeat(32) : md5[address]);
       },
@@ -70,7 +72,7 @@ test("qualified artifact stages only after source checks and switches only after
         if (fail === "app write") throw Error("Disconnected");
       },
     };
-    const action = install(mock, source, bytes, () => {});
+    const action = install(mock, source, bytes, () => {}, fail==="missing export"?null:receipt);
     if (fail) await assert.rejects(action);
     else assert.equal(await action, "app0");
     assert.deepEqual(writes, !fail ? [0x10000, 0xe000] : ["app write", "new firmware"].includes(fail) ? [0x10000] : []);
