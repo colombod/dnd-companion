@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101a20">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com/repos/colombod/dnd-companion/releases/latest; base-uri 'none'; form-action 'none'">
-  <title>Install on your dial · D&amp;D Companion</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com/repositories/1473703236/releases/latest; base-uri 'none'; form-action 'none'">
+  <title>Install on your dial · Questwheel</title>
   <link rel="stylesheet" href="./style.css"><script type="module" src="./site.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#connection">Skip to USB connection</a>
 <header class="mast"><nav aria-label="Main navigation">
-  <a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">D&amp;D Companion</a>
+  <a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">Questwheel</a>
   <a href="../index.html">Player guide</a><a href="./setup.html">USB setup</a></nav></header>
 <main class="workbench">
   <header class="scene"><div class="scene-copy">
@@ -35,7 +35,7 @@
         <button id="backup" hidden>Save recovery backup</button>
         <label id="recovery-label" class="file" hidden>Choose your saved recovery file<input id="recovery-file" type="file" accept=".bin"></label>
         <button id="retry-release" class="quiet" hidden>Check installer again</button>
-        <button id="first-install" hidden>Install Companion @FACTORY_VERSION@</button>
+        <button id="first-install" hidden>Install Questwheel @FACTORY_VERSION@</button>
       </div>
       <section id="player-data" class="transfer" hidden aria-labelledby="data-title">
         <h2 id="data-title">Player data</h2>
@@ -67,14 +67,14 @@
       <p id="flip" hidden>If the list is empty, turn the plug over <strong>at the dial</strong>, then choose its port again.</p>
       <details id="both-ways"><summary>Cable &amp; browser help</summary>
         <p>Use desktop Chrome or Edge on macOS, Windows or Linux. Close any serial monitor that has the port open. The screen can stay black during backup and installation. Leave the dial powered until its build is confirmed.</p>
-        <p>If an import was interrupted and the dial cannot show its roster, reconnect it and identify the installed Companion in recovery mode.</p>
+        <p>If an import was interrupted and the dial cannot show its roster, reconnect it and identify the installed firmware in recovery mode.</p>
         <button class="quiet" type="button" id="data-recover">Recover player data</button>
         <p>Supported board<br><strong>Waveshare ESP32-S3-Knob-Touch-LCD-1.8</strong></p>
         <p id="chip-info" hidden>Matched chip<br><code id="chip-id"></code></p>
-        <a href="https://colombod.github.io/dnd-companion/guide/v@FACTORY_VERSION@/install.html#restore-a-usb-recovery-backup">USB recovery instructions</a>
+        <a href="https://colombod.github.io/questwheel/guide/v@FACTORY_VERSION@/install.html#restore-a-usb-recovery-backup">USB recovery instructions</a>
       </details>
     </aside>
   </div>
 </main>
-<footer class="foot"><a href="../index.html">Player guide</a><a href="https://github.com/colombod/dnd-companion">GitHub</a></footer>
+<footer class="foot"><a href="../index.html">Player guide</a><a href="https://github.com/colombod/questwheel">GitHub</a></footer>
 </body></html>

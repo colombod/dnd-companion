@@ -32,10 +32,10 @@ recovery.onclick=async()=>{
   try{
     const selected=await navigator.serial.requestPort({filters:[filter]});
     const running=await readCompanion(selected).catch(()=>null);
-    if(running && !supported(running))throw Error("Use a supported Companion build and finish its current update first.");
+    if(running && !supported(running))throw Error("Use a supported Questwheel build and finish its current update first.");
     const identity=await withRom(selected,loader=>identify(loader,running));
     port=selected;data.attach(selected,identity);
-    show("Recovery dial identified","Companion "+identity.version+" · "+identity.mac+". Save the current state to a new file, then preview the export you want to restore.","confirmed",-1);
+    show("Recovery dial identified","Questwheel "+identity.version+" · "+identity.mac+". Save the current state to a new file, then preview the export you want to restore.","confirmed",-1);
   }catch(error){show("Recovery stopped",error.message);}
   finally{connect.disabled=recovery.disabled=false;}
 };
@@ -109,7 +109,7 @@ connect.addEventListener("click", async () => {
       show("Firmware update in progress", "The USB plug is the right way round. Leave the cable connected until the update finishes.", "confirmed");
     } else if (app) {
       const build = app.buildId ? ` · Build ID ${app.buildId}` : "";
-      show("Cable orientation confirmed", `Keep the plug this way. Companion ${app.version} (${app.channel}, ${app.slot})${build}.`, "confirmed", -1);
+      show("Cable orientation confirmed", `Keep the plug this way. Questwheel ${app.version} (${app.channel}, ${app.slot})${build}.`, "confirmed", -1);
       locate.hidden=false;
       const [major,minor,patch]=app.version.split(".").map(Number);
       setupLink.hidden=major===0 && (minor<1 || (minor===1 && patch<9));
@@ -142,7 +142,7 @@ locate.onclick=async()=>{
   try{
     if(!await readCompanion(selected))throw Error("Choose the dial again to read its identity.");
     const felt=await pulseCompanion(selected);
-    show("Identify the dial",felt?"The selected Companion pulsed. Match the physical dial before continuing.":"Haptics unavailable on this dial.");
+    show("Identify the dial",felt?"The selected Questwheel pulsed. Match the physical dial before continuing.":"Haptics unavailable on this dial.");
   }catch(error){show("Choose the dial again",error.message);}
   finally{locate.disabled=connect.disabled=false;}
 };
@@ -176,7 +176,7 @@ confirm.addEventListener("click", async () => {
       await new Promise(resolve => setTimeout(resolve, 1200));
       const app = await readCompanion(selected, 1200).catch(() => null);
       if (healthyTarget(app, slot, selectedRoute.target)) {
-        show("USB update verified", `Companion ${app.version} (${app.channel}, ${app.slot}) · Build ID ${app.buildId}. On the dial, tap the top status arc and open Firmware to compare.`, "confirmed");
+        show("USB update verified", `Questwheel ${app.version} (${app.channel}, ${app.slot}) · Build ID ${app.buildId}. On the dial, tap the top status arc and open Firmware to compare.`, "confirmed");
         return;
       }
     }

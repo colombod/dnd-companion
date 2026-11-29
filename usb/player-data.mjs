@@ -1,11 +1,15 @@
 // Addresses and build identities are supplied by the installer, never by an archive.
-import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, release} from "./update.mjs";
+import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, gestures, release} from "./update.mjs";
 import {digest} from "./factory.mjs";
 
-const builds = [prelaunch, launch, offlinePack, release];
+const builds = [prelaunch, launch, offlinePack, gestures, release];
 // Each forward edge names exact builds and the data conversion the target runs.
 // Adding a new target to the download catalog must never create an import route.
 const migrations = new Map([
+  ["2cfdf2195/fe467dca4", "session-v6-to-v7-on-save"],
+  ["fe8370202/fe467dca4", "preserve-session-v7"],
+  ["936b8a358/fe467dca4", "preserve-session-v7"],
+  ["b66bc9949/fe467dca4", "preserve-session-v7"],
   ["2cfdf2195/fe8370202", "session-v6-to-v7-on-save"],
   ["2cfdf2195/936b8a358", "session-v6-to-v7-on-save"],
   ["fe8370202/936b8a358", "preserve-session-v7"],
@@ -48,8 +52,8 @@ export async function identify(loader,expected) {
   await checkRom(loader);
   const mac=(await loader.chip.readMac(loader)).toUpperCase();
   if(!macPattern.test(mac) || (expected?.mac && expected.mac!==mac))throw Error("This file belongs to a different dial.");
-  await checkFlash(loader,0,0x8000,"15bf2a1f056b4eabbc98313956c90ffd","Companion bootloader");
-  await checkFlash(loader,0x8000,4096,"e26072f13a22f8f614b8e8b48bd41d7a","Companion partition map");
+  await checkFlash(loader,0,0x8000,"15bf2a1f056b4eabbc98313956c90ffd","Questwheel bootloader");
+  await checkFlash(loader,0x8000,4096,"e26072f13a22f8f614b8e8b48bd41d7a","Questwheel partition map");
   const records=[];
   for(const at of [0xe000,0xf000])records.push((await read64(loader,at)).slice(0,32));
   let slot;
@@ -113,7 +117,7 @@ export async function seal(archive,pass){
   return new Blob([magic,salt,iv,cipher],{type:"application/octet-stream"});
 }
 export async function unseal(file,pass){
-  if(file.size>maxArchive || file.size<payloadSize+magic.length+48)throw Error("Choose a complete Companion player-data export.");
+  if(file.size>maxArchive || file.size<payloadSize+magic.length+48)throw Error("Choose a complete Questwheel player-data export.");
   const encoded=new Uint8Array(await file.arrayBuffer());
   if(!magic.every((b,i)=>encoded[i]===b))throw Error("Unrecognized player-data file version.");
   const salt=encoded.slice(magic.length,magic.length+16),iv=encoded.slice(magic.length+16,magic.length+28);

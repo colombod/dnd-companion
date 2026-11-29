@@ -26,7 +26,7 @@ export async function factoryRelease() {
 }
 
 export async function verifyLatest(release) {
-  const response = await fetch("https://api.github.com/repos/colombod/dnd-companion/releases/latest", {cache:"no-store"});
+  const response = await fetch("https://api.github.com/repositories/1473703236/releases/latest", {cache:"no-store"});
   if (!response.ok) throw Error("Could not confirm the latest GitHub release. Try again before installing.");
   const latest = await response.json();
   const digest = name => latest.assets?.find(asset => asset.name === name)?.digest;

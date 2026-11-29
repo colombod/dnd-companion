@@ -75,7 +75,7 @@ test("a cached installer cannot flash a superseded release or mismatched asset",
   ];
   let published={tag_name:tag,draft:false,prerelease:false,assets};
   t.mock.method(globalThis,"fetch",async (url,options)=>{
-    assert.equal(url,"https://api.github.com/repos/colombod/dnd-companion/releases/latest");
+    assert.equal(url,"https://api.github.com/repositories/1473703236/releases/latest");
     assert.equal(options.cache,"no-store");
     return {ok:true,json:async()=>published};
   });

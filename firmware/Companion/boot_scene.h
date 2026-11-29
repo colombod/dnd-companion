@@ -1,4 +1,3 @@
-#include "ui_language.h"
 #pragma once
 #include "portraits.h"
 namespace boot {
@@ -9,7 +8,7 @@ inline void draw(){
     scene=lv_img_create(lv_scr_act());
     if(auto art=bootBackdrop())lv_img_set_src(scene,art);
     lv_obj_set_pos(scene,0,0);lv_obj_set_style_img_opa(scene,LV_OPA_30,0);
-    title=lv_label_create(lv_scr_act());lv_label_set_text(title,ui::tr("Character Companion"));
+    title=lv_label_create(lv_scr_act());lv_label_set_text(title,"Questwheel");
     lv_obj_set_style_text_font(title,&lv_font_montserrat_20,0);
     lv_obj_set_style_text_color(title,lv_color_hex(0xffdfad),0);
     lv_obj_align(title,LV_ALIGN_CENTER,0,90);lv_obj_set_style_text_opa(title,0,0);

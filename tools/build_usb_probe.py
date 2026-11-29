@@ -1,7 +1,7 @@
 """Build the static USB connection checker in .build/usb-site."""
 from setup_assets import write_usb_settings
 from build_first_usb import BOOT_FILES
-from firmware_release import ASSET, BASE, SLOT_SIZE, TARGET, valid_version
+from firmware_release import ASSET, BASE, LEGACY_BASE, SLOT_SIZE, TARGET, valid_version
 import hashlib
 import json
 import os
@@ -20,10 +20,10 @@ DIGEST = ("bf0d62b13e51387829466306df2e81f3575c79e67b3b55a1175c74e6a15b0251"
 
 
 def latest_release():
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": "Companion-Pages"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "Questwheel-Pages"}
     if os.environ.get("GH_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    url = "https://api.github.com/repos/colombod/dnd-companion/releases/latest"
+    url = "https://api.github.com/repositories/1473703236/releases/latest"
     with urlopen(Request(url, headers=headers), timeout=45) as response:
         release = json.load(response)
     version = release["tag_name"].removeprefix("v")
@@ -46,7 +46,7 @@ def copy_first_install(output, build, release):
         if cached.is_file():
             data = cached.read_bytes()
         else:
-            with urlopen(f"{BASE}/download/{tag}/{name}", timeout=60) as response:
+            with urlopen(asset["browser_download_url"], timeout=60) as response:
                 data = response.read()
         if len(data) != asset["size"] or "sha256:" + hashlib.sha256(data).hexdigest() != asset["digest"]:
             raise ValueError(f"{tag} checksum mismatch for {name}")
@@ -56,9 +56,12 @@ def copy_first_install(output, build, release):
     manifest = json.loads(verified_file("companion.json"))
     app = verified_file(ASSET)
     app_hash = hashlib.sha256(app).hexdigest()
+    manifest_urls = {f"{BASE}/download/{tag}/{ASSET}"}
+    if tuple(map(int, version.split("."))) <= (0, 1, 13):
+        manifest_urls.add(f"{LEGACY_BASE}/download/{tag}/{ASSET}")
     if (manifest.get("format") != 2 or manifest.get("target") != TARGET or manifest.get("version") != version
             or manifest.get("size") != len(app) or manifest.get("sha256") != app_hash
-            or manifest.get("url") != f"{BASE}/download/{tag}/{ASSET}"
+            or manifest.get("url") not in manifest_urls
             or not 208 <= len(app) <= SLOT_SIZE or app[0] != 0xe9
             or app[12:14] != b"\x09\x00" or app[32:36] != b"\x32\x54\xcd\xab"
             or f"DIAL/{TARGET}/release/{version}\0".encode() not in app):

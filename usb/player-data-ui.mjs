@@ -49,7 +49,7 @@ export function playerDataControls({withRom,lock,onReceipt}){
     const name="Companion-"+app.version+"-"+new Date().toISOString().replace(/[:.]/g,"-")+".dialdata";
     let handle;
     if(typeof window.showSaveFilePicker==="function"){
-      try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:"Companion player data",accept:{"application/octet-stream":[".dialdata"]}}]});}
+      try{handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:"Questwheel player data",accept:{"application/octet-stream":[".dialdata"]}}]});}
       catch(error){if(!["SecurityError","NotAllowedError"].includes(error.name))throw error;}
       if(handle && (await handle.getFile()).size)throw Error("Choose a new file to keep the previous backup.");
     }
@@ -80,7 +80,7 @@ export function playerDataControls({withRom,lock,onReceipt}){
   file.onchange=pass.oninput=clearPreview;
   preview.onclick=()=>operation(async()=>{
     clearPreview();
-    const selected=file.files[0];if(!selected || selected.size>maxArchive)throw Error("Choose a Companion .dialdata export.");
+    const selected=file.files[0];if(!selected || selected.size>maxArchive)throw Error("Choose a Questwheel .dialdata export.");
     const archive=await unseal(selected,pass.value);
     const kind=migration(archive.meta,app);
     await withRom(port,loader=>identify(loader,{...app,mac:archive.meta.mac}));
@@ -102,7 +102,7 @@ export function playerDataControls({withRom,lock,onReceipt}){
       throw Error(error.message+" Keep both export files. Reconnect, save the current state to a new file and retry the original import.");
     }
     receipt=proposal=null;el("data-plan").textContent="";
-    message.textContent="Data verified. Checking the restarted Companion…";
+    message.textContent="Data verified. Checking the restarted Questwheel…";
     for(let attempt=0;attempt<15;attempt++){
       await pause(1000);
       const running=await readCompanion(port,1100).catch(()=>null);
@@ -113,7 +113,7 @@ export function playerDataControls({withRom,lock,onReceipt}){
       try{
         const status=await setup.request("status");
         if(!Array.isArray(status.library))continue;
-        message.textContent="Import verified. Companion "+running.version+" restarted with "+status.library.length+" saved character(s).";
+        message.textContent="Import verified. Questwheel "+running.version+" restarted with "+status.library.length+" saved character(s).";
         pass.value=el("data-repeat").value=file.value="";return;
       }finally{await setup.close();}
     }
