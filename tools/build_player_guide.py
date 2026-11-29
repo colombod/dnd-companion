@@ -10,7 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
-from build_usb_probe import build_site as build_usb_checker
+from build_usb_probe import build_site as build_usb_checker, latest_release
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
@@ -20,7 +20,7 @@ GUIDE = ROOT / "guide"
 ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
 # Development tags before the first player release have no published manual.
 FIRST_PLAYER_RELEASE = (0, 1, 10)
-INSTALL_REVISIONS = {}
+INSTALL_REVISIONS = {"v0.1.10": "refs/tags/guide-v0.1.10-install.1"}
 PLAY_REVISIONS = {}
 
 
@@ -167,13 +167,18 @@ def main():
     modes.add_argument("--preview", action="store_true", help="Read working-tree docs into a private local preview")
     modes.add_argument("--published", action="store_true", help="Read stable GitHub releases and their local tags")
     args = parser.parse_args()
+    factory_release = latest_release()
     tags = [None] if args.preview else released_tags()
+    if args.published:
+        current_tag = factory_release["tag_name"]
+        tags.remove(current_tag)
+        tags.insert(0, current_tag)
     BUILD.mkdir(exist_ok=True)
     dest = BUILD / ("player-guide-preview" if args.preview else "player-guide")
     with TemporaryDirectory(dir=BUILD) as temp:
         output = Path(temp) / "site"
         output.mkdir()
-        build_usb_checker(output / "usb")
+        build_usb_checker(output / "usb", factory_release)
         guides = [render_version(output, tag, tags[0]) for tag in tags]
         first, label, highlight = guides[0]
         shutil.copyfile(GUIDE / "guide-hero.webp", output / "guide-hero.webp")

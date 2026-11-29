@@ -1,4 +1,4 @@
-import {current, backupFactory, digest, identifyFactory, loadKit, writeFactory} from "./factory.mjs";
+import {factoryRelease, verifyLatest, backupFactory, digest, identifyFactory, loadKit, writeFactory} from "./factory.mjs";
 import {healthyTarget} from "./update.mjs";
 import {readCompanion} from "./probe.mjs";
 
@@ -10,13 +10,13 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
   const file = byId("recovery-file");
   const label = byId("recovery-label");
   const install = byId("first-install");
-  let stage, mac, port, arrival, checksum;
+  let stage, mac, port, arrival, checksum, current;
   let busy = false;
   const otherPorts = new Set();
 
   function reset() {
     stage = "";
-    mac = port = arrival = checksum = null;
+    mac = port = arrival = checksum = current = null;
     otherPorts.clear();
     cancel.hidden = hardware.hidden = backup.hidden = label.hidden = install.hidden = true;
     file.value = "";
@@ -133,18 +133,38 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
       file.value="";show("Recovery file did not match","Choose the verified backup saved for this dial.");return;
     }
     if(stage!=="file" || checksum!==expected || file.files[0]!==chosen)return;
-    stage="ready";label.hidden=true;install.hidden=false;
-    show("Ready to replace the factory demo","Install Companion "+current.version+" on "+mac+". Keep the dial powered until it restarts.","reading",2);
+    try {
+      const release = await factoryRelease();
+      if(stage!=="file" || checksum!==expected || file.files[0]!==chosen)return;
+      offer(release);
+    }catch(error){file.value="";show("Could not read the installer",error.message+" Choose your recovery file again to retry.");}
   };
+  function offer(release) {
+    current=release;
+    stage="ready";label.hidden=true;install.hidden=false;
+    install.textContent="Install Companion "+current.version;
+    show("Ready to replace the factory demo","Install Companion "+current.version+" on "+mac+". Keep the dial powered until it restarts.","reading",2);
+  }
   install.onclick=async()=>{
     if(stage!=="ready" || busy)return;
     const selected=port;busy=true;choose.disabled=true;install.hidden=true;
+    let images;
     try{
-      show("Checking firmware","Downloading and verifying the four installation files.","reading",2,null);
-      const images=await loadKit();
+      show("Checking firmware","Checking the latest release and the four installation files.","reading",2,null);
+      const published = await factoryRelease();
+      if(published.version!==current.version || published.kitSha256!==current.kitSha256){
+        offer(published);busy=false;choose.disabled=false;return;
+      }
+      images=await loadKit(current);
+      await verifyLatest(current);
+    }catch(error){
+      show("Installer unavailable",error.message,"reading",2);
+      busy=false;choose.disabled=false;install.hidden=false;return;
+    }
+    try{
       const labels = {"app.bin":"Firmware", "partitions.bin":"Flash layout", "selector.bin":"Boot selection", "bootloader.bin":"Startup software"};
       await withRom(selected, loader => writeFactory(loader, mac, images, (name, pct) =>
-        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100)));
+        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100), current));
       show("Checking first boot","Waiting for the dial to confirm its firmware and build.","reading",2,null);
       for(let i=0;i<30;i++){
         await new Promise(r=>setTimeout(r,850));
