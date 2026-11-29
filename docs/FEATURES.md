@@ -3,7 +3,7 @@
 
 ## What’s new in 0.1.10
 
-The dice tray opens empty. Tap dice around the rim, then spin to see the chosen dice tumble together. Tap the center of an empty tray to recall that character’s last rolled pool.
+The dice tray opens empty. Tap dice around the rim, then spin to see the chosen dice tumble together. Tap the center of an empty tray to recall that character’s last rolled pool. On a computer, USB setup now gives you the same character, artwork and Wi-Fi controls as phone setup.
 
 ## What works today
 
