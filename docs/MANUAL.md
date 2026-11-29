@@ -91,9 +91,11 @@ For a weapon attack, mark **Action** for the Attack action or **Reaction** for a
 
 Tap the top arc on the character picker or sheet, then **Language**. Tap **English**, **Italiano** or **Español**. Both setup pages also offer **Language** in **Dial preferences**. The choice applies to the whole dial, survives a restart and works offline. Imported character names, classes, spell names and rules descriptions keep the wording supplied by D&D Beyond. The language choice changes the controls and built-in check names. Dice, modifiers and saved characters use the same rules in every language.
 
-## Which D&D Beyond characters work?
+<a id="which-dd-beyond-characters-work"></a>
 
-**Each character must be accessible by its individual link while signed out of D&D Beyond.** Paste the character sheet’s share link into either setup page. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
+## Import a character from D&D Beyond
+
+Firmware 0.1.14 imports new characters from D&D Beyond. Paste the character’s individual share link into USB or phone setup while the dial is on Wi-Fi. Once the import finishes, you can play the saved sheet offline. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
 
 ## Set up from a computer over USB
 

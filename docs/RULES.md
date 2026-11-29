@@ -1,7 +1,7 @@
 <!-- player-guide:start -->
 # Which D&D rules does my dial use?
 
-The dial supports player characters built with **D&D fifth edition**, using the **2014 or 2024 rules**, including mixed sheets. The class, spell or feature on your accepted D&D Beyond sheet determines which supported rule applies. There is no global edition setting. Earlier D&D editions and other tabletop systems need a different rules engine.
+The dial supports player characters built with **D&D fifth edition**, using the **2014 or 2024 rules**, including mixed sheets. The version of each class, spell or feature on your saved sheet determines which supported rule applies. There is no global edition setting. Earlier D&D editions and other tabletop systems need a different rules engine.
 
 ## What happens when I use a feature?
 

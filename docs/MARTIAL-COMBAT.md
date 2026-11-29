@@ -1,6 +1,6 @@
 # A martial turn on the dial
 
-Companion 0.1.11 resolves weapon and unarmed attacks on the Waveshare 1.8-inch knob. Refresh the character and accept the sheet update to load its weapon, unarmed and class data. Existing cached books keep their original rolls until refreshed.
+Open **Actions** on Questwheel to attack with an equipped weapon or an unarmed strike. If a linked character’s equipment or class features have changed on D&D Beyond, refresh the sheet and review the changes. Existing cached books keep their original rolls until refreshed.
 
 ### Attack with your equipped weapon
 
