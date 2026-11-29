@@ -1,6 +1,6 @@
 # Extending a saved character
 
-The launch firmware stores a character summary, a Beyond spellbook and a local play session. A feature should put each value with the writer that owns it. For example, a new subclass might import the maximum number of uses from Beyond, remember the player's preferred damage type, and spend a use during a turn. Those three values have different lifetimes.
+The launch firmware stores a character summary, a book of spells and actions, and a local play session. The D&D Beyond importer populates the summary and book. A feature should put each value with the writer that owns it. For example, a new subclass might import the maximum number of uses from Beyond, remember the player's preferred damage type, and spend a use during a turn. Those three values have different lifetimes.
 
 | Value | Where to put it | What happens on refresh or Undo |
 | --- | --- | --- |

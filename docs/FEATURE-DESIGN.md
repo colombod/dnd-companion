@@ -117,12 +117,11 @@ uncertain values for review, especially calculated bonuses, spell preparation,
 resource recharge rules and companion abilities. Image-only PDFs need an explicit
 OCR-assisted review path; the PDF parser runs on the setup device, not the ESP32.
 
-The unofficial D&D Beyond character service is an optional adapter, not a hard
-dependency. Support public/user-accessible data without requesting account
-cookies or passwords. A shared URL is not assumed to unlock private API access.
-If access or the response format changes, retain the cache and offer PDF or
-manual import. Uploading characters or session changes back to D&D Beyond is a
-separate, unverified integration, not part of the initial refresh promise.
+D&D Beyond supplies one import adapter. In 0.1.14 a player can import a sheet
+through a public character link, then use the saved copy offline. The dial never
+asks for account credentials. Local character entry, file exchange and PDF
+import are proposed ways to populate the same character model. Changes made
+during play stay on the dial.
 
 ## Character at a glance
 

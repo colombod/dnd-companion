@@ -7,14 +7,14 @@ Your dial now starts as Questwheel. Open the new guide to install or configure i
 
 ## What works today
 
-The dial follows the active character. Turn the ring or swipe to another saved character, tap the portrait to play, and keep using the cached sheet between Wi-Fi connections.
+The dial follows the active character. Turn the ring or swipe to another saved character, tap the portrait to play, and play from the saved sheet offline.
 
 | At the table | On the dial |
 | --- | --- |
 | Back up player data | Export a password-protected copy over USB. Preview and restore it to the same dial, including inventory, saved play, artwork and Wi-Fi. A breaking USB update requires a verified export. [Export or import](INSTALL.md#export-or-import-player-data) |
-| Bring your sheet | Use USB or the two phone QR codes to manage up to 12 individual D&D Beyond links. Preview each character’s saved art, replace or reframe either picture, or restore the D&D Beyond portrait. Sheets must open by link while signed out. [USB setup](MANUAL.md#set-up-from-a-computer-over-usb) · [Phone setup](MANUAL.md#set-up-at-the-table) |
+| Import from D&D Beyond | Paste a public share link in USB or phone setup to add a character. The dial holds up to 12 characters. Preview each character’s saved art, replace or reframe either picture, or restore the D&D Beyond portrait. Sheets must open by link while signed out. [USB setup](MANUAL.md#set-up-from-a-computer-over-usb) · [Phone setup](MANUAL.md#set-up-at-the-table) |
 | Update a character | Check a linked sheet over Wi-Fi and review changes before accepting. Cached characters remain playable offline. [Refresh a sheet](MANUAL.md#refresh-and-play-offline) |
-| Roll a check or save | Select one of 18 skills, six abilities or six saves. Choose advantage or disadvantage on the glass and spin to roll with the imported modifier. [Checks and saves](MANUAL.md#roll-a-check-or-a-save) |
+| Roll a check or save | Select one of 18 skills, six abilities or six saves. Choose advantage or disadvantage on the glass and spin to roll with your character’s modifier. [Checks and saves](MANUAL.md#roll-a-check-or-a-save) |
 | Build a mixed roll | Tap dice around the rim to add them. Hold to remove one every half second. Spin to throw the pool and inspect each result. [Dice tray](MANUAL.md#build-a-dice-pool) |
 | Cast or attack | Browse the character’s spells and actions, review the modifier or save DC, choose a slot, and roll supported attacks and damage. Eligible Metamagic shows the point cost before casting. [Spellbook and equipment](MANUAL.md#look-up-spells-and-actions) |
 | Attack with a weapon | Roll an equipped weapon or unarmed strike. Confirm the outcome to spend the action, roll damage and track remaining swings. [Paladin and Monk walkthrough](MANUAL.md#resolve-a-weapon-attack) |

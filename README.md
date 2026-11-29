@@ -1,10 +1,12 @@
 # Questwheel
 
-Bring your D&D Beyond fifth-edition character to a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8**. Open your portrait to roll Arcana, cast a spell using your own slots, or drink a potion from your pack. Play offline in English, Italian or Spanish.
+Play your fifth-edition D&D character on a **Waveshare ESP32-S3-Knob-Touch-LCD-1.8**. Open your portrait to roll Arcana, cast a spell using your own slots, or drink a potion from your pack. Play offline in English, Italian or Spanish.
 
 ![Eldritch Blast on the dial showing the character’s attack bonus, two beams and no slot cost](docs/screens/guide/eldritch-blast.png)
 
-Questwheel was previously called D&D Companion. Update any saved guide or installer bookmark to the new address below. Install it from the browser, then add individual character links from USB setup on your computer or by scanning the setup QR codes with your phone. Character links must open while signed out. The dial supports selected **2014 and 2024** rules, including mixed sheets. It keeps your play state locally. You can refresh your character from Beyond over Wi-Fi.
+**Getting started with 0.1.14.** Import your character from D&D Beyond through USB setup or phone setup. Connect the dial to Wi-Fi and paste a share link that opens while signed out. Once saved, the character plays offline. Inventory and other changes you make at the table stay on your dial.
+
+Questwheel supports selected 2014 and 2024 rules, including characters that use both editions. If you bookmarked the former D&D Companion site, use the Questwheel links below.
 
 - [Current player guide, release highlights and installation](https://colombod.github.io/questwheel/) · [Firmware downloads](https://github.com/colombod/questwheel/releases/latest)
 - [Supported rules and features](https://colombod.github.io/questwheel/#rules) · [Request a player feature](https://github.com/colombod/questwheel/issues/new/?template=player-feature.yml)

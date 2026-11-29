@@ -1,6 +1,6 @@
 # Character picker on macOS
 
-The dial imports individual characters accessible by link while signed out.
+The picker opens characters saved on the dial. To add one from D&D Beyond, use its individual share link. The link must open while signed out.
 For player setup and privacy settings, see the [player manual](MANUAL.md).
 
 Use the main ESP32-S3 USB connection. On this Waveshare the orientation of the USB-C plug **at the dial** selects the processor. The S3 enumerates as Espressif USB Serial/JTAG. Identify it with `esptool --chip esp32s3 --port PORT flash-id`. This board has 16 MiB flash and 8 MiB OPI PSRAM.
@@ -42,7 +42,7 @@ On a fresh dial, tap **Phone setup** on the lower rim to add the first character
 
 - **Choose a character.** Turn the ring or swipe sideways to browse. Tap the portrait to open. Swipe up on the sheet to return. Swipe sideways to switch control pairs. Tap **Dice** to roll from the sheet. A committed selection gives a short pulse. Opening a linked character makes it the active sheet across restarts.
 - **Pair a phone.** Tap the curved **Phone setup** label along the lower rim on the picker. Scan the QR code with the phone camera and join the dial. Once the phone joins, scan the second code to open the setup page in your browser. Tapping the code switches between the two. Tap **Done** to close setup. Pairing also expires after ten minutes.
-- **Connect table Wi-Fi and add links.** Scan and select a 2.4 GHz network in either setup page. Under **Your characters**, paste one D&D Beyond link per line. The dial queues links and fetches them when online. Successful imports survive restarts. Unfinished import requests are kept in RAM. The library holds 12 linked characters. The player manual covers editing, removal, custom images and saved networks. Under **Dial preferences**, select **Background + icon**, **Icon only**, or **Background only**.
+- **Connect table Wi-Fi and add links.** Scan and select a 2.4 GHz network in either setup page. Under **Your characters**, paste one D&D Beyond link per line. The dial queues links and fetches them when online. Successful imports survive restarts. Unfinished import requests are kept in RAM. The library holds 12 characters. D&D Beyond imports use one public link per character. The player manual covers editing, removal, custom images and saved networks. Under **Dial preferences**, select **Background + icon**, **Icon only**, or **Background only**.
 - **Refresh.** Open a linked character and tap **Refresh sheet**. The S3 validates HTTPS and fetches directly from the unofficial D&D Beyond character service. It checks the returned character ID, name and class levels before offering a changed summary for review. Browsing another character during the download is supported. Failed requests leave the cached entry available. The download includes the summary, checks and saves, spellbook and actions. A 360 × 360 phone crop supplies the optional background. Phone setup also caches the separate 128 × 128 linked icon.
 - **Diagnostics.** The USB console supports `STATUS`, `LIST`, `PICK`, `OPEN <numeric-id>`, `REFRESH` and `HAPTIC`. Status reports panel transfers, touch samples, wheel detents and haptic commands. Use finger input to verify mapping, look at the full circle and feel the pulse. The console's `--watch 30` option observes the actual touch and wheel events.
 
