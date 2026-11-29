@@ -29,6 +29,8 @@ Find the source of the **specific feature** on your sheet. The table lists indiv
 
 <!-- player-guide:end -->
 
+Development qualification for core weapon attacks, 2014 and 2024 Paladins and Monks, including the scope of the Lean model, is documented in [A martial turn on the dial](MARTIAL-COMBAT.md).
+
 ### Inventory and turn timing in 0.1.3
 
 | At the table | What the engine records |

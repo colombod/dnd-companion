@@ -5,14 +5,16 @@
 namespace session {
 namespace {
 Preferences store;bool opened=false;
-struct Record{uint32_t version=6;State current{},previous{};bool canUndo=false;uint8_t lastOp=0;uint32_t sourceKey{};int sourceCount=-1;};
+template<class S,unsigned Version> struct BankRecord{uint32_t version=Version;S current{},previous{};bool canUndo=false;uint8_t lastOp=0;uint32_t sourceKey{};int sourceCount=-1;};
+using Record=BankRecord<State,7>;
+using RecordV6=BankRecord<StoredStateV6,6>;
 // FAT holds the two full snapshots. A torn write to the inactive bank cannot change the NVS pointer.
 struct Pointer {uint32_t marker{},hash{};};
 constexpr uint32_t bankMarker=0x53455360;
 uint32_t cachedId{};
 Pointer cachedPointer{};
 Record cached{};
-uint32_t checksum(const Record &r){
+template<class T> uint32_t checksum(const T &r){
     auto *bytes=reinterpret_cast<const uint8_t*>(&r);
     uint32_t h=2166136261u;
     for(size_t i=0;i<sizeof(r);++i)h=(h^bytes[i])*16777619u;
@@ -46,7 +48,7 @@ State migrate(const V2State &old){
     return s;
 }
 void hydrate(State &s,const Build &b){
-    reconcileUses(b,s);
+    reconcileUses(b,s);if(b.martialKnown)martial::reconcile(b.martial,s.combat);
     if(b.armored)s.mageRounds=0;
     if(b.known)for(int pool=0;pool<pools;pool++)s.spent[pool]=std::min(s.spent[pool],b.limit[pool]);
     s.spUsed=std::min(s.spUsed,b.spMax);
@@ -68,7 +70,13 @@ bool get(uint32_t id,Record &r){
         if(cachedId==id && pointer.marker==cachedPointer.marker && pointer.hash==cachedPointer.hash){
             r=cached;return true;
         }
-        if(!sessionfiles::read(id,pointer.marker&1,&r,sizeof(r)) || r.version!=6 || checksum(r)!=pointer.hash)return false;
+        if(!sessionfiles::read(id,pointer.marker&1,&r,sizeof(r)) || r.version!=7 || checksum(r)!=pointer.hash){
+            RecordV6 old;
+            if(!sessionfiles::read(id,pointer.marker&1,&old,sizeof(old)) || old.version!=6 || checksum(old)!=pointer.hash)return false;
+            r=Record{};static_cast<StoredStateV6 &>(r.current)=old.current;
+            static_cast<StoredStateV6 &>(r.previous)=old.previous;
+            r.canUndo=old.canUndo;r.lastOp=old.lastOp;r.sourceKey=old.sourceKey;r.sourceCount=old.sourceCount;
+        }
         cached=r;cachedId=id;cachedPointer=pointer;return true;
     }
     if(length==sizeof(LegacyRecord)){

@@ -3,7 +3,7 @@
 #include "session_rules.h"
 #include "pack_import.h"
 namespace casting {
-constexpr unsigned version=7;
+constexpr unsigned version=8;
 inline bool playable(unsigned schema){
     return schema>=3 && schema<=version;
 }
@@ -103,6 +103,12 @@ inline void resources(JsonObjectConst d,JsonDocument &book){
 inline session::Build build(JsonDocument &book){
     session::Build b;
     b.bag=pack::source(book);
+    auto m=book["martial"];b.martialKnown=m.is<JsonObjectConst>();
+    b.martial.attacks=std::clamp(m["attacks"]|1,1,4);
+    b.martial.monk=m["monk"]|0;b.martial.paladin=m["paladin"]|0;
+    b.martial.monk2024=m["monk2024"]==true;b.martial.paladin2024=m["paladin2024"]==true;
+    b.martial.arts=m["arts"]==true;b.martial.focusUsed=m["focusUsed"]|0;
+    b.martial.freeUsed=m["freeUsed"]==true;b.martial.preparedSmite=m["preparedSmite"]==true;
     b.forgeKnown=(book["schema"]|0)>=5;
     b.geniusUnresolved=book["geniusUnresolved"]==true;
     b.inkUnresolved=book["inkUnresolved"]==true;

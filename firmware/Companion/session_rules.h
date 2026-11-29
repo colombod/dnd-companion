@@ -1,16 +1,16 @@
 #pragma once
 #include "vitals.h"
-#include "pack_rules.h"
+#include "martial_rules.h"
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
 namespace session {
 constexpr int pools=18;
-enum class Op { Cast, SlotToPoints, PointsToSlot, Metamagic, ShortRest, LongRest, TakeHit, Elapse, GrantTemp, UseMisc, FlashOfGenius, SetMaxHP, Heal, DeathSave, Stabilize, Revive, SetAid, UseAid, Stock, Coin, ItemUse, StartTurn, EndTracking, MarkTurn, SpendTurn };
+enum class Op { Cast, SlotToPoints, PointsToSlot, Metamagic, ShortRest, LongRest, TakeHit, Elapse, GrantTemp, UseMisc, FlashOfGenius, SetMaxHP, Heal, DeathSave, Stabilize, Revive, SetAid, UseAid, Stock, Coin, ItemUse, StartTurn, EndTracking, MarkTurn, SpendTurn, Strike };
 enum class Ward { None, MageArmor, Agathys, Shield };
 enum class TempChoice { Unspecified, Keep, Take };
 struct Build {
-    pack::Source bag{};
+    pack::Source bag{};martial::Profile martial{};bool martialKnown{};
     uint8_t limit[pools]{},spent[pools]{},sorcerer{},spMax{},spUsed{};
     bool modern{},known=true,armored{};
     bool forgeKnown{},geniusUnresolved{},inkUnresolved{};
@@ -30,8 +30,9 @@ struct StoredStateV4 : StoredStateV3 {
     uint8_t geniusSpent{},inkSpent{},featureFlags{};
 };
 struct StoredStateV5 : StoredStateV4 {vitals::Health hp{};vitals::Aids aids{};};
-struct State : StoredStateV5 {pack::Bag bag{};pack::Turn turn{};};
-struct Change{Op op;int pool=-1;int points=0;bool restore=false; Ward ward=Ward::None; int amount=0; bool melee=false; TempChoice tempChoice=TempChoice::Unspecified; bool mappingMagic=false; bool critical=false; int recoveryHours=0; vitals::Roll roll=vitals::Roll::Ability; int skill=-1;uint32_t itemId{};pack::Timing timing=pack::Timing::None;pack::Target target=pack::Target::Self;bool tablePotion=false;};
+struct StoredStateV6 : StoredStateV5 {pack::Bag bag{};pack::Turn turn{};};
+struct State : StoredStateV6 {martial::Progress combat{};};
+struct Change{Op op;int pool=-1;int points=0;bool restore=false; Ward ward=Ward::None; int amount=0; bool melee=false; TempChoice tempChoice=TempChoice::Unspecified; bool mappingMagic=false; bool critical=false; int recoveryHours=0; vitals::Roll roll=vitals::Roll::Ability; int skill=-1;uint32_t itemId{};pack::Timing timing=pack::Timing::None;pack::Target target=pack::Target::Self;bool tablePotion=false;martial::Strike strike{};bool meditated{};};
 inline void reconcileUses(const Build &b,State &s){
     if(!b.forgeKnown)return;
     auto sync=[&](unsigned bit,uint8_t &spent,uint8_t maximum,uint8_t imported){
@@ -44,7 +45,7 @@ inline void reconcileUses(const Build &b,State &s){
 inline int geniusLeft(const Build &b,const State &s){return std::max(0,int(b.geniusMax)-s.geniusSpent);}
 inline int inkLeft(const Build &b,const State &s){return std::max(0,int(b.inkMax)-s.inkSpent);}
 inline State initial(const Build &b){
-    State s{};memcpy(s.spent,b.spent,pools);s.spUsed=b.spUsed;s.temp=std::clamp(b.sourceTemp,0,65535);s.tempKnown=true;reconcileUses(b,s);return s;
+    State s{};memcpy(s.spent,b.spent,pools);s.spUsed=b.spUsed;s.temp=std::clamp(b.sourceTemp,0,65535);s.tempKnown=true;reconcileUses(b,s);if(b.martialKnown)martial::reconcile(b.martial,s.combat);return s;
 }
 constexpr int level(int pool){return pool%9+1;}
 inline int remaining(const Build &b,const State &s,int pool){
@@ -108,18 +109,25 @@ inline void elapse(State &s,int rounds){
 inline const char *apply(const Build &b,State &state,Change c){
     State s=state;s.spUsed=std::min(s.spUsed,b.spMax);int p=c.pool,sp=points(b,s);
     bool unable=s.hp.maximum && !s.hp.current;
-    if(unable && (c.op==Op::Cast || c.op==Op::FlashOfGenius || c.op==Op::SpendTurn ||
+    if(unable && (c.op==Op::Strike || c.op==Op::Cast || c.op==Op::FlashOfGenius || c.op==Op::SpendTurn ||
                   c.op==Op::PointsToSlot || c.op==Op::SlotToPoints))return "Unable to act";
     switch(c.op){
-    case Op::StartTurn:s.turn={true,0};s.shieldSpell=false;break;
-    case Op::EndTracking:s.turn={};break;
+    case Op::Strike:
+        if(!b.martialKnown)return "Refresh sheet for weapon rolls";
+        if(auto e=martial::strike(b.martial,s.combat,s.turn,c.strike))return e;
+        if(c.strike.smite>=0 && !useSlot(b,s,c.strike.smite))return "Slot unavailable";
+        break;
+    case Op::StartTurn:martial::newTurn(s.combat);s.turn={true,0};s.shieldSpell=false;break;
+    case Op::EndTracking:martial::newTurn(s.combat);s.turn={};break;
     case Op::SpendTurn:
         if(!s.turn.tracking || c.timing==pack::Timing::None)return "Start turn tracking";
         if(auto e=pack::spend(s.turn,c.timing))return e;
         break;
     case Op::MarkTurn:
         if(!s.turn.tracking || c.timing==pack::Timing::None)return "Start turn tracking";
-        s.turn.used^=pack::timingMask(c.timing);break;
+        if(c.timing==pack::Timing::Action){s.combat.swings=0;s.combat.attacked=false;s.combat.monkAttack=false;}
+        if(c.timing==pack::Timing::Bonus)s.combat.flurryLeft=0;
+        ++s.combat.revision;s.turn.used^=pack::timingMask(c.timing);break;
     case Op::Coin:if(auto error=pack::pay(s.bag,b.bag,p,c.amount,c.restore))return error;break;
     case Op::Stock:case Op::ItemUse:{
         pack::Item item;
@@ -178,6 +186,10 @@ inline const char *apply(const Build &b,State &state,Change c){
             if(p!=-1 || c.amount!=1 || !inkLeft(b,s))return "No uses remaining";
             ++s.inkSpent;
         }
+        if(p>=0 && s.turn.tracking && b.martial.paladin2024){
+            if(s.combat.slotCast)return "Spell slot already used";
+            s.combat.slotCast=true;
+        }
         if(p!= -1 && !useSlot(b,s,p))return "Slot unavailable";
         if(c.points<0 || c.points>sp)return "Not enough points";
         s.spUsed+=c.points;
@@ -211,7 +223,7 @@ inline const char *apply(const Build &b,State &state,Change c){
         s.spUsed+=c.points;break;
     case Op::ShortRest:
         if(s.hp.maximum && !s.hp.current && (b.revisedRest || s.hp.status!=vitals::Status::Stable))return "Need HP to start rest";
-        s.turn={};
+        s.turn={};martial::newTurn(s.combat);if(b.martial.monk2024 || c.meditated)s.combat.focusUsed=0;
         s.geniusSpent=std::max(0,int(s.geniusSpent)-b.geniusRecovery);
         elapse(s,600);memset(s.spent+9,0,9);
         if(b.modern && c.restore && b.sorcerer>=5 && !s.restored && s.spUsed){
@@ -221,7 +233,7 @@ inline const char *apply(const Build &b,State &state,Change c){
     case Op::LongRest:{
         if(s.hp.maximum && !s.hp.current)return "Need HP to start rest";
         auto hp=s.hp;hp.current=hp.maximum;bool misc=s.useMisc;auto flags=s.featureFlags;
-        auto bag=s.bag;s={};s.bag=bag;s.hp=hp;s.featureFlags=flags;s.tempKnown=true;s.useMisc=misc;break;
+        auto unspentKi=b.martial.monk2024 || c.meditated?0:s.combat.focusUsed;auto revision=s.combat.revision;auto bag=s.bag;s={};s.combat.focusUsed=unspentKi;s.combat.initialized=b.martialKnown;s.combat.revision=revision+1;s.bag=bag;s.hp=hp;s.featureFlags=flags;s.tempKnown=true;s.useMisc=misc;break;
     }
     case Op::TakeHit:
         if(c.amount<0 || c.amount>vitals::limit)return "Check damage";

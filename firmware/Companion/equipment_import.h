@@ -1,5 +1,6 @@
 #pragma once
 #include "check_import.h"
+#include "martial_import.h"
 #include <cctype>
 namespace equipment {
 // A saved choice only resolves conflicting marks in the accepted character book.
@@ -87,6 +88,9 @@ inline WeaponGrant weaponGrant(JsonObjectConst d,const char *subtype){
     return grant;
 }
 inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const checks::Snapshot &scores,int level){
+    auto profile=martialProfile(d);
+    bool wieldingOnlyMonkWeapons=true,barbarianFirst=false;
+    for(auto c:d["classes"].as<JsonArrayConst>())if(c["definition"]["name"]=="Barbarian" && c["isStartingClass"]==true)barbarianFirst=true;
     auto gear=book["gear"].to<JsonObject>();
     bool hasDex=scores.scores[1]>0,acKnown=hasDex && d["inventory"].is<JsonArrayConst>();
     int dex=hasDex?dnd::abilityModifier(scores.scores[1]):0;
@@ -102,6 +106,7 @@ inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const 
         }
         if(item["equipped"]!=true)continue;
         auto w=item["definition"];int kind=w["armorTypeId"]|0;
+        if(w["filterType"]=="Weapon" && !monkWeapon(w,profile.monk2024))wieldingOnlyMonkWeapons=false;
         if(w["filterType"]!="Armor")continue;
         int ac=w["armorClass"]|0;if(!ac || kind<1 || kind>4)acKnown=false;
         if(kind==4){
@@ -113,11 +118,30 @@ inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const 
             base=ac+(kind==1?dex:kind==2?std::min(2,dex):0);
         }
     }
+    bool monkDefense=profile.monk && !barbarianFirst && !bodies && !shields && acKnown;
+    if(monkDefense && scores.scores[4])otherBase=std::max(otherBase,10+dex+dnd::abilityModifier(scores.scores[4]));
+    else if(monkDefense)acKnown=false;
+    profile.arts=profile.monk && !bodies && !shields && wieldingOnlyMonkWeapons && d["inventory"].is<JsonArrayConst>();
+    auto m=book["martial"].to<JsonObject>();
+    m["attacks"]=profile.attacks;m["arts"]=profile.arts;
+    if(profile.monk){m["monk"]=profile.monk;m["monk2024"]=profile.monk2024;m["focusUsed"]=profile.focusUsed;}
+    if(profile.paladin){m["paladin"]=profile.paladin;m["paladin2024"]=profile.paladin2024;m["freeUsed"]=profile.freeUsed;m["preparedSmite"]=profile.preparedSmite;}
     if(pactTags)gear["pactMarks"]=pactTags;
     if(shields>1 || bodies>1)acKnown=false;
     for(auto group:checks::groups)for(auto m:d["modifiers"][group].as<JsonArrayConst>()){
         if(!checks::active(d,group,m))continue;
+        if(profile.monk && !strcmp(group,"class") && m["subType"]=="unarmored-armor-class"){
+            bool monkGrant=false;
+            for(auto c:d["classes"].as<JsonArrayConst>())if(c["definition"]["id"]==11 || c["definition"]["id"]==2190880)
+                for(auto f:c["classFeatures"].as<JsonArrayConst>())
+                    if(f["definition"]["name"]=="Unarmored Defense" && f["definition"]["id"].as<int>() &&
+                       f["definition"]["id"]==m["componentId"])monkGrant=true;
+            if(monkGrant)continue; // Evaluated above, including shield eligibility.
+            if(!m["componentId"].as<int>() && m["type"]=="bonus" && (m["statId"]==5 ||
+               (scores.scores[4] && m["value"]==dnd::abilityModifier(scores.scores[4])))){acKnown=false;continue;}
+        }
         if(m["subType"]=="unarmored-armor-class" && !bodies && m["type"]=="set"){
+            if(m["statId"]==5 && profile.monk && !barbarianFirst)continue; // Already evaluated with armor and shield restrictions.
             if(m["value"].is<int>() && !(m["restriction"]|"")[0])otherBase=std::max(otherBase,10+dex+(m["value"]|0));
             else acKnown=false;
         }else if(m["subType"]=="armor-class" || (!bodies && m["subType"]=="unarmored-armor-class")){
@@ -142,7 +166,9 @@ inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const 
         auto row=actions.add<JsonObject>();
         row["weapon"]=true;row["itemId"]=item["id"];row["name"]=w["name"];row["src"]="Equipped weapon";
         row["die"]=w["damage"]["diceString"];row["type"]=w["damageType"];
-        int ab=w["attackType"]==2?1:0,magic=0;
+        bool monk=profile.monk && monkWeapon(w,profile.monk2024);
+        row["melee"]=w["attackType"]==1;row["monkWeapon"]=monk;
+        int ab=w["attackType"]==2 || (monk && profile.arts && scores.scores[1]>scores.scores[0])?1:0,magic=0;
         bool twoHanded=false;
         bool known=w["attackType"]==1 || w["attackType"]==2;
         for(auto p:w["properties"].as<JsonArrayConst>()){
@@ -150,13 +176,17 @@ inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const 
             if(p["name"]=="Finesse" && scores.scores[1]>scores.scores[0])ab=1;
             if(!shields && p["name"]=="Versatile" && p["notes"].is<const char *>())row["twoHand"]=p["notes"];
         }
+        if(monk && profile.arts){
+            int sides=martial::artsDie(profile.monk,profile.monk2024);
+            martialDie(row,"die",sides);martialDie(row,"twoHand",sides);
+        }
         for(auto m:w["grantedModifiers"].as<JsonArrayConst>())if(m["subType"]=="magic" && m["type"]=="bonus" &&
             (w["canAttune"]!=true || item["isAttuned"]==true)){
             if(!(m["restriction"]|"")[0] && m["value"].is<int>())magic+=m["value"].as<int>();else known=false;
         }
         char slug[64]{};const char *type=w["type"]|"";size_t i=0;
         for(;type[i] && i+1<sizeof(slug);i++)slug[i]=type[i]==' '?'-':std::tolower(static_cast<unsigned char>(type[i]));
-        bool prof=trained(d,slug) || (w["categoryId"]==1 && trained(d,"simple-weapons")) ||
+        bool prof=monk || profile.paladin || trained(d,slug) || (w["categoryId"]==1 && trained(d,"simple-weapons")) ||
                   (w["categoryId"]==2 && trained(d,"martial-weapons"));
         int hitBonus=0,damageBonus=0,hitOverride=0;bool fixedHit=false;
         int profOverride=-1;
@@ -203,6 +233,16 @@ inline void import(JsonObjectConst d,JsonDocument &book,JsonArray actions,const 
         };
         writeRoll(row,false);
         if(pact.enabled && marked(d,item,28) && item["id"].as<uint32_t>())writeRoll(row["pactRoll"].to<JsonObject>(),true);
+    }
+    if(scores.scores[0]){
+        auto row=actions.add<JsonObject>();
+        int stat=profile.arts && scores.scores[1]>scores.scores[0]?1:0;
+        int mod=dnd::abilityModifier(scores.scores[stat]);
+        row["name"]="Unarmed Strike";row["weapon"]=true;row["unarmed"]=true;row["melee"]=true;
+        row["src"]="Unarmed Strike";row["type"]="bludgeoning";row["stat"]=checks::shortNames[stat];row["proficient"]=true;
+        row["toHit"]=mod+dnd::proficiencyBonus(level);row["weaponBonus"]=mod;
+        if(profile.arts){char die[8];snprintf(die,sizeof(die),"1d%d",martial::artsDie(profile.monk,profile.monk2024));row["die"]=die;}
+        else row["fixedDamage"]=std::max(0,1+mod);
     }
 }
 }

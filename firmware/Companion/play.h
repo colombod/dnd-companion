@@ -8,7 +8,7 @@ enum class View { Select, Ready, Rolling, Result, Tray, PoolResult };
 enum class Event { None, Paint, Back, Refresh };
 void open(uint32_t id,bool saves);
 void openTray(uint32_t id);
-void openMove(uint32_t id,const String &name,const String &label,const moves::Roll &roll);
+void openMove(uint32_t id,const String &name,const String &label,const moves::Roll &roll,bool adjudicate=false);
 bool fromMove();
 uint32_t owner();
 void draw(const Sheet &sheet,const String &status);

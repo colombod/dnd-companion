@@ -1,4 +1,5 @@
 #include "ui_language.h"
+#include "martial_ui.h"
 #include "health_ui.h"
 #include "roll_aid.h"
 #include "roll_animation.h"
@@ -41,6 +42,7 @@ session::Build reactionBuild(const Sheet &sheet){
     return casting::build(bookui::currentBook(sheet));
 }
 moves::Roll sourceRoll;
+bool adjudicateAttack;
 String sourceName,sourceLabel;
 uint8_t mix[7]{},savedMix[7]{},faces[100]{};
 unsigned faceCount=0;
@@ -275,11 +277,11 @@ void drawSource(const Sheet &sheet){
         }
         label(hint,180,246,242,&lv_font_montserrat_14,teal);
     }
-    returnArc(ui::tr("Back to move"));
+    returnArc(ui::tr(adjudicateAttack && settled?"Resolve attack":"Back to move"));
 }
 }
 void open(uint32_t id,bool saves){
-    aidPicker={};
+    adjudicateAttack=false;aidPicker={};
     if(character!=id){
         memset(savedMix,0,sizeof(savedMix));auto k=mixKey(id);
         if(recipesOpen() && recipes.getBytesLength(k.c_str())==sizeof(savedMix)){
@@ -290,8 +292,8 @@ void open(uint32_t id,bool saves){
     character=id;isSave=saves;selected=saves?checks::saves:0;group=0;view=View::Select;subtract=false;directTray=false;sourceRoll={};
 }
 void openTray(uint32_t id){open(id,false);directTray=true;startTray();}
-void openMove(uint32_t id,const String &name,const String &label,const moves::Roll &roll){
-    open(id,false);sourceName=name;sourceLabel=label;sourceRoll=roll;manual=dnd::Mode::Normal;arm(View::Ready,millis());
+void openMove(uint32_t id,const String &name,const String &label,const moves::Roll &roll,bool adjudicate){
+    open(id,false);adjudicateAttack=adjudicate;sourceName=name;sourceLabel=label;sourceRoll=roll;manual=dnd::Mode::Normal;arm(View::Ready,millis());
 }
 bool fromMove(){return sourceRoll.valid();}
 void forgetMix(uint32_t id){
@@ -343,6 +345,7 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     }
     if(!swipe && (abs(dx)>18 || abs(dy)>18))return Event::None;
     if(swipe || dial::inReturn(x,y)){
+        if(adjudicateAttack && view==View::Result && !swipe)martialui::rolled(result.result.total,result.result.kept);
         if(fromMove() || view==View::Select || (view==View::Tray && directTray))return Event::Back;
         if(view==View::PoolResult)arm(View::Tray,millis());
         else view=View::Select;
@@ -372,6 +375,7 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
             }
         }
         if(!fromMove() || sourceRoll.attack)for(int j=0;j<3;j++)if(near(x,y,modes[j],34)){manual=dnd::Mode(modeMap[j]);arm(View::Ready,millis());return Event::Paint;}
+        if(adjudicateAttack && view==View::Result && near(x,y,{180,153},47)){martialui::rolled(result.result.total,result.result.kept);return Event::Back;}
         if(view==View::Result && near(x,y,{180,153},47)){arm(View::Ready,millis());return Event::Paint;}
         if(view==View::Ready && near(x,y,{180,157},46)){
             waitForQuiet=false;return wheel(sheet,1,millis())?Event::Paint:Event::None;
