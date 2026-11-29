@@ -52,7 +52,7 @@ When a character has changed, tap **Apply update** to accept or **Keep current**
 
 ## Use your Pack and Purse
 
-Swipe the sheet once to the **left or right** per pair, or turn the ring. From the first pair, one step backwards reaches **Pack / Turn**. Tap **Pack**. If your pack is missing items, refresh the sheet over Wi-Fi so the dial can read the character’s carried potions, scrolls and purse. They then work offline.
+From the character sheet’s first pair, turn the ring one step back or swipe right to **Pack / Turn**. Tap **Pack** to see saved potions, scrolls and coins. A restored inventory or purse opens offline. If the older sheet has neither, **Tap to refresh** lets you import them over Wi-Fi. Review the proposed sheet changes before accepting.
 
 | Choose what to use | Give a potion to an ally |
 | --- | --- |

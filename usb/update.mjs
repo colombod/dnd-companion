@@ -1,5 +1,12 @@
-// The launch migration writes only the inactive app slot and its OTA selector.
+// USB updates write only the inactive app slot and its OTA selector.
 export const release = Object.freeze({
+  "version": "0.1.12",
+  "buildId": "936b8a358",
+  "size": 2677840,
+  "md5": "6ceaf1a481cd50f75cf37b1a3d140a7b",
+  "sha256": "84bdec3f89326314353fed6d3abc7aac7afc15aeadd5913b2a54d8abddf0bc02"
+});
+export const launch = Object.freeze({
   "version": "0.1.11",
   "buildId": "fe8370202",
   "size": 2674128,
@@ -8,6 +15,7 @@ export const release = Object.freeze({
 });
 export const prelaunch = Object.freeze({"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"});
 const routes = [
+  { source: launch, channel: "release", target: release },
   { source: prelaunch, channel: "release", target: release },
 ];
 const appAddress = [0x10000, 0x310000];

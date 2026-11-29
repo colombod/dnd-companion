@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {identify, snapshot, seal, unseal, restore, migration, checkCurrent, supported} from "../usb/player-data.mjs";
-import {prelaunch,release} from "../usb/update.mjs";
+import {prelaunch,launch,release} from "../usb/update.mjs";
 
 const mac="00:11:22:33:44:55", status=b=>({...b,stage:0,channel:"release",validity:2,slot:"app0"});
 const settings=0x9000,files=0x610000,end=0xff0000;
@@ -36,7 +36,11 @@ function mock(build=prelaunch){
 test("current installer and breaking route have a supported export and import",async()=>{
   assert(supported(status(prelaunch)) && supported(status(release)));
   assert(!supported({...status(release),stage:1}));
+  assert(supported(status(launch)));
+  assert.equal(migration(prelaunch,launch),"Migrate");
   assert.equal(migration(prelaunch,release),"Migrate");
+  assert.equal(migration(launch,release),"Migrate");
+  assert.throws(()=>migration(release,launch));
   assert.throws(()=>migration(release,prelaunch));
   assert.throws(()=>migration(prelaunch,{...release,buildId:"deadbeef0"}));
   const site=process.env.COMPANION_USB_SITE;

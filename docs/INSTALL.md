@@ -1,6 +1,6 @@
-# Install or update Companion 0.1.11
+# Install or update Companion 0.1.12
 
-On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The launch build is **fe8370202**.
+On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The 0.1.12 build ID is **936b8a358**.
 
 ## First install over USB
 
@@ -12,13 +12,19 @@ A factory dial installs the latest stable player release, even when you open the
 
 ![USB cable orientation at the Waveshare dial](screens/guide/usb-check.png)
 
-## Update a Companion 0.1.10 dial
+## Update over Wi-Fi from 0.1.11
 
-1. Connect the dial and open the [USB installer](https://colombod.github.io/dnd-companion/usb/index.html). Select **Choose dial** and check the reported version and build. Use **Pulse this dial** to identify it if several units are connected.
-2. In **Player data**, choose a file password, repeat it, then select **Export player data**. The installer verifies the saved copy and unlocks **Install 0.1.11**. Select it. Keep the cable connected until the installer verifies the restarted dial. The update writes the inactive firmware slot and preserves the character files and Wi-Fi settings.
-3. Open **Firmware** from the dial’s top status arc and compare the build ID. Open a character and refresh its sheet to load martial actions. The first martial save uses the launch format.
+1. Connect the dial to a saved network. Tap the top status arc, open **Firmware** and tap **Check now**. Review the 0.1.12 offer.
+2. Tap **Install update** and keep the dial powered until it restarts. Under **Firmware**, check for **0.1.12** and build **936b8a358**. Open **Pack** to see your saved items and purse. You can leave the character sheet offline.
+3. To return to 0.1.11, open **Firmware → Previous firmware**, review the version and confirm. Your local characters, play state and settings stay on the dial. The older Pack may ask for a refresh. To see the restored Pack again, repeat the Wi-Fi update to 0.1.12.
 
-This is a one-way USB update. An older dial checking over Wi-Fi shows **USB update required**. A factory dial starts directly on 0.1.11. On 0.1.11, a Wi-Fi check reports the current version.
+![Previous firmware control on the dial after a Wi-Fi installation on an earlier build](screens/guide/previous-firmware.png)
+
+## Update over USB from 0.1.10 or 0.1.11
+
+1. Connect the dial and open the [USB installer](https://colombod.github.io/dnd-companion/usb/index.html). Select **Choose dial** and check the reported version and build. Use **Pulse this dial** if several units are connected.
+2. Under **Player data**, enter and repeat a file password, then select **Export player data**. Once the installer verifies the export, select **Install 0.1.12**. Keep the cable connected until the installer confirms the restarted dial and its build ID.
+3. Open your character and its Pack. Saved inventory and coin balances are available immediately when the cached sheet contains them. The USB route preserves player data. Use the Wi-Fi route from 0.1.11 if you want the on-dial **Previous firmware** option.
 
 ## Export or import player data
 
@@ -30,7 +36,7 @@ Connect the dial to desktop Chrome or Edge and open the [USB installer and data 
 2. **Preview.** For an import, first export the current dial to a separate file. Open **Import a saved export**, enter the original file’s password, choose its `.dialdata` file and select **Preview import**. Check the date, dial identifier, source firmware and destination firmware. An import replaces the full saved state on that dial.
 3. **Restore or migrate.** Confirm the replacement or migration. The utility writes the changed data, verifies it, then checks the restarted dial and roster. Open a character and check Pack, artwork and Wi-Fi.
 
-The encrypted file includes cached characters and books, artwork, local inventory, HP, rolls, Undo and device settings including Wi-Fi credentials. It stays on your computer. The firmware stays installed. Exports are bound to the same physical dial. The utility supports restores on the official **0.1.10** and **0.1.11** builds and one-way imports from 0.1.10 onto 0.1.11. On that route the new firmware reads the older session and converts it the next time you save an action.
+The encrypted file includes cached characters and books, artwork, local inventory, HP, rolls, Undo and device settings including Wi-Fi credentials. It stays on your computer. The firmware stays installed. Exports are bound to the same physical dial. The utility supports same-version restores on the official **0.1.10**, **0.1.11** and **0.1.12** builds. You can import a 0.1.10 export onto either newer build, or a 0.1.11 export onto 0.1.12. When migrating from 0.1.10, the newer firmware converts the older session the next time you save an action.
 
 **Interrupted import.** Keep both exports. Reconnect, choose the dial again and save the current state to a new file. Then retry the original import. If the running app cannot identify itself, open **Cable & browser help → Recover player data**. It verifies the dial and installed firmware before enabling data transfer. If any check fails, keep the backups.
 

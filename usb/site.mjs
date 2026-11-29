@@ -118,7 +118,7 @@ connect.addEventListener("click", async () => {
       update.hidden = !route;
       if (route) {
         const version = route.target.version;
-        preview.textContent = `Update to ${version} · Build ${route.target.buildId}. Save and verify your player-data export above to unlock this one-way update.`;
+        preview.textContent = `Update to ${version} · Build ${route.target.buildId}. Save and verify your player-data export above to unlock the USB update.`;
         confirm.hidden = false;
         confirm.textContent = `Install ${version}`;
       }

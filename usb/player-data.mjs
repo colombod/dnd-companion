@@ -1,11 +1,15 @@
 // Addresses and build identities are supplied by the installer, never by an archive.
-import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, release} from "./update.mjs";
+import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, release} from "./update.mjs";
 import {digest} from "./factory.mjs";
 
-const builds = [prelaunch, release];
+const builds = [prelaunch, launch, release];
 // Each forward edge names exact builds and the data conversion the target runs.
 // Adding a new target to the download catalog must never create an import route.
-const migrations = new Map([["2cfdf2195/fe8370202","session-v6-to-v7-on-save"]]);
+const migrations = new Map([
+  ["2cfdf2195/fe8370202", "session-v6-to-v7-on-save"],
+  ["2cfdf2195/936b8a358", "session-v6-to-v7-on-save"],
+  ["fe8370202/936b8a358", "preserve-session-v7"],
+]);
 const ranges = [{name:"settings",at:0x9000,length:0x5000},{name:"characters",at:0x610000,length:0x9e0000}];
 const blockSize = 65536;
 const erasedBlock = "ecb99e6ffea7be1e5419350f725da86b";

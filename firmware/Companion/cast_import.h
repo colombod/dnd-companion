@@ -13,6 +13,14 @@ constexpr bool newerBook(unsigned schema,unsigned revision) {
 inline bool playable(unsigned schema){
     return schema>=3 && schema<=version;
 }
+inline bool canOpenPack(unsigned schema,const pack::Source &bag){
+    if(schema==version)return true; // A current sheet also supports table-only potions.
+    if(schema<7 || !playable(schema))return false;
+    // Schema 7 introduced both sections. Either can be present independently.
+    if(bag.find)return true; // An empty imported inventory is still known.
+    for(int balance:bag.money)if(balance>=0)return true;
+    return false;
+}
 inline void filter(JsonDocument &f){
     auto d=f["data"];
     for(auto k:{"spellSlots","pactMagic"}){auto p=d[k][0];p["level"]=p["used"]=p["available"]=true;}
