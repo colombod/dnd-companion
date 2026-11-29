@@ -19,9 +19,9 @@ VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 GUIDE = ROOT / "guide"
 ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
 # Development tags before the first player release have no published manual.
-FIRST_PLAYER_RELEASE = (0, 1, 10)
-INSTALL_REVISIONS = {"v0.1.10": "refs/tags/guide-v0.1.10-usb.1"}
-PLAY_REVISIONS = {"v0.1.10": "refs/tags/guide-v0.1.10-usb.1"}
+FIRST_PLAYER_RELEASE = (0, 1, 11)
+INSTALL_REVISIONS = {}
+PLAY_REVISIONS = {}
 
 
 class PageLinks(HTMLParser):

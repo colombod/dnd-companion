@@ -5,7 +5,7 @@ import { bootPlan, eligible, healthyTarget, install, release, updateRoute, verif
 
 const old = Uint8Array.from(Buffer.from("01000000ffffffffffffffffffffffffffffffffffffffffffffffff9a984347", "hex"));
 const valid = Uint8Array.from(Buffer.from("02000000ffffffffffffffffffffffffffffffffffffffff020000007437f655", "hex"));
-const source = { channel: "dev", version: "0.1.3", slot: "app1", buildId: "1a8dc714d", validity: 2, stage: 0 };
+const source = { channel: "release", version: "0.1.10", slot: "app1", buildId: "2cfdf2195", validity: 2, stage: 0 };
 const plan = bootPlan([old, valid], "app1");
 
 test("plan preserves the valid record whichever sector holds it", () => {
@@ -31,7 +31,7 @@ test("refuse mismatched, pending, ambiguous and corrupt boot records", () => {
 
 test("require exact healthy source, target, and local image", async () => {
   assert.ok(eligible(source));
-  for (const change of [{ stage: 4 }, { validity: 1 }, { buildId: "" }, { channel: "release" }, { slot: "factory" }])
+  for (const change of [{ stage: 4 }, { validity: 1 }, { buildId: "" }, { channel: "dev" }, { slot: "factory" }])
     assert.equal(eligible({ ...source, ...change }), false);
   const target = { ...source, ...release, channel: "release", slot: "app0" };
   assert.ok(healthyTarget(target, "app0"));
@@ -41,10 +41,13 @@ test("require exact healthy source, target, and local image", async () => {
   await assert.rejects(verifyImage(new Uint8Array(release.size)), /checksum/);
 });
 
+const packaged = process.env.COMPANION_USB_SITE;
+const packagedVersion = packaged ? JSON.parse(await readFile(packaged + "/firmware/release.json")).version : null;
+const launchImage = process.env.COMPANION_USB_IMAGE || (packagedVersion === release.version && packaged + "/firmware/app.bin");
 test("qualified artifact stages only after source checks and switches only after readback", {
-  skip: !process.env.COMPANION_USB_IMAGE && "Set COMPANION_USB_IMAGE to the qualified app-only binary",
+  skip: !launchImage && "Run with the launch USB package to exercise the image",
 }, async () => {
-  const bytes = new Uint8Array(await readFile(process.env.COMPANION_USB_IMAGE));
+  const bytes = new Uint8Array(await readFile(launchImage));
   for (const fail of ["chip", "protected", "capacity", "bootloader", "partition map", "running firmware", "app write", "new firmware", null]) {
     const writes = [];
     const mock = {
@@ -57,7 +60,7 @@ test("qualified artifact stages only after source checks and switches only after
         if (op === 0x0e) return address === 0xe000 ? (writes.length === 2 ? plan.record : old) : valid;
         assert.equal(op, 0x13);
         const md5 = { 0: "15bf2a1f056b4eabbc98313956c90ffd", 32768: "e26072f13a22f8f614b8e8b48bd41d7a",
-          3211264: "9ec6d6553f775838fcc5a9e3be1a92e3", 65536: "68ea1c2ffbc990a0e212518fe7437191" };
+          3211264: "d4dd83f12cd9315591bfbae3e90f5d7e", 65536: release.md5 };
         return new TextEncoder().encode(label === "verify " + fail ? "0".repeat(32) : md5[address]);
       },
       async writeFlash(options) {
@@ -74,23 +77,9 @@ test("qualified artifact stages only after source checks and switches only after
   }
 });
 
-test("release builds advance one approved USB step and reject the other step's app", async () => {
-  for (const [version, buildId, expected] of [
-    ["0.1.4", "ccc889911", "0.1.5"],
-    ["0.1.5", "95a184a82", "0.1.6"],
-  ]) {
-    const app = {channel: "release", version, buildId, validity: 2, stage: 0, slot: "app0"};
-    const route = updateRoute(app);
-    assert.equal(route.target.version, expected);
-    assert.equal(updateRoute({...app, buildId: "unknown"}), null);
-    assert.equal(updateRoute({...app, validity: 1}), null);
-    assert.equal(updateRoute({...app, stage: 4}), null);
-    assert.ok(healthyTarget({...app, version: expected, buildId: route.target.buildId}, "app0", route.target));
-    const path = process.env[expected === "0.1.6" ? "COMPANION_USB_016" : "COMPANION_USB_015"];
-    if (path) {
-      const image = new Uint8Array(await readFile(path));
-      await verifyImage(image, route.target);
-      await assert.rejects(verifyImage(image, route.source), /checksum/);
-    }
-  }
+test("only the official prelaunch source can move forward to the launch build", () => {
+  const route = updateRoute(source);
+  assert.equal(route.target.version, "0.1.11");
+  for (const app of [{...source, ...release}, {...source, version:"0.1.5"}, {...source, buildId:"unknown"}])
+    assert.equal(updateRoute(app), null);
 });

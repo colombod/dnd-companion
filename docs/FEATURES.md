@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.10
+## What’s new in 0.1.11
 
-The dice tray opens empty. Tap dice around the rim, then spin to see the chosen dice tumble together. Tap the center of an empty tray to recall that character’s last rolled pool. On a computer, USB setup now gives you the same character, artwork and Wi-Fi controls as phone setup.
+Resolve a weapon attack from your character sheet. Spin to roll, record the hit, then preview damage and resource costs. Paladins can add Divine Smite and Monks can spend Ki or Focus on Flurry. Extra Attack and Undo share the same turn tracker.
 
 ## What works today
 
@@ -16,11 +16,12 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Roll a check or save | Select one of 18 skills, six abilities or six saves. Choose advantage or disadvantage on the glass and spin to roll with the imported modifier. [Checks and saves](MANUAL.md#roll-a-check-or-a-save) |
 | Build a mixed roll | Tap dice around the rim to add them. Hold to remove one every half second. Spin to throw the pool and inspect each result. [Dice tray](MANUAL.md#build-a-dice-pool) |
 | Cast or attack | Browse the character’s spells and actions, review the modifier or save DC, choose a slot, and roll supported attacks and damage. Eligible Metamagic shows the point cost before casting. [Spellbook and equipment](MANUAL.md#look-up-spells-and-actions) |
+| Attack with a weapon | Roll an equipped weapon or unarmed strike. Confirm the outcome to spend the action, roll damage and track remaining swings. [Paladin and Monk walkthrough](MANUAL.md#resolve-a-weapon-attack) |
 | Track a fight | Adjust HP and temporary HP, make death saves, stabilize, and track your action, bonus action and reaction. Record received Guidance or Bardic Inspiration for an eligible roll. [Health](MANUAL.md#hit-points-death-saves-and-stabilization) · [Turn](MANUAL.md#track-your-turn) |
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
 | Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
-| Update and return | Check for a firmware offer, confirm the install, and use **Previous firmware** to return to the verified earlier version. [Install and restore](INSTALL.md) |
+| Install or update | Install the current firmware from your browser. Existing 0.1.10 dials use a preserving USB update. [Install and recover](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)
 

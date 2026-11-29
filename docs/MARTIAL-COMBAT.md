@@ -1,6 +1,6 @@
 # A martial turn on the dial
 
-This guide covers the development build on the Waveshare 1.8-inch knob. The public 0.1.10 guide describes the released controls. Refresh the character and accept the sheet update to load its weapon, unarmed and class data. Existing cached books keep their original rolls until refreshed.
+Companion 0.1.11 resolves weapon and unarmed attacks on the Waveshare 1.8-inch knob. Refresh the character and accept the sheet update to load its weapon, unarmed and class data. Existing cached books keep their original rolls until refreshed.
 
 ### Attack with your equipped weapon
 
@@ -51,4 +51,4 @@ The test imports four synthetic sheets through the production filter, exercises 
 | 2014 Monk 5 attacks with a staff, then uses Flurry | The bonus action and one Ki buy both strikes. The second strike spends no additional Ki. Undo restores one Flurry strike. |
 | 2024 Monk 5 opens with Flurry | The receipt shows one Flurry strike, four Focus and two main-action attacks available. The two staff attacks then use one action. |
 
-The tests use synthetic level-five sheets. A real-world Beyond export with unusual modifiers or source grants still needs comparison against that character’s sheet. A release also needs a separate downgrade test. The development firmware reads the 0.1.10 save format and writes a new combat record that 0.1.10 cannot read directly.
+The tests use synthetic level-five sheets. A real-world Beyond export with unusual modifiers or source grants still needs comparison against that character’s sheet. The launch firmware reads 0.1.10 sessions and saves new combat records in its own format. [USB installation and recovery](INSTALL.md)
