@@ -78,3 +78,21 @@ export async function openSetup(port, onClose, timeout = 4000) {
     return {identity,request,close};
   } catch (error) { await close(); throw error; }
 }
+
+// Probe only previously granted Espressif ports, then release them before offering a choice.
+export const dialFilter = {usbVendorId:0x303a, usbProductId:0x1001};
+export async function findDials(ports, timeout = 1600) {
+  const matching = ports.filter(port => {
+    const info = port.getInfo();
+    return info.usbVendorId === dialFilter.usbVendorId && info.usbProductId === dialFilter.usbProductId;
+  });
+  const results = await Promise.all(matching.map(async port => {
+    try {
+      const probe = await openSetup(port, undefined, timeout);
+      const {identity} = probe;
+      await probe.close();
+      return {port, identity};
+    } catch { return null; }
+  }));
+  return results.filter(Boolean);
+}

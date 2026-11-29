@@ -1,4 +1,4 @@
-import {factoryRelease, verifyLatest, backupFactory, digest, identifyFactory, loadKit, writeFactory} from "./factory.mjs";
+import {factoryRelease, verifyLatest, backupFactory, digest, flashBytes, identifyFactory, loadKit, writeFactory} from "./factory.mjs";
 import {healthyTarget} from "./update.mjs";
 import {readCompanion} from "./probe.mjs";
 
@@ -10,15 +10,19 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
   const file = byId("recovery-file");
   const label = byId("recovery-label");
   const install = byId("first-install");
-  let stage, mac, port, arrival, checksum, current;
+  const retry = byId("retry-release");
+  let stage, mac, port, arrival, checksum, sourceHash, current;
+  let downloadOnly;
   let busy = false;
   const otherPorts = new Set();
 
   function reset() {
     stage = "";
-    mac = port = arrival = checksum = current = null;
+    mac = port = arrival = checksum = sourceHash = current = null;
+    downloadOnly = typeof globalThis.showSaveFilePicker !== "function";
+    backup.textContent = "Save recovery backup";
     otherPorts.clear();
-    cancel.hidden = hardware.hidden = backup.hidden = label.hidden = install.hidden = true;
+    cancel.hidden = hardware.hidden = backup.hidden = label.hidden = retry.hidden = install.hidden = true;
     file.value = "";
     choose.textContent = "Choose dial";
     choose.hidden = false;
@@ -108,36 +112,91 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
     }catch(error){reset();show("Factory dial unconfirmed",error.message+" Check the board model and cable orientation.","choose");}
     finally{busy=false;choose.disabled=false;}
   };
-  backup.onclick=async()=>{
-    if(stage!=="matched" || busy)return;
-    const selected=port;busy=true;choose.disabled=backup.disabled=true;
-    try{
-      show("Reading backup","Connecting to the dial. Its screen may go black during the backup.","reading",1,null);
-      const result=await withRom(selected,loader=>backupFactory(loader,mac,(step,n)=>show(step,Math.round(100*n)+"% · The screen can stay black. Keep the dial plugged in.","reading",1,n)));
-      checksum=result.sha;
-      const link=document.createElement("a");link.href=URL.createObjectURL(new Blob([result.bytes]));
-      link.download="Companion-factory-"+mac.replaceAll(":","")+"-recovery.bin";link.click();
-      const url=link.href;setTimeout(()=>URL.revokeObjectURL(url),60000);
-      backup.hidden=true;label.hidden=false;stage="file";
-      show("Check your recovery file","Choose the backup you just saved. The browser checks the file locally.","reading",1);
-    }catch(error){show("Backup incomplete",error.message);}
-    finally{busy=false;choose.disabled=backup.disabled=false;}
-  };
-  file.onchange=async()=>{
-    const chosen=file.files[0],expected=checksum;
-    if(!chosen || stage!=="file")return;
-    let matches=false;
-    try {matches=chosen.size===16*1024*1024 && await digest(await chosen.arrayBuffer())===expected;}
-    catch { /* The file may have been moved since it was selected. */ }
-    if(!matches){
-      file.value="";show("Recovery file did not match","Choose the verified backup saved for this dial.");return;
-    }
-    if(stage!=="file" || checksum!==expected || file.files[0]!==chosen)return;
+  async function matchesBackup(saved, expected) {
+    return saved.size === flashBytes && await digest(await saved.arrayBuffer()) === expected;
+  }
+  async function loadOffer() {
+    stage = "verified";
+    backup.hidden = label.hidden = retry.hidden = true;
+    const selected = port;
+    show("Recovery copy verified", "Checking the current installer.", "confirmed", 2);
     try {
       const release = await factoryRelease();
-      if(stage!=="file" || checksum!==expected || file.files[0]!==chosen)return;
-      offer(release);
-    }catch(error){file.value="";show("Could not read the installer",error.message+" Choose your recovery file again to retry.");}
+      if (stage === "verified" && port === selected) offer(release);
+    } catch (error) {
+      if (stage !== "verified" || port !== selected) return;
+      retry.hidden = false;
+      show("Could not read the installer", error.message + " Your recovery copy is verified.", "reading", 2);
+    }
+  }
+  retry.onclick = () => { if (stage === "verified") return loadOffer(); };
+  backup.onclick = async () => {
+    if (stage !== "matched" || busy) return;
+    const selected = port;
+    const name = "Companion-" + mac.replaceAll(":", "") + "-" + Date.now() + "-recovery.bin";
+    busy = true; choose.disabled = backup.disabled = true;
+    let handle;
+    try {
+      if (!downloadOnly) {
+        // The file picker must open directly from the button's user activation.
+        try {
+          handle = await globalThis.showSaveFilePicker({suggestedName:name,
+            types:[{description:"Dial recovery image", accept:{"application/octet-stream":[".bin"]}}]});
+        } catch (error) {
+          if (error.name === "AbortError") {
+            show("Save cancelled", "Choose Save recovery backup when you are ready.", "confirmed", 1);
+            return;
+          }
+          if (error.name === "SecurityError" || error.name === "NotAllowedError") {
+            downloadOnly = true;
+            backup.textContent = "Download recovery backup";
+            show("Save through Downloads", "Download the backup, then choose the saved file to verify it.", "confirmed", 1);
+            return;
+          }
+          throw error;
+        }
+        if ((await handle.getFile()).size) throw Error("Choose a new, empty backup file.");
+      }
+      show("Reading backup", "The screen may go black. Keep the dial plugged in.", "reading", 1, null);
+      const result = await withRom(selected, loader => backupFactory(loader, mac, (step,n) =>
+        show(step, Math.round(100*n) + "% · Keep the dial plugged in.", "reading", 1, n)));
+      checksum = result.sha;
+      sourceHash = result.sourceHash;
+      if (handle) {
+        show("Verifying your saved copy", "Checking the file in the location you chose.", "reading", 1, null);
+        if ((await handle.getFile()).size) throw Error("The destination changed. Choose a new, empty backup file.");
+        const writer = await handle.createWritable();
+        try { await writer.write(result.bytes); await writer.close(); }
+        catch (error) { await writer.abort().catch(() => {}); throw error; }
+        if (!await matchesBackup(await handle.getFile(), checksum))
+          throw Error("The saved file did not match this dial. Save a new recovery copy.");
+        await loadOffer();
+      } else {
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(new Blob([result.bytes]));
+        link.href = url; link.download = name; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        backup.hidden = true; label.hidden = false; stage = "file";
+        show("Check your recovery file", "Choose the backup you just saved. The browser checks the file locally.", "reading", 1);
+      }
+    } catch (error) {
+      checksum = sourceHash = null;
+      show("Backup incomplete", error.message, "reading", 1);
+    } finally { busy = false; choose.disabled = backup.disabled = false; }
+  };
+  file.onchange = async () => {
+    const chosen = file.files[0], expected = checksum;
+    if (!chosen || stage !== "file") return;
+    let matches = false;
+    try { matches = await matchesBackup(chosen, expected); }
+    catch { /* A moved or unreadable file cannot establish a recovery copy. */ }
+    if (stage !== "file" || checksum !== expected || file.files[0] !== chosen) return;
+    if (!matches) {
+      file.value = "";
+      show("Recovery file did not match", "Choose the verified backup saved for this dial.");
+      return;
+    }
+    await loadOffer();
   };
   function offer(release) {
     current=release;
@@ -164,7 +223,7 @@ export function factoryControls({show, withRom, choose, connectedPorts}) {
     try{
       const labels = {"app.bin":"Firmware", "partitions.bin":"Flash layout", "selector.bin":"Boot selection", "bootloader.bin":"Startup software"};
       await withRom(selected, loader => writeFactory(loader, mac, images, (name, pct) =>
-        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100), current));
+        show("Installing Companion", labels[name]+" · "+pct+"%. Keep the dial powered even if the screen is black.","reading",2,pct/100), current, sourceHash));
       show("Checking first boot","Waiting for the dial to confirm its firmware and build.","reading",2,null);
       for(let i=0;i<30;i++){
         await new Promise(r=>setTimeout(r,850));

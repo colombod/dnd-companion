@@ -77,11 +77,12 @@ async function readImage(loader, progress) {
 
 export async function backupFactory(loader,mac,progress) {
   await identifyFactory(loader,mac);
+  const sourceHash = await flashDigest(loader, 0, flashBytes, "factory image");
   const bytes=await readImage(loader,n=>progress("Reading backup",n));
   const sha=await digest(bytes);
   const check=await readImage(loader,n=>progress("Verifying backup",n));
   if (await digest(check)!==sha) throw Error("The two flash reads differ. Reconnect and repeat the backup.");
-  return {bytes,sha};
+  return {bytes,sha,sourceHash};
 }
 
 export async function loadKit(release) {
@@ -95,11 +96,12 @@ export async function loadKit(release) {
   }));
 }
 
-export async function writeFactory(loader,mac,images,progress,release) {
+export async function writeFactory(loader,mac,images,progress,release,sourceHash) {
   const files = flashFiles(release);
   if (images.length!==files.length) throw Error("Incomplete installer.");
   for (const [i,file] of files.entries()) await verifyImage(images[i],file);
   await identifyFactory(loader,mac);
+  await checkFlash(loader, 0, flashBytes, sourceHash, "factory image since the recovery backup");
   loader.FLASH_WRITE_SIZE=0x400;
   for (const [i,file] of files.entries()) {
     await loader.writeFlash({eraseAll:false,compress:true,flashMode:"keep",flashFreq:"keep",flashSize:"keep",

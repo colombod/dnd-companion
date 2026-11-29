@@ -90,10 +90,12 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 ## Set up from a computer over USB
 
-1. Plug the powered dial into the computer with a USB data cable. Open [USB setup](../usb/setup.html) in desktop Chrome or Edge and click **Choose dial**. Select the Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close other serial monitors first.
-2. If several devices are plugged in, tap the top status arc on your dial. Match the six-character code under **USB dial code** with the dial code in the browser. **Pulse this dial** sends a short vibration. Choose **Use this dial** once you have identified it. The browser also shows the firmware version and build. Open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
+1. Plug the powered dial into your computer with a USB data cable and open [USB setup](../usb/setup.html) in desktop Chrome or Edge. Click **Find dials** to list dials you have already allowed in this browser. For a new dial, click **Choose USB port** and select its Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close any serial monitor using the port.
+2. Tap the top status arc on the dial to find its six-character **USB dial code**. Select that code in the browser. **Pulse this dial** sends one vibration to the selected unit. Choose **Use this dial** to open its characters, artwork and settings. Open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
 3. Paste individually accessible D&D Beyond links under **Your characters → Add character** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. The open row previews the saved portrait and background. Use the controls beneath either picture to change it. [Edit or restore the pictures](#profile-icon-and-alternate-background).
 4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
+
+![Two previously authorized dials listed by USB code, firmware version and build in the computer setup page.](screens/guide/usb-dial-picker.png)
 
 ![USB setup with Birch’s portrait, background and the table Wi-Fi connection. Illustrated with an example character.](screens/guide/desktop-setup.png)
 
