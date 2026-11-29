@@ -1,6 +1,5 @@
 """Build the local preview, or render the published firmware tags for GitHub Pages."""
 import argparse
-import hashlib
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -10,7 +9,6 @@ from string import Template
 import subprocess
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
-from urllib.request import urlopen
 
 from build_usb_probe import build_site as build_usb_checker
 
@@ -20,16 +18,10 @@ REPO = "colombod/dnd-companion"
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)")
 GUIDE = ROOT / "guide"
 ASSET = re.compile(r"!\[[^\]]*\]\((screens/guide/[a-z0-9-]+\.(?:png|webp))\)")
-# Reviewed installation errata for firmware whose release tag is already public.
-INSTALL_REVISIONS = {
-    "v0.1.5": "refs/tags/guide-v0.1.5-usb.1",
-    "v0.1.7": "refs/tags/guide-v0.1.7-install.1",
-}
-# Player-text corrections are pinned separately from tested installation instructions.
-PLAY_REVISIONS = {"v0.1.7": "refs/tags/guide-v0.1.7-play.3"}
-USB_ZIP = "first-usb-0.1.5.zip"
-USB_URL = f"https://github.com/colombod/dnd-companion-firmware/releases/download/v0.1.5/{USB_ZIP}"
-USB_SHA256 = "b0f27986f2f9cfd678623dd0c13dd4fe6c5b45b985ed166b99aa1847f0dab9c2"
+# Development tags before the first player release have no published manual.
+FIRST_PLAYER_RELEASE = (0, 1, 10)
+INSTALL_REVISIONS = {}
+PLAY_REVISIONS = {}
 
 
 class PageLinks(HTMLParser):
@@ -71,24 +63,13 @@ def content(path, revision):
     return subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT)
 
 
-def copy_first_usb_zip(directory):
-    cached = BUILD / USB_ZIP
-    if cached.exists():
-        data = cached.read_bytes()
-    else:
-        with urlopen(USB_URL, timeout=60) as response:
-            data = response.read()
-    if hashlib.sha256(data).hexdigest() != USB_SHA256:
-        raise ValueError(f"Checksum mismatch for {USB_ZIP}")
-    (directory / USB_ZIP).write_bytes(data)
-
-
 def released_tags():
     tags = subprocess.check_output([
         "gh", "api", "--paginate", f"repos/{REPO}/releases",
         "--jq", ".[] | select(.draft == false and .prerelease == false) | .tag_name",
     ], text=True).splitlines()
-    tags = [tag for tag in tags if tag.startswith("v") and VERSION.fullmatch(tag[1:])]
+    tags = [tag for tag in tags if tag.startswith("v") and VERSION.fullmatch(tag[1:])
+            and tuple(map(int, tag[1:].split("."))) >= FIRST_PLAYER_RELEASE]
     if not tags:
         raise SystemExit("No published stable firmware releases. Use --preview for a local guide.")
     return sorted(tags, key=lambda tag: tuple(map(int, tag[1:].split("."))), reverse=True)
@@ -139,13 +120,6 @@ def render_version(output, tag, latest_tag=None):
         if filename == "features.html" and tag == latest_tag:
             highlight = release_highlight(body, version)
         refs = set(ASSET.findall(body))
-        if filename == "install.html":
-            factory_tool = "install/prepare_first_usb_015.py"
-            if f"]({factory_tool})" in body:
-                refs.add(factory_tool)
-            if f"]({USB_URL})" in body:
-                copy_first_usb_zip(directory)
-                body = body.replace(f"]({USB_URL})", f"]({USB_ZIP})")
         for asset in refs:
             data = content("docs/" + asset, revision)
             if asset in assets and assets[asset] != data:

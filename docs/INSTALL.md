@@ -1,37 +1,33 @@
-# Install or update Companion 0.1.8
+# Install or update Companion 0.1.10
 
-**From 0.1.7 or 0.1.6, you can install 0.1.8 over Wi-Fi on the Waveshare ESP32-S3-Knob-Touch-LCD-1.8.** You choose when to install. Your characters, local play state, artwork and saved networks stay on the dial. After the update, **Previous firmware** returns you to the version you came from.
+On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The public 0.1.10 build is **2cfdf2195**.
 
-## Choose your starting point
+## First install over USB
 
-Tap the top status arc and open **Firmware** to read your installed version and build ID.
+1. Open the [USB installer](https://colombod.github.io/dnd-companion/usb/index.html) in desktop Chrome or Edge and connect a USB data cable. Choose **Choose dial**. With several Espressif devices attached, unplug only the dial and select the port that returns. If the checker sees the other processor, flip the plug **at the dial**.
+2. After the checker identifies the Waveshare factory demo, choose **Save recovery backup**. Keep the 16 MiB file. When prompted, select that saved file to verify it.
+3. Choose **Install Companion 0.1.10**. Keep the cable connected until the installer confirms **0.1.10 · build 2cfdf2195**. Open **USB setup** or scan the two phone setup QR codes on the dial to add your character.
 
-| Your dial | Next step |
-| --- | --- |
-| Companion 0.1.7 · `78c0e14f6` or 0.1.6 · `dcf978eee` | Follow the [Wi-Fi update](#wi-fi-update-and-restore) below. Keep the dial powered through the restart. |
-| Companion 0.1.8 · `e4a9e8b38` | Open the [gesture guide](MANUAL.md#gesture-reference) to play. |
-| Companion 0.1.5 · `95a184a82` | Follow the [USB migration to 0.1.6](#usb-migration-for-015), then update to 0.1.8 over Wi-Fi. |
-| Companion 0.1.4 · `ccc889911` | Use the USB checker with the [0.1.5 app image](https://github.com/colombod/dnd-companion-firmware/releases/download/v0.1.5/waveshare-esp32-s3-knob-touch-lcd-1.8.bin), then follow the 0.1.5 steps. |
-| Factory demo or development 0.1.3 | Start with the [first-install guide](https://colombod.github.io/dnd-companion/guide/v0.1.5/install.html). For 0.1.3 the USB checker first offers the 0.1.4 bridge. |
+![USB cable orientation at the Waveshare dial](screens/guide/usb-check.png)
 
 ## Wi-Fi update and restore
 
-1. Connect the dial to your saved table Wi-Fi. On the character sheet or picker, tap the top status arc → **Firmware → Check now**. Review the 0.1.8 offer. Swipe right to leave it, or tap **Install update**.
-2. Keep the dial powered while it downloads, verifies the app and restarts. Open **Firmware** again and check for **Installed v0.1.8** and build **e4a9e8b38**.
-3. To go back, tap **Previous firmware**. Check the version in the preview, then tap **Restore now**. The dial restarts into its previous app and opens the same local saves. From 0.1.7, look for build **78c0e14f6**. From 0.1.6, look for **dcf978eee**. You can install 0.1.8 again through **Check now**.
+1. Connect to your saved Wi-Fi. Open **Firmware → Check now**. The offer shows **v0.1.10** and **2.53 MiB**. Swipe right to leave, or tap **Install update** to download it.
+2. Keep the dial powered until it restarts. Open **Firmware** and check for **v0.1.10 · 2cfdf2195**. Both the new dice tray and each character’s saved dice pool are available on the sheet.
+3. To return, tap **Previous firmware**. Check the version shown, then tap **Restore now**. The dial starts its previous app with your saved characters, play state, artwork and networks. A dial that started on 0.1.9 build `c03f52337` returns to that build. **Check now** lets you install 0.1.10 again.
 
-| Update offer on the dial (detail) | Restore confirmation on the dial (detail) |
+| Decide whether to update | Confirm a return to 0.1.9 |
 | --- | --- |
-| ![Dial displaying the 0.1.8 offer, download size and Install update](screens/guide/offer-v018.png) | ![Dial showing the 0.1.7 restore preview and Restore now](screens/guide/restore-v017.png) |
-| Checking lets you read the offer before the download starts. | Returning uses the earlier app already on the dial. Your current play state stays available. |
+| ![Update available, v0.1.10, 2.53 MiB and Install update on the dial](screens/guide/offer-v010.png) | ![Restore firmware confirmation showing v0.1.9, Keep characters and Wi-Fi, and Restore now](screens/guide/restore-v019.png) |
 
-## USB migration for 0.1.5
+## Restore a USB recovery backup
 
-1. Keep the dial powered. Use a full verified recovery backup if you need a copy of the entire dial. The [macOS backup instructions](https://colombod.github.io/dnd-companion/guide/v0.1.5/install.html#first-installation-on-macos) describe the read and verification steps.
-2. Download the [0.1.6 app-only firmware](https://github.com/colombod/dnd-companion/releases/download/v0.1.6/waveshare-esp32-s3-knob-touch-lcd-1.8.bin). Its SHA-256 is `d32437730e92bad4e3a776b7d2268885277e1d00bd7654b1ac178e3e42bd4059`.
-3. Open [Check USB](https://colombod.github.io/dnd-companion/usb/index.html) in desktop Chrome or Edge. Choose **Check my dial** and select the Espressif USB JTAG/serial port. If it is missing, flip the plug 180° at the dial. If a previous update check is still displayed, restart the dial and check again.
+**Previous firmware** is the usual way to undo a Wi-Fi update. A full USB recovery image instead returns the entire dial to the moment the backup was taken, including the settings and characters it held then.
 
-   ![Turn the plug over at the dial to select its main processor](screens/guide/usb-check.png)
+For a full recovery, use Espressif’s `esptool` 5 with the same physical dial and its own 16 MiB recovery file. In the commands below, replace `PORT` with the dial’s serial port and `BACKUP.bin` with the saved file. Close the browser’s USB connection first. Run `read-mac` and match the chip address to the one recorded with your backup before writing.
 
-4. Once the checker identifies 0.1.5, select the downloaded file. Check the preview for **0.1.6 · Build ID dcf978eee**, then choose **Install 0.1.6**. Keep the cable connected until **USB update verified** appears. The checker verifies the source, writes the inactive slot, checks it and starts the dial's first-boot health check.
-5. Open the dial’s top status arc → **Firmware** and compare the build ID. Open your usual character, then return to **Firmware → Check now** to reach the main repository over Wi-Fi.
+```sh
+esptool --chip esp32s3 --port PORT --no-stub read-mac
+esptool --chip esp32s3 --port PORT --no-stub --after no-reset write-flash 0x0 BACKUP.bin
+esptool --chip esp32s3 --port PORT --no-stub --after hard-reset verify-flash 0x0 BACKUP.bin
+```

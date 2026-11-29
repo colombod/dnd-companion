@@ -4,7 +4,7 @@ Bring your D&D Beyond fifth-edition character to a **Waveshare ESP32-S3-Knob-Tou
 
 ![Eldritch Blast on the dial showing the character’s attack bonus, two beams and no slot cost](docs/screens/guide/eldritch-blast.png)
 
-Scan the dial’s setup QR code with your phone and add individual character links that open while signed out. The dial supports selected **2014 and 2024** rules, including mixed sheets. It keeps your play state locally. You can refresh your character from Beyond over Wi-Fi.
+The first player release is **0.1.10**. Install it from the browser, then add individual character links from USB setup on your computer or by scanning the setup QR codes with your phone. Character links must open while signed out. The dial supports selected **2014 and 2024** rules, including mixed sheets. It keeps your play state locally. You can refresh your character from Beyond over Wi-Fi.
 
 - [Current player guide, release highlights and installation](https://colombod.github.io/dnd-companion/) · [Firmware downloads](https://github.com/colombod/dnd-companion/releases/latest)
 - [Supported rules and features](https://colombod.github.io/dnd-companion/#rules) · [Request a player feature](https://github.com/colombod/dnd-companion/issues/new/?template=player-feature.yml)
