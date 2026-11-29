@@ -174,6 +174,8 @@ After two minutes without a touch or a turn, the screen dims to 8% on battery or
 
 ## Refresh and play offline
 
+**Taking a break.** Once the dial confirms a change, you can switch it off. On startup it opens the active character’s sheet. Spent spell slots, HP and temporary HP, item counts, coins and tracked turn actions resume from the local save, including values at zero. You can continue offline. If you want a spell or an item use to count before you stop, finish its confirmation first.
+
 **D&D Beyond → dial is a one-way import.** Using a potion, spending gold or adjusting inventory on the dial never updates your Beyond profile. Checking the link leaves your local data in place. When you accept a changed sheet, an item removed on Beyond and its local adjustment disappear. A changed source quantity can also clear the previous Undo. Adjusted counts for items still on the sheet keep their local value until the source matches or you choose **Use sheet**.
 
 To keep a point-in-time copy before a refresh, [export your player data over USB](INSTALL.md#export-or-import-player-data). To carry a change back to Beyond, edit the character there yourself.
