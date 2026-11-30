@@ -1,11 +1,18 @@
 // Addresses and build identities are supplied by the installer, never by an archive.
-import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, gestures, questwheel014, questwheel015, release} from "./update.mjs";
+import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, gestures, questwheel014, questwheel015, questwheel016, release} from "./update.mjs";
 import {digest} from "./factory.mjs";
 
-const builds = [prelaunch, launch, offlinePack, gestures, questwheel014, questwheel015, release];
+const builds = [prelaunch, launch, offlinePack, gestures, questwheel014, questwheel015, questwheel016, release];
 // Each forward edge names exact builds and the data conversion the target runs.
 // Adding a new target to the download catalog must never create an import route.
 const migrations = new Map([
+  ["2cfdf2195/5f40fe6fc", "session-v6-to-v7-on-save"],
+  ["fe8370202/5f40fe6fc", "preserve-session-v7"],
+  ["936b8a358/5f40fe6fc", "preserve-session-v7"],
+  ["b66bc9949/5f40fe6fc", "preserve-session-v7"],
+  ["fe467dca4/5f40fe6fc", "preserve-session-v7"],
+  ["a4311e3f0/5f40fe6fc", "preserve-session-v7"],
+  ["28a1490c2/5f40fe6fc", "preserve-session-v7"],
   ["2cfdf2195/28a1490c2", "session-v6-to-v7-on-save"],
   ["fe8370202/28a1490c2", "preserve-session-v7"],
   ["936b8a358/28a1490c2", "preserve-session-v7"],

@@ -155,7 +155,9 @@ On the picker, the gold line immediately above the name reads **Character 1 of 2
 
 ## Profile icon and alternate background
 
-Open **Your characters** in either **Phone setup** or **USB setup** and select **Edit artwork** under the character’s name. This opens the same controls for a character imported from JSON, created on the dial’s setup page, or linked from D&D Beyond. The **Portrait** and **Background** controls let you edit the pictures independently.
+In **Your characters**, each visible row loads its saved artwork from the dial. The face in the center is the portrait. The illustration around it is the background. Tap the character’s name or **Edit artwork** to see each picture at a larger size. If the row says **Preview unavailable**, open it and choose **Retry artwork preview**. This opens the same controls for a character imported from JSON, created on the dial’s setup page, or linked from D&D Beyond. The **Portrait** and **Background** controls let you edit the pictures independently.
+
+![Phone setup example. The character list shows Birch’s portrait over her background and Ember Vale’s initial. Both rows are closed.](screens/guide/character-list-art.png)
 
 | What you want to change | What to choose |
 | --- | --- |
@@ -397,7 +399,7 @@ The player supplies the target, range, hit outcome, creature type, advantage sou
 
 On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe up to dismiss the offer. Keep the dial powered through its restart.
 
-From 0.1.15, **Check now** offers Questwheel 0.1.16 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.15. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
+From 0.1.16, **Check now** offers Questwheel 0.1.17 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.16. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
 
 ## Playing a Forge Artificer
 
