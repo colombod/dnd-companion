@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Character editor · Questwheel</title><link rel="icon" href="./dragon-eye.jpg"><link rel="stylesheet" href="./style.css"><script type="module" src="./character.mjs"></script></head>
+<body><a class="skip" href="#sheet" data-label>Skip to character sheet</a>
+<header class="mast"><nav aria-label="Questwheel"><a class="brand" href="../index.html"><img src="./dragon-eye.jpg" width="38" height="38" alt="">Questwheel</a><a href="./setup.html" data-label>USB setup</a></nav></header>
+<main class="workbench character-editor"><header class="scene"><div class="scene-copy"><h1 data-label>Character editor</h1>
+<p data-label>Enter the values from your sheet, or open a character file to edit it. You can save the file before connecting your dial.</p></div></header>
+<div class="bench"><section class="setup-card"><div class="sheet-heading"><h2 id="sheet" data-label>Your character</h2><button type="button" class="quiet" id="open-file" disabled data-label>Open character file</button></div>
+<input id="upload" type="file" accept=".json,application/json" hidden><p id="open-status" role="status"></p>
+<form id="editor"><div id="fields"></div><button id="download" disabled data-label>Download character file</button><p id="save-status" role="status"></p></form>
+<noscript>Enable JavaScript to edit and download your character.</noscript></section>
+<aside class="hardware-note"><h2 data-label>Load it on your dial</h2>
+<p data-label>In firmware 0.1.15, open Your characters in USB Setup or Phone setup. Choose Import character file, review the sheet and select Save character.</p>
+<p data-label>To use a public D&amp;D Beyond link instead, connect the dial to Wi-Fi and choose Import from D&amp;D Beyond.</p>
+<a href="./setup.html" data-label>Open USB Setup</a></aside></div></main>
+</body></html>
