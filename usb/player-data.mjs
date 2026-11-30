@@ -1,11 +1,16 @@
 // Addresses and build identities are supplied by the installer, never by an archive.
-import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, gestures, release} from "./update.mjs";
+import {checkFlash, checkRom, flashDigest, bootPlan, words, prelaunch, launch, offlinePack, gestures, questwheel014, release} from "./update.mjs";
 import {digest} from "./factory.mjs";
 
-const builds = [prelaunch, launch, offlinePack, gestures, release];
+const builds = [prelaunch, launch, offlinePack, gestures, questwheel014, release];
 // Each forward edge names exact builds and the data conversion the target runs.
 // Adding a new target to the download catalog must never create an import route.
 const migrations = new Map([
+  ["2cfdf2195/a0b163fc5", "session-v6-to-v7-on-save"],
+  ["fe8370202/a0b163fc5", "preserve-session-v7"],
+  ["936b8a358/a0b163fc5", "preserve-session-v7"],
+  ["b66bc9949/a0b163fc5", "preserve-session-v7"],
+  ["fe467dca4/a0b163fc5", "preserve-session-v7"],
   ["2cfdf2195/fe467dca4", "session-v6-to-v7-on-save"],
   ["fe8370202/fe467dca4", "preserve-session-v7"],
   ["936b8a358/fe467dca4", "preserve-session-v7"],

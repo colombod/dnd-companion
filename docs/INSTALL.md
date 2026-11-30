@@ -1,6 +1,6 @@
-# Install or update Questwheel 0.1.14
+# Install or update Questwheel 0.1.15
 
-On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The 0.1.14 release build ID is **fe467dca4**.
+On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The 0.1.15 release build ID is **a0b163fc5**.
 
 The player guide and USB installer have moved to the [Questwheel site](https://colombod.github.io/questwheel/). Replace bookmarks for the old `/dnd-companion/` Pages site. Existing dials can use their normal Firmware menu.
 
@@ -14,19 +14,19 @@ A factory dial installs the latest stable player release, even when you open the
 
 ![USB cable orientation at the Waveshare dial](screens/guide/usb-check.png)
 
-## Update over Wi-Fi from 0.1.13
+## Update over Wi-Fi from 0.1.14
 
-1. Connect to your saved Wi-Fi. On the dial, tap the top status arc, open **Firmware**, then tap **Check now**. Read the 0.1.14 offer.
-2. Tap **Install update** and keep the dial powered through restart. Open **Firmware** again and check for **0.1.14** and build **fe467dca4**.
-3. To go back, tap **Previous firmware**, review **0.1.13**, and confirm. The dial reopens your saved characters and settings. To come forward again, repeat **Check now → Install update**.
+1. Connect to your saved Wi-Fi. On the dial, tap the top status arc, open **Firmware**, then tap **Check now**. Read the 0.1.15 offer.
+2. Tap **Install update** and keep the dial powered through restart. Open **Firmware** again and check for **0.1.15** and build **a0b163fc5**.
+3. To go back, tap **Previous firmware**, review **0.1.14**, and confirm. The dial reopens your saved characters and settings. To come forward again, repeat **Check now → Install update**.
 
 ![Previous firmware control on the dial after a Wi-Fi installation on an earlier build](screens/guide/previous-firmware.png)
 
-## Update over USB from 0.1.10 through 0.1.13
+## Update over USB from 0.1.10 through 0.1.14
 
 1. Connect the dial and open the [USB installer](https://colombod.github.io/questwheel/usb/index.html). Select **Choose dial** and check the reported version and build. Use **Pulse this dial** if several units are connected.
-2. Under **Player data**, enter and repeat a file password, then select **Export player data**. Once the installer verifies the export, select **Install 0.1.14**. Keep the cable connected until the installer confirms the restarted dial and its build ID.
-3. Open your character and its Pack. Saved inventory and coin balances are available immediately when the cached sheet contains them. The USB route preserves player data. Use the Wi-Fi route from 0.1.13 if you want the on-dial **Previous firmware** option.
+2. Under **Player data**, enter and repeat a file password, then select **Export player data**. Once the installer verifies the export, select **Install 0.1.15**. Keep the cable connected until the installer confirms the restarted dial and its build ID.
+3. Open your character and its Pack. Saved inventory and coin balances are available immediately when the cached sheet contains them. The USB route preserves player data. Use the Wi-Fi route from 0.1.14 if you want the on-dial **Previous firmware** option.
 
 ## Export or import player data
 
@@ -38,7 +38,7 @@ Connect the dial to desktop Chrome or Edge and open the [USB installer and data 
 2. **Preview.** For an import, first export the current dial to a separate file. Open **Import a saved export**, enter the original file’s password, choose its `.dialdata` file and select **Preview import**. Check the date, dial identifier, source firmware and destination firmware. An import replaces the full saved state on that dial.
 3. **Restore or migrate.** Confirm the replacement or migration. The utility writes the changed data, verifies it, then checks the restarted dial and roster. Open a character and check Pack, artwork and Wi-Fi.
 
-The encrypted file includes cached characters and books, artwork, local inventory, HP, rolls, Undo and device settings including Wi-Fi credentials. It stays on your computer. The firmware stays installed. Exports are bound to the same physical dial. The utility supports same-version restores on official builds **0.1.10** through **0.1.14**. An export from any of the first four versions can also be imported onto a later version in this range. When migrating from 0.1.10, the newer firmware converts the older session the next time you save an action.
+The encrypted file includes cached characters and books, artwork, local inventory, HP, rolls, Undo and device settings including Wi-Fi credentials. It stays on your computer. The firmware stays installed. Exports are bound to the same physical dial. The utility supports same-version restores on official builds **0.1.10** through **0.1.15**. An export from any of the first five versions can also be imported onto a later version in this range. When migrating from 0.1.10, the newer firmware converts the older session the next time you save an action.
 
 **Interrupted import.** Keep both exports. Reconnect, choose the dial again and save the current state to a new file. Then retry the original import. If the running app cannot identify itself, open **Cable & browser help → Recover player data**. It verifies the dial and installed firmware before enabling data transfer. If any check fails, keep the backups.
 

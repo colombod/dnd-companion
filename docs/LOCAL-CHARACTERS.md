@@ -1,6 +1,6 @@
-# Local characters in development
+# Create, import and share a local character
 
-The development build adds **Create character**, **Import character file**, **Edit character** and **Export character file** to phone setup and desktop USB setup. Firmware 0.1.14 uses the public D&D Beyond link to import a new character.
+Open **Your characters** in Phone setup or desktop USB Setup to create, import, edit or export a character file. You can keep local characters and characters from public D&D Beyond links together on the same dial.
 
 ## Make a file before connecting the dial
 
