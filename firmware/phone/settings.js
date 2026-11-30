@@ -17,7 +17,7 @@ el('message').textContent=await r.text();await update();return r.ok}catch{el('me
 function setArtBusy(busy){
  artBusy=busy;
  language.disabled=busy || changingLanguage || waitingPhotos.size>0;
- for(const control of root.querySelectorAll('[data-artwork]'))control.disabled=busy;
+ for(const control of root.querySelectorAll('[data-artwork],#addPhoto,#addReframe,#clearAddArt'))control.disabled=busy;
 }
 function artButton(label,action){const control=btn(label,action);control.dataset.artwork='';control.disabled=artBusy;return control}
 function edit(id,name){el('editId').value=id;el('editName').textContent=name;el('editURL').value='https://www.dndbeyond.com/characters/'+id;el('editor').showModal()}
@@ -94,8 +94,9 @@ function renderLibrary(s){
    artworkImage(portraitTools,'portrait-sample');
    if(portraitEditing){
     portraitTools.append(artButton(customPortrait?{{js:Replace portrait}}:{{js:Upload portrait}},()=>chooseArtwork(id,'portrait')));
+    if(customPortrait || (hasAvatar && cached))
+     portraitTools.append(artButton({{js:Reframe portrait}},()=>editSaved(id,'portrait',customPortrait?'portrait':'icon')));
     if(customPortrait){
-     portraitTools.append(artButton({{js:Reframe portrait}},()=>editSaved(id,'portrait')));
      const reset=artButton(hasAvatar?{{js:Use D&D Beyond portrait}}:{{js:Use character initial}},()=>{
       if(confirm({{js:Remove the custom portrait for }}+name+'?')){
        tried.delete(id+'/'+source);post('/avatar/restore-portrait',{id});
@@ -106,6 +107,9 @@ function renderLibrary(s){
    if(s.beyond!==false && hasAvatar && !customPortrait)portraitTools.append(artButton({{js:Refresh profile icon}},()=>remoteArt(id,source)));
    const back=group({{js:Background}},background?{{js:Custom background}}:{{js:Dial illustration}});
    artworkImage(back,'background-sample');
+   if(failedPhotos.has(id))back.append(artButton({{js:Retry background upload}},()=>{
+    waitingPhotos.set(id,failedPhotos.get(id));failedPhotos.delete(id);processArt(state);
+   }));
    back.append(artButton(background?{{js:Replace background}}:{{js:Upload background}},()=>chooseArtwork(id,'background')));
    if(background){
     if(portraitEditing)back.append(artButton({{js:Reframe background}},()=>editSaved(id,'background')));
@@ -128,6 +132,7 @@ async function update(){const request=++requestNumber;try{const r=await requestS
 for(const [id,,finished] of s.jobs){
  if(finished && !s.library.some(row=>row[2]===Number(id)))waitingPhotos.delete(Number(id));
 }
+for(const id of failedPhotos.keys())if(!s.library.some(row=>row[2]===id))failedPhotos.delete(id);
 const artworkPending=artBusy || waitingPhotos.size>0 || !!root.querySelector("dialog[open]");
 language.disabled=changingLanguage || artworkPending;
 if(s.language && s.language!==lang && !language.disabled){reload(s.language);return}
@@ -172,7 +177,7 @@ async function wifiPost(path,fields={}){
  }catch{feedback.textContent={{js:Reconnect to the dial and try again.}};return false}
  finally{wifiBusy=false;delete last.saved;await update()}
 }
-const waitingPhotos=new Map(), tried=new Set();let photoTarget,artBusy=false;
+const waitingPhotos=new Map(), failedPhotos=new Map(), tried=new Set();let photoTarget,artBusy=false;
 function chooseArtwork(id,kind){photoTarget={id,kind};el('choosePhoto').value='';el('choosePhoto').click()}
 async function loadImage(file){
  if(!file||file.size>16*1024*1024)throw Error({{js:Choose an image under 16 MiB.}});
@@ -187,18 +192,19 @@ function drawCrop(canvas,img,zoom,x,y){
  return [left+span/2,top+span/2];
 }
 async function jpeg(canvas,limit){
- for(const quality of [.86,.76,.66,.54,.42,.30]){
+ for(const quality of [.86,.76,.66,.54,.42,.30,.20,.12,.06]){
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=limit)return blob}
  throw Error({{js:Image could not fit the dial.}});
 }
-async function cropArtwork(file,kind,host){
- const img=await loadImage(file),dialog=el('crop'),canvas=el('preview'),zoom=el('zoom');
+async function cropArtwork(file,kind,host,saved=false){
+ const frame=await prepareFrame(file,kind,saved);
+ const img=await loadImage(frame.source),dialog=el('crop'),canvas=el('preview'),zoom=el('zoom');
  const portrait=kind==='portrait';
  canvas.width=canvas.height=portrait?128:360;
  el('cropTitle').textContent=portrait?{{js:Crop portrait}}:{{js:Crop background}};
- el('cropHint').textContent=portrait?{{js:Drag to frame the face. The dial stores this 128 × 128 crop.}}:{{js:Drag to frame the artwork. Only this 360 × 360 crop goes to the dial.}};
- let x=img.width/2,y=img.height/2,prev=null;
- zoom.value=1;function draw(){[x,y]=drawCrop(canvas,img,Number(zoom.value),x,y)}draw();
+ el('cropHint').textContent={{js:Drag to move the picture. You can adjust this framing again later.}};
+ let x=img.width*frame.x,y=img.height*frame.y,prev=null;
+ zoom.value=frame.zoom;function draw(){[x,y]=drawCrop(canvas,img,Number(zoom.value),x,y)}draw();
  zoom.oninput=draw;
  canvas.onkeydown=e=>{
   const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
@@ -222,42 +228,53 @@ async function cropArtwork(file,kind,host){
  });}finally{
   if(host){parent.append(dialog);localForm.hidden=false;el(kind+'File').focus();}
  }
- return accepted?jpeg(canvas,portrait?12288:40960):null;
+ if(!accepted)return null;
+ return finishFrame(canvas,{source:frame.source,zoom:Number(zoom.value),x:x/img.width,y:y/img.height},kind);
 }
 async function sendArt(id,blob,kind,source=0){
  placeMessage(id);message.textContent={{js:Saving artwork…}};
  const body=new FormData();body.append('image',blob,kind+'.jpg');
  const r=await requestSetup('/avatar?id='+id+'&kind='+kind+'&source='+source,{method:'POST',body});
- if(!r.ok)throw Error(await r.text());delete last.library;el('message').textContent=kind==='portrait'?{{js:Custom portrait saved.}}:kind==='icon'?{{js:Profile icon saved.}}:{{js:Background saved on the dial.}};
+ if(!r.ok)throw Error(await r.text());
+ if(kind==='background')failedPhotos.delete(id);
+ delete last.library;el('message').textContent=kind==='portrait'?{{js:Custom portrait saved.}}:kind==='icon'?{{js:Profile icon saved.}}:{{js:Background saved on the dial.}};
 }
 async function remoteArt(id,source){if(artBusy || stopped)return;setArtBusy(true);tried.add(id+'/'+source);placeMessage(id);el('message').textContent={{js:Fetching profile icon…}};
  try{const base='/avatar/source?id='+id+'&source='+source;let size=0;for(let poll=0;poll<100 && !stopped;poll++){const r=await requestSetup(base,{cache:'no-store'});if(r.status===202){await new Promise(res=>setTimeout(res,600));continue}if(!r.ok)throw Error(await r.text());size=Number(await r.text());break}
  if(!size||size>4194304)throw Error({{js:Profile icon unavailable.}});const parts=[];
  for(let offset=0;offset<size && !stopped;){const r=await requestSetup(base+'&offset='+offset,{cache:'no-store'});if(r.status!==200)throw Error({{js:Icon transfer interrupted}});const part=await r.blob();if(!part.size)throw Error({{js:Icon transfer interrupted}});parts.push(part);offset+=part.size}
  if(stopped)return;
- const img=await loadImage(new Blob(parts)),canvas=document.createElement('canvas');canvas.width=canvas.height=128;
- drawCrop(canvas,img,1,img.width/2,img.height/2);await sendArt(id,await jpeg(canvas,12288),'icon',source);
+ const frame=await prepareFrame(new Blob(parts),'portrait',false),img=await loadImage(frame.source);
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
+ drawCrop(canvas,img,1,img.width/2,img.height/2);await sendArt(id,await finishFrame(canvas,frame,'portrait'),'icon',source);
  }catch(e){el('message').textContent=e.message}finally{setArtBusy(false)}}
 async function processArt(s){if(stopped || !artwork || artBusy)return;for(const [name,detail,id,hasAvatar,background,cached,source,customPortrait] of s.library){
- if(waitingPhotos.has(id)){const blob=waitingPhotos.get(id);waitingPhotos.delete(id);setArtBusy(true);try{await sendArt(id,blob,'background')}catch(e){el('message').textContent=e.message}finally{setArtBusy(false)}return;}
+ if(waitingPhotos.has(id)){
+  const blob=waitingPhotos.get(id);waitingPhotos.delete(id);setArtBusy(true);
+  try{await sendArt(id,blob,'background');}
+  catch(error){failedPhotos.set(id,blob);delete last.library;message.textContent=error.message;}
+  finally{setArtBusy(false);}
+  return;
+ }
  if(s.beyond!==false&&!customPortrait&&s.online&&hasAvatar&&!cached&&!tried.has(id+'/'+source)){remoteArt(id,source);return;}}}
-async function editArtwork(id,kind,getImage){
+async function editArtwork(id,kind,getImage,saved=false){
  if(artBusy || stopped)return;
  placeMessage(id);setArtBusy(true);
  try{
   const file=await getImage();
   if(stopped)return;
-  const blob=await cropArtwork(file,kind);
+  const blob=await cropArtwork(file,kind,null,saved);
   if(blob && !stopped)await sendArt(id,blob,kind);
  }catch(err){el('message').textContent=err.message}
  finally{setArtBusy(false);if(!stopped)await update()}
 }
-function editSaved(id,kind){
- return editArtwork(id,kind,async()=>{
-  const response=await requestSetup('/avatar/saved?id='+id+'&kind='+kind,{cache:'no-store'});
-  if(!response.ok)throw Error({{js:Saved artwork unavailable.}});
-  return response.blob();
- });
+async function savedPicture(id,kind){
+ const response=await requestSetup('/avatar/saved?id='+id+'&kind='+kind,{cache:'no-store'});
+ if(!response.ok)throw Error({{js:Saved artwork unavailable.}});
+ return response.blob();
+}
+function editSaved(id,kind,sourceKind=kind){
+ return editArtwork(id,kind,()=>savedPicture(id,sourceKind),true);
 }
 el('choosePhoto').onchange=e=>{
  const file=e.target.files[0];if(file && photoTarget)editArtwork(photoTarget.id,photoTarget.kind,()=>file);
@@ -274,15 +291,47 @@ language.onchange=async ()=>{
  language.value=lang;changingLanguage=false;language.disabled=false;
 };
 el('pickerArt').onchange=async e=>{if(!await post('/picker/art',{mode:e.target.value}))el('pickerArt').value=state.pickerArt};
-el('add').onsubmit=async e=>{e.preventDefault();const link=e.target.elements.link.value.trim(),file=el('addPhoto').files[0];let id,blob;
- if(file){try{const u=new URL(link),match=u.pathname.match(/^\/characters\/(\d+)(?:\/[\w-]+)?\/?$/);if(!match||link.includes('\n')||u.protocol!=='https:'||!['www.dndbeyond.com','dndbeyond.com'].includes(u.host))throw Error();id=Number(match[1]);if(!id||id>4294967295)throw Error();}
- catch{el('message').textContent={{js:Add one link at a time when including a background.}};return;}
- if(artBusy){el('message').textContent={{js:Finish editing the current image first.}};return;}
- setArtBusy(true);
- try{blob=await cropArtwork(file,'background');if(!blob || stopped)return}
- catch(err){el('message').textContent=err.message;return}
- finally{setArtBusy(false)}}
- if(await post('/character',{link})){if(id && blob)waitingPhotos.set(id,blob);el('add').reset();await update()}};
+let addBackground=null;
+function setAddBackground(blob){
+ const preview=el('addArtPreview');
+ if(preview.hasAttribute('src'))URL.revokeObjectURL(preview.src);
+ preview.removeAttribute('src');addBackground=blob;
+ if(blob)preview.src=URL.createObjectURL(blob);
+ el('addArtDraft').hidden=!blob;
+}
+el('clearAddArt').onclick=()=>setAddBackground(null);
+async function frameAddBackground(file,saved){
+ if(!file || artBusy || stopped)return;
+ setArtBusy(true);el('addLinks').disabled=true;el('addPhoto').disabled=true;
+ try{
+  const crop=await cropArtwork(file,'background',null,saved);
+  if(crop && !stopped)setAddBackground(crop);
+ }catch(error){placeMessage();message.textContent=error.message}
+ finally{setArtBusy(false);el('addLinks').disabled=false;el('addPhoto').disabled=false;}
+}
+el('addPhoto').onchange=e=>{
+ const input=e.target,file=input.files[0];input.value='';
+ return frameAddBackground(file,false);
+};
+el('addReframe').onclick=()=>frameAddBackground(addBackground,true);
+el('add').onsubmit=async e=>{
+ e.preventDefault();const link=e.target.elements.link.value.trim(),blob=addBackground;
+ let id;
+ if(blob){
+  try{
+   const u=new URL(link),match=u.pathname.match(/^\/characters\/(\d+)(?:\/[\w-]+)?\/?$/);
+   if(!match || link.includes('\n') || u.protocol!=='https:' || !['www.dndbeyond.com','dndbeyond.com'].includes(u.host))throw Error();
+   id=Number(match[1]);if(!id||id>4294967295)throw Error();
+  }catch{placeMessage();message.textContent={{js:Add one link at a time when including a background.}};return;}
+ }
+ const form=el('add');if(form.inert)return;form.inert=true;
+ try{
+  if(await post('/character',{link})){
+   if(blob)waitingPhotos.set(id,blob);
+   setAddBackground(null);form.reset();await update();
+  }
+ }finally{form.inert=false;}
+};
 el('edit').onsubmit=async e=>{e.preventDefault();if(await post('/character/edit',new FormData(e.target)))el('editor').close()};
 el('cancel').onclick=()=>el('editor').close();el('scan').onclick=()=>wifiPost('/wifi/scan');
 el('nearby').onchange=()=>{el('manual').hidden=!!el('nearby').value;el('password').value=''};
@@ -297,7 +346,7 @@ el('apply').onclick=()=>decide('1');el('keep').onclick=()=>decide('0');el('addPh
 update();
 const timer=setInterval(update,2000);
 return ()=>{
- stopped=true;clearPreviews();clearInterval(timer);waitingPhotos.clear();
+ stopped=true;clearPreviews();clearInterval(timer);waitingPhotos.clear();failedPhotos.clear();setAddBackground(null);
  for(const dialog of root.querySelectorAll('dialog[open]'))dialog.close('cancel');
 };
 }

@@ -2,22 +2,22 @@ const localDialog=el('localEditor'), localForm=el('localForm');
 const localError=el('localError');
 let editingId=0,editingRevision=0,readRows;
 const artKinds=['portrait','background'];
-const stagedArt=new Map(),editorUrls=new Map();
+const stagedArt=new Map(),editorPictures=new Map();
 let artSession=0,savingLocal=false,croppingLocal=false;
 function clearEditorArt(){
  ++artSession;stagedArt.clear();
- for(const url of editorUrls.values())URL.revokeObjectURL(url);
- editorUrls.clear();
+ for(const picture of editorPictures.values())URL.revokeObjectURL(picture.url);
+ editorPictures.clear();
  for(const kind of artKinds){
   const preview=el(kind+'Preview');preview.hidden=true;preview.removeAttribute('src');
-  el(kind+'File').value='';
+  el(kind+'File').value='';el(kind+'Reframe').hidden=true;
  }
 }
 function showEditorImage(kind,blob){
- const previous=editorUrls.get(kind),url=URL.createObjectURL(blob);
- editorUrls.set(kind,url);
+ const previous=editorPictures.get(kind),url=URL.createObjectURL(blob);
+ editorPictures.set(kind,{blob,url});el(kind+'Reframe').hidden=false;
  const preview=el(kind+'Preview');preview.src=url;preview.hidden=false;
- if(previous)URL.revokeObjectURL(previous);
+ if(previous)URL.revokeObjectURL(previous.url);
 }
 async function loadEditorImage(id,kind,sourceKind,session){
  try{
@@ -27,16 +27,23 @@ async function loadEditorImage(id,kind,sourceKind,session){
   if(session===artSession && !stagedArt.has(kind))showEditorImage(kind,blob);
  }catch{}
 }
-for(const kind of artKinds)el(kind+'File').onchange=async e=>{
- const input=e.target,file=input.files[0],session=artSession;
- input.value='';if(!file || savingLocal || croppingLocal)return;
+async function frameLocal(kind,file,saved){
+ const session=artSession;
+ if(!file || savingLocal || croppingLocal)return;
  croppingLocal=true;el('localSave').disabled=true;
  try{
-  const blob=await cropArtwork(file,kind,localDialog);
+  const blob=await cropArtwork(file,kind,localDialog,saved);
   if(blob && session===artSession){stagedArt.set(kind,blob);showEditorImage(kind,blob);localError.textContent='';}
  }catch(error){localError.textContent=error.message}
  finally{croppingLocal=false;el('localSave').disabled=false;}
-};
+}
+for(const kind of artKinds){
+ el(kind+'Reframe').onclick=()=>frameLocal(kind,editorPictures.get(kind)?.blob,true);
+ el(kind+'File').onchange=e=>{
+  const input=e.target,file=input.files[0];input.value='';
+  return frameLocal(kind,file,false);
+ };
+}
 localDialog.oncancel=e=>{
  if(savingLocal || croppingLocal)e.preventDefault();
  if(croppingLocal && el('crop').open)el('crop').close('cancel');

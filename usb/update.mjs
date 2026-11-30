@@ -1,5 +1,12 @@
 // USB updates write only the inactive app slot and its OTA selector.
 export const release = Object.freeze({
+  "version": "0.1.16",
+  "buildId": "28a1490c2",
+  "size": 2775728,
+  "md5": "daec227605fbeb4f5adca141c32e7921",
+  "sha256": "71fe1ae0cd01291fb20aa575398faffa9d4ac045cb62fad80b4b71607e08709f"
+});
+export const questwheel015 = Object.freeze({
   "version": "0.1.15",
   "buildId": "a4311e3f0",
   "size": 2756400,
@@ -36,6 +43,7 @@ export const launch = Object.freeze({
 });
 export const prelaunch = Object.freeze({"version": "0.1.10", "buildId": "2cfdf2195", "size": 2657344, "md5": "d4dd83f12cd9315591bfbae3e90f5d7e", "sha256": "02b7421ae776921c3861be4da8d8cfc9d4209effaa192a7182166c464455dc7c"});
 const routes = [
+  { source: questwheel015, channel: "release", target: release },
   { source: questwheel014, channel: "release", target: release },
   { source: gestures, channel: "release", target: release },
   { source: offlinePack, channel: "release", target: release },

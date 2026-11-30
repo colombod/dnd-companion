@@ -1,6 +1,6 @@
 # Firmware update engineering and qualification
 
-**0.1.15 offers an opt-in Wi-Fi update from 0.1.14 and a Previous firmware route back to that build.** First installation, USB updates, player-data transfer and recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
+**0.1.16 offers an opt-in Wi-Fi update from 0.1.15. On a dial updated over Wi-Fi, Previous firmware returns to 0.1.15.** First installation, USB updates, player-data transfer and recovery are in the [installation guide](INSTALL.md). The engineering records below describe earlier prototypes.
 
 For saved-data changes, use the [character format and compatibility tests](CHARACTER-FORMAT.md).
 

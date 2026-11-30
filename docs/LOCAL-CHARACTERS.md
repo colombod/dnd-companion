@@ -13,7 +13,7 @@ Open the [web character editor](https://colombod.github.io/questwheel/usb/charac
 | Use the file you saved | Choose **Import character file**, open the JSON file, review the values and choose **Save character**. |
 | Use a character on D&D Beyond | Connect the dial to table Wi-Fi. Choose **Import from D&D Beyond**, paste the public share link and choose **Add to dial**. |
 
-In the file preview, **Character artwork** lets you select and crop a portrait, a background or both before saving. To change either picture later, expand the character under **Your characters** on the phone or USB. Exporting a character JSON gives you its sheet values. The full player-data backup includes its saved pictures.
+In the file preview, **Character artwork** lets you select and crop a portrait, a background or both before saving. Choose **Reframe portrait** or **Reframe background** to adjust a picture you just selected. To readjust the saved framing later from either setup screen, expand the character under **Your characters** on the phone or USB. Exporting a character JSON gives you its sheet values. The full player-data backup includes its saved pictures.
 
 ## Convert a public sheet for offline use
 

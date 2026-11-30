@@ -4,7 +4,7 @@ Play your fifth-edition D&D character on a **Waveshare ESP32-S3-Knob-Touch-LCD-1
 
 ![Eldritch Blast on the dial showing the character’s attack bonus, two beams and no slot cost](docs/screens/guide/eldritch-blast.png)
 
-**Getting started with 0.1.15.** In Phone setup or USB Setup, import a Questwheel character file or paste a public D&D Beyond character link. The dial needs internet access only for the D&D Beyond import. Once saved, the character plays offline. Inventory and other changes you make at the table stay on your dial.
+**Getting started.** In Phone setup or USB Setup, import a Questwheel character file or paste a public D&D Beyond character link. The dial needs internet access only for the D&D Beyond import. Once saved, the character plays offline. Inventory and other changes you make at the table stay on your dial.
 
 Questwheel supports selected 2014 and 2024 rules, including characters that use both editions. If you bookmarked the former D&D Companion site, use the Questwheel links below.
 

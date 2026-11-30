@@ -160,13 +160,13 @@ Open **Your characters** in either **Phone setup** or **USB setup** and select *
 | What you want to change | What to choose |
 | --- | --- |
 | The face in the center | Under **Portrait**, choose **Upload portrait**. Drag and zoom in the round preview, then choose **Use crop**. This becomes the character’s portrait on the picker and sheet, even if their D&D Beyond profile has no picture. |
-| An existing custom portrait | **Reframe portrait** starts with the saved image. **Replace portrait** starts with a new file. **Cancel** keeps the current portrait. |
+| An existing custom portrait | **Reframe portrait** opens the picture at its last zoom and position. Zoom out or drag to bring a different part of the picture into view. **Replace portrait** starts with a new file. **Cancel** keeps the current portrait. |
 | Return to the profile picture | Choose **Use D&D Beyond portrait**. The current cached icon works offline. If the linked picture has changed, keep setup open while the dial fetches it over Wi-Fi. A character with no linked picture offers **Use character initial**. |
 | The illustration behind the face | Under **Background**, choose **Upload background**, **Replace background**, **Reframe background**, or **Remove background**. You can also attach a background when adding a single link. |
 
 ![Birch’s cropped portrait and full-screen background, each shown above its replace and reframe controls.](screens/guide/character-art-edit.png)
 
-A sheet refresh preserves your custom portrait and background for that character. Both work offline. The centered portrait is a **128 × 128 JPEG, up to 12 KiB**. The full-screen background is a **360 × 360 JPEG, up to 40 KiB**. You can choose an original image up to 16 MiB. The dial stores the finished crop. To include pixels outside a saved crop, choose **Replace** and select the original again.
+A sheet refresh preserves your custom portrait and background for that character. Both work offline. The centered portrait is a **128 × 128 JPEG, up to 12 KiB**. The full-screen background is a **360 × 360 JPEG, up to 40 KiB**. You can choose an original image up to 16 MiB. For a new picture, the dial keeps a compact copy of the whole image and its framing within that same size limit. Choose **Reframe portrait** or **Reframe background** before saving a new character or later from either setup screen. For example, choose a photo on your phone, then open USB Setup the next day to move the face to the center. Pictures saved with an older editor can be reframed within their saved square. To recover parts an older editor discarded, replace the picture once with the original.
 
 Under **Dial preferences**, choose **Background + icon**, **Icon only**, or **Background only** for the picker. The character sheet shows both layers. Removing a background returns that character to the dial’s built-in illustration.
 
@@ -188,7 +188,9 @@ With USB power detected, the dial shows **⚡ On charger**. Device status adds *
 
 **Adjust the screen for your table.** Tap the top arc, then turn the ring or tap **− / +** beside **Brightness**. Choose 20%, 40%, 60%, 80% or 100%. This percentage controls the screen. The dial remembers it after a restart, for every character.
 
-After two minutes without a touch or a turn, the screen dims to 8% on battery or USB. Touch anywhere or turn the ring once to wake it at your chosen brightness. Lift your finger or let the ring settle before playing. The waking gesture only lights the screen, so it is safe to wake the dial with your finger over a die.
+After two minutes without a touch or ring turn, a moving gold flare covers the screen and the backlight dims to 8%, on battery or USB. Tap once or turn the ring to return to the same screen at your chosen brightness. The wake gesture is consumed. If you left dice selected, lift your finger or let the ring settle, then spin again when you want to roll.
+
+![Two frames of the moving flare on the idle round display. Host render of the firmware animation.](screens/guide/idle-flare.png)
 
 ## Refresh and play offline
 
@@ -395,7 +397,7 @@ The player supplies the target, range, hit outcome, creature type, advantage sou
 
 On the picker or sheet, tap the **top status arc → Firmware**. **Installed** and **Build ID** identify the software on your dial. Tap **Check now** on Wi-Fi to see an offer. Read the changes, then tap **Install update** or swipe up to dismiss the offer. Keep the dial powered through its restart.
 
-From 0.1.14, **Check now** offers Questwheel 0.1.15 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.14. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
+From 0.1.15, **Check now** offers Questwheel 0.1.16 over Wi-Fi. After installation, **Previous firmware** lets you return to 0.1.15. For first installs and earlier supported builds, follow the [USB installation guide](INSTALL.md).
 
 ## Playing a Forge Artificer
 

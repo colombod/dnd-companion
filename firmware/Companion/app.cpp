@@ -4,6 +4,7 @@
 #include "ota.h"
 #include "board.h"
 #include "backlight.h"
+#include "idle_scene.h"
 #include "play.h"
 #include "dice_gestures.h"
 #include "book_ui.h"
@@ -121,11 +122,18 @@ static void adjustLight(int steps) {
 static bool wakeOnly(uint32_t now) {
     bool dimmed=light.dimmed;
     bool consumed=light.input(now);
-    if (dimmed) display_set_brightness(light.percent());
+    if (dimmed) {
+        idle_scene::dismiss();
+        display_set_brightness(light.percent());
+    }
     return consumed;
 }
 static void updateLight(uint32_t now) {
-    if (light.idle(now)) display_set_brightness(light.percent());
+    if (light.idle(now)) {
+        display_set_brightness(light.percent());
+        idle_scene::show(now);
+    }
+    idle_scene::tick(now);
     if (light.level==savedLight || now-lightAdjustedAt<backlight::saveQuietMs) return;
     if (ui::saveBrightness(light.level)) savedLight=light.level;
     else {
