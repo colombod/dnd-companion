@@ -22,7 +22,7 @@ def setup_renderer(root, lang):
             if lang != "en":
                 validator = re.sub(r'return "([^"]+)";', lambda m:
                     "return " + json.dumps(errors[m[1]][lang], ensure_ascii=False) + ";", validator)
-            editor = "\n".join((validator, render("character-fields.js"), render("local-editor.js")))
+            editor = "\n".join((validator, render("character-fields.js"), render("artwork-frame.js"), render("local-editor.js")))
             source = source.replace("/* local-character-editor */", editor)
         return re.sub(r"\{\{(js|html):([^{}]+)\}\}", translate, source)
     return render

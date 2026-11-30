@@ -1,4 +1,6 @@
 {
+  "Retry background upload": {"it":"Riprova a caricare lo sfondo","es":"Reintentar subir el fondo"},
+  "Drag to move the picture. You can adjust this framing again later.": {"it":"Trascina per spostare l’immagine. Puoi modificare di nuovo l’inquadratura in seguito.","es":"Arrastra para mover la imagen. Puedes volver a ajustar el encuadre más adelante."},
   "Edit artwork": {"it": "Modifica immagini", "es": "Editar imágenes"},
   "Character artwork": {"it": "Immagini del personaggio", "es": "Imágenes del personaje"},
   "Character saved. Choose Save character again to retry the remaining artwork.": {"it": "Personaggio salvato. Seleziona di nuovo Salva personaggio per riprovare a salvare le immagini rimanenti.", "es": "Personaje guardado. Selecciona Guardar personaje de nuevo para reintentar guardar las imágenes pendientes."},

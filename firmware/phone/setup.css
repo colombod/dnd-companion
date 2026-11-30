@@ -113,3 +113,4 @@
 .setup-form .art-hint { display:inline-block; color:var(--jade); font-size:.85rem; }
 .setup-form details[open]>summary .art-hint { display:none; }
 .setup-form #localEditor>#crop { position:static; width:100%; max-height:none; margin:0; padding:0; border:0; }
+.setup-form #addArtPreview { display:block; width:4rem; height:4rem; margin:.4rem 0; border-radius:50%; }

@@ -29,7 +29,7 @@ test("web editor rejects incompatible files and over-budget UTF-8 values before 
   ]) assert.ok(characterProblem({...caster,...changes},keys), JSON.stringify(changes));
 });
 
-test("Files opens a preview before connecting to the dial and preserves it on an invalid replacement", async () => {
+async function editorFixture(extra={}) {
   const {runInNewContext} = await import("node:vm");
   const {execFileSync} = await import("node:child_process");
   const controller = execFileSync("python3", ["-c", [
@@ -48,18 +48,48 @@ test("Files opens a preview before connecting to the dial and preserves it on an
   class FileReader {
     readAsText(file) { this.result=file.text; this.onload(); }
   }
-  runInNewContext(controller, {el, FileReader, crypto, characterProblem,artwork:true,portraitEditing:true,
+  runInNewContext(controller, {el, FileReader, crypto, URL, characterProblem,artwork:true,portraitEditing:true,
     modifierNames:fields.modifierNames, slug:fields.slug, state:{library:[]},
     characterFields:(_root,file)=>{preview=file; return ()=>file},
-    requestSetup:()=>{++requests; throw Error("Dial disconnected")},
+    requestSetup:()=>{++requests; throw Error("Dial disconnected")}, ...extra,
   });
   function choose(text) { return el("localUpload").onchange({target:{files:[{text,size:text.length}]}}); }
+  return {el,choose,get preview(){return preview}, get requests(){return requests}};
+}
+
+test("Files opens a preview before connecting to the dial and preserves it on an invalid replacement", async () => {
+  const fixture=await editorFixture();
+  const {choose,el}=fixture;
   await choose("\uFEFF"+JSON.stringify(martial));
   assert.equal(el("localEditor").open,true);
-  assert.equal(preview.name,"Ember Vale");
-  assert.equal(preview.maxHP,29);
+  assert.equal(fixture.preview.name,"Ember Vale");
+  assert.equal(fixture.preview.maxHP,29);
   await choose("{");
   assert.equal(el("localError").textContent,"Choose a Questwheel character JSON file.");
-  assert.equal(preview.name,"Ember Vale");
-  assert.equal(requests,0);
+  assert.equal(fixture.preview.name,"Ember Vale");
+  assert.equal(fixture.requests,0);
+});
+
+test("both images can be reframed in the import preview without choosing another file", async () => {
+  const calls=[], selection=new Blob(["selection"]), crop=new Blob(["saved frame"]);
+  const {el,choose}=await editorFixture({cropArtwork:async (file,kind,host,saved)=>{
+    calls.push({file,kind,saved});
+    return saved ? null : crop; // Cancel the second edit.
+  }});
+  await choose(JSON.stringify(martial));
+  for(const kind of ["portrait","background"]){
+    const action=el(kind+"Reframe");
+    assert.equal(action.hidden,true);
+    await el(kind+"File").onchange({target:{files:[selection]}});
+    assert.equal(action.hidden,false);
+    const preview=el(kind+"Preview").src;
+    await action.onclick();
+    await action.onclick();
+    assert.deepEqual(calls.splice(0),[
+      {file:selection,kind,saved:false},{file:crop,kind,saved:true},{file:crop,kind,saved:true}
+    ]);
+    assert.equal(el(kind+"Preview").src,preview);
+  }
+  const dialog=el("localEditor"); dialog.open=false; dialog.onclose({target:dialog});
+  assert(el("portraitReframe").hidden && el("backgroundReframe").hidden);
 });
