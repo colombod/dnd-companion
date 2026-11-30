@@ -9,6 +9,9 @@ on:
       - 'tools/build_usb_probe.py'
       - 'tools/check_pack.cpp'
       - 'tools/check_character_format.cpp'
+      - 'tools/check_local_character.cpp'
+      - 'firmware/phone/**'
+      - 'tools/setup_assets.py'
       - 'tools/check_restore_pair.py'
       - 'tools/test_support/**'
       - '.github/workflows/character-format.yml'
@@ -39,6 +42,12 @@ jobs:
             -fsanitize=address,undefined -fno-sanitize-recover=all tools/check_pack.cpp \
             firmware/Companion/session_store.cpp -o "$RUNNER_TEMP/pack"
           "$RUNNER_TEMP/pack"
+      - name: Play local characters and round-trip their portable files
+        run: |
+          c++ -std=c++17 -Itools/test_support -I"$RUNNER_TEMP/headers/ArduinoJson-7.4.2/src" \
+            -fsanitize=address,undefined -fno-sanitize-recover=all tools/check_local_character.cpp \
+            firmware/Companion/session_store.cpp -o "$RUNNER_TEMP/local-character"
+          "$RUNNER_TEMP/local-character"
       - name: Read and write across firmware revisions
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

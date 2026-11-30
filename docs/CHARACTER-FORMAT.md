@@ -10,6 +10,8 @@ The launch firmware stores a character summary, a book of spells and actions, an
 
 ## How to add a field
 
+Local characters use the same summary, book and session stores. Their device-assigned ID stays with the entry through edits. The roll snapshot’s reserved byte is `0x51` for local characters. The book’s `local` key carries the versioned portable source object, including unknown optional fields. Setup validates the new book, writes and reads back the inactive bank, then commits its pointer. An ordinary edit does not write a session or Undo bank. A stale editor must reopen the saved character before applying a different file. [Portable format and examples](LOCAL-CHARACTERS.md)
+
 Keep the 1,068-byte launch picker summary and 416-byte session core fixed. Keep the meaning, order and representation of their existing fields. The build checks their sizes. New book keys can share schema 8. Increment `casting::importRevision` when a feature needs a full import to populate them. Extension-aware firmware can play the known parts of a newer revision of schema 8. It asks for a firmware update before it would replace a book produced by a newer importer.
 
 Give each optional profile or session field a permanent nonzero 16-bit ID in its own store. Record the ID, value encoding and missing-value behavior here when the first feature uses it. Neither store has allocated a production ID yet. Encode integers explicitly and keep values independent of C++ struct padding. Allocate a new ID when a value's meaning changes. Reading an absent field returns no value. A zero-length edit deletes only that field.

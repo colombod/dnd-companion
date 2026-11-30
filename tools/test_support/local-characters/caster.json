@@ -1,0 +1,14 @@
+{
+  "format": "questwheel.character",
+  "version": 1,
+  "name": "Mira Fen",
+  "class": "Wizard",
+  "level": 3,
+  "maxHP": 19,
+  "scores": [8, 14, 12, 16, 13, 10],
+  "modifiers": {"arcana": 5, "wisdom-save": 3},
+  "attacks": [{"name": "Practice bolt", "toHit": 5, "damage": "1d8"}],
+  "slots": [4, 2],
+  "spells": [{"name": "Lantern veil", "level": 1}],
+  "extensions": {"table": "Thursday"}
+}

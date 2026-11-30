@@ -211,10 +211,16 @@ def main():
         links = "".join(f'<li><a href="{url}/index.html">{name}</a></li>' for url, name, _ in guides[1:])
         archive = (f'<details><summary>Earlier firmware guides</summary><ul class="version-list">{links}</ul></details>'
                    if links else "")
+        manual = (output / first / "index.html").read_text()
+        if 'id="create-a-local-character"' in manual:
+            intro = "Create a character from your sheet, import a character file, or use a public D&D Beyond link. You can set up a local character over USB with Wi-Fi off."
+        else:
+            intro = "To import from D&D Beyond, connect the dial to Wi-Fi and paste the character’s public share link into setup. Once saved, the character plays offline."
         home = Template((GUIDE / "home.html").read_text()).substitute(
             first=first, label=label,
+            setup_intro=escape(intro),
             usb_setup_link=('<a href="usb/setup.html">Configure over USB</a>'
-                            if 'id="set-up-from-a-computer-over-usb"' in (output / first / "index.html").read_text() else ""),
+                            if 'id="set-up-from-a-computer-over-usb"' in manual else ""),
             version=Path(first).name.removeprefix("v"), highlight=escape(highlight), archive=archive)
         page(output / "index.html", "", "Player guide", home,
              '<a href="#setup">Setup</a><a href="#at-the-table">Play</a><a href="#hardware">Hardware</a>')

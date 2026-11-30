@@ -1,4 +1,5 @@
 #include "refresh.h"
+#include "setup_wifi.h"
 #include <Arduino.h>
 #include <HTTPClient.h>
 #include <NetworkClientSecure.h>
@@ -143,6 +144,7 @@ static void worker(void *ctx) {
     vTaskDelete(nullptr);
 }
 bool startRefresh(uint32_t id, const SourceTag &tag) {
+    if (!beyondEnabled) return false;
     if (busy || !id) return false;
     if (!results) results = xQueueCreate(1, sizeof(RefreshResult));
     if (!results) return false;

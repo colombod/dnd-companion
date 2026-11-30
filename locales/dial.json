@@ -110,6 +110,8 @@
   "Acrobatics": {"it": "Acrobazia", "es": "Acrobacias"},
   "Action": {"it": "Azione", "es": "Acción"},
   "Actions": {"it": "Azioni", "es": "Acciones"},
+  "Edit maximum HP in Setup": {"it":"Modifica i PF massimi in Configurazione","es":"Edita los PG máximos en Configuración"},
+  "Add a character in Setup": {"it":"Aggiungi un personaggio in Configurazione","es":"Añade un personaje en Configuración"},
   "Add your first character by link": {"it": "Aggiungi un personaggio dal link", "es": "Añade tu personaje con un enlace"},
   "Adv.": {"it": "Vant.", "es": "Vent."},
   "Advance": {"it": "Avanza", "es": "Adelantar"},

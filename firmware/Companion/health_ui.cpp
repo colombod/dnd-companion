@@ -89,7 +89,7 @@ void draw(const Sheet &sheet,const char *parentLabel){
             upperL.draw(ui::tr("Death save"),ink,gold);upperR.draw(ui::tr("Stabilize"),ivory,ink);
         }else if(h.status==Status::Dead){line(ui::tr("Confirm revival at the table"),185);middle.draw(ui::tr("Revival"),ivory,ink);break;}
         else if(h.status==Status::Stable){line(ui::tr("Unconscious  •  no saves"),172);line(h.recoveryRounds?String((h.recoveryRounds+9)/10)+ui::tr(" min until 1 HP"):String(ui::tr("1 HP after 1d4 hours")),201);}
-        else {line(String(s.temp)+ui::tr(" temporary HP"),177);line(ui::tr("Tap HP to edit maximum"),205);}
+        else {line(String(s.temp)+ui::tr(" temporary HP"),177);line(ui::tr(b.tableHP?"Edit maximum HP in Setup":"Tap HP to edit maximum"),205);}
         left.draw(ui::tr("Damage"),ivory,ink);right.draw(ui::tr("Heal"),ivory,ink);break;
     case Face::Maximum:case Face::Damage:case Face::Healing:case Face::Modifier:
         heading(ui::tr(face==Face::Maximum?"Maximum HP":face==Face::Damage?"Incoming damage":face==Face::Healing?"Healing":"Save modifier"));
@@ -187,7 +187,8 @@ bookui::Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     switch(face){
     case Face::Health:
         if((!h.maximum && middle.contains(x,y)) || (h.maximum && counter.contains(x,y))){
-            amount=h.maximum?h.maximum:std::clamp(b.hpHint,1,vitals::limit);face=Face::Maximum;
+            if (b.tableHP) notice=ui::tr("Edit maximum HP in Setup");
+            else {amount=h.maximum?h.maximum:std::clamp(b.hpHint,1,vitals::limit);face=Face::Maximum;}
         }else if(!h.maximum)return E::None;
         else if(h.status==Status::Dead){if(middle.contains(x,y))face=Face::Revival;}
         else if(h.status==Status::Dying && upperL.contains(x,y)){mode=1;face=Face::Death;}

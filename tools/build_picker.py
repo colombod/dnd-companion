@@ -121,15 +121,19 @@ def main():
     parser.add_argument("--release-note", help="Build without private seeds and package the app and manifest")
     parser.add_argument("--ota-from", action="append", default=[], help="Qualified previous version for reversible OTA (repeatable)")
     parser.add_argument("--image-url", help="Permanent HTTPS URL for this release's app image")
+    parser.add_argument("--offline-test", action="store_true", help="Disable the Beyond adapter on a development build")
     args = parser.parse_args()
     clean = args.release_note is not None
-    if clean and (args.test_ca or args.prepare_only):
+    if clean and (args.test_ca or args.prepare_only or args.offline_test):
         parser.error("A release requires a compiled image and the built-in trust store.")
     if args.ota_from and not clean:
         parser.error("--ota-from requires --release-note")
     if args.image_url and not clean:
         parser.error("--image-url requires --release-note")
-    prepare(release.configure(args.version, args.feed_url, clean, args.test_ca), clean)
+    config = release.configure(args.version, args.feed_url, clean, args.test_ca)
+    if args.offline_test:
+        config += "#define QUESTWHEEL_OFFLINE_TEST 1\n"
+    prepare(config, clean or args.offline_test)
     if args.prepare_only:
         return
     cli = os.environ.get("ARDUINO_CLI") or shutil.which("arduino-cli") or "/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"

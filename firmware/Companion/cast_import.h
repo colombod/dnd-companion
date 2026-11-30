@@ -129,6 +129,7 @@ inline session::Build build(JsonDocument &book){
     b.inkUnresolved=book["inkUnresolved"]==true;
     b.geniusMax=book["geniusMax"]|0;b.geniusUsed=book["geniusUsed"]|0;b.geniusRecovery=book["geniusRecovery"]|0;
     b.inkMax=book["inkMax"]|0;b.inkUsed=book["inkUsed"]|0;
+    b.tableHP=book["local"]["format"]=="questwheel.character";
     auto hp=book["health"];b.hpHint=hp["hint"]|0;b.removedHP=hp["removed"]|0;
     b.sourceSuccess=hp["saves"]|0;b.sourceFail=hp["fails"]|0;b.sourceStable=hp["stable"]==true;
     b.revisedRest=hp["revisedRest"]==true;

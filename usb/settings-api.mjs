@@ -60,6 +60,17 @@ export function usbSettingsApi(session, translate = text => text) {
     const params = url.searchParams;
     const body = options.body;
     try {
+      if (url.pathname === "/local/validate" && options.method==="POST") {
+        await ask("local.validate",{file:JSON.parse(body)});
+        return text("OK");
+      }
+      if (url.pathname === "/local/file") {
+        if (options.method === "POST") {
+          const {id, revision, file} = JSON.parse(body);
+          return Response.json(await ask("local.save", {id, revision, file}));
+        }
+        return Response.json(await ask("local.read", {id:Number(params.get("id"))}));
+      }
       if (url.pathname === "/status") return Response.json(await ask("status"));
       if (url.pathname.startsWith("/avatar") && session.identity.artwork !== 1) {
         return text(translate("Update the dial firmware for USB artwork."), 409);

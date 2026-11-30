@@ -27,6 +27,10 @@ void usbSetupRequest(const char *payload) {
         Serial.printf("DIALCFG %lu %s\n",(unsigned long)seq,libraryStatus().c_str());
         return;
     } else if (ota::busy()) error="Firmware update in progress";
+    else if (op=="local.validate") error=validateLocalFile(request["file"].as<JsonObjectConst>());
+    else if (op=="local.read") error=localFile(request["id"] | 0u, reply);
+    else if (op=="local.save" && request["id"].is<uint32_t>() && request["revision"].is<uint32_t>())
+        error=saveLocalFile(request["id"], request["revision"], request["file"].as<JsonObjectConst>(), reply);
     else if (op.startsWith("art.")) error=usbArtRequest(op,request,reply);
     else if (op=="scan") {
         if (!networkEnabled()) error="Wi-Fi off";

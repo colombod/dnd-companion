@@ -16,7 +16,7 @@ struct Build {
     bool forgeKnown{},geniusUnresolved{},inkUnresolved{};
     uint8_t geniusMax{},geniusUsed{},geniusRecovery{},inkMax{},inkUsed{};
     int baseAC{},mageAC{},sourceTemp{},miscAC{};
-    int hpHint{},removedHP{},sourceSuccess{},sourceFail{};bool sourceStable{},revisedRest{};
+    int hpHint{},removedHP{},sourceSuccess{},sourceFail{};bool sourceStable{},revisedRest{},tableHP{};
 };
 struct StoredStateV3{
     uint8_t spent[pools]{},created[5]{},spUsed{};
@@ -45,7 +45,9 @@ inline void reconcileUses(const Build &b,State &s){
 inline int geniusLeft(const Build &b,const State &s){return std::max(0,int(b.geniusMax)-s.geniusSpent);}
 inline int inkLeft(const Build &b,const State &s){return std::max(0,int(b.inkMax)-s.inkSpent);}
 inline State initial(const Build &b){
-    State s{};memcpy(s.spent,b.spent,pools);s.spUsed=b.spUsed;s.temp=std::clamp(b.sourceTemp,0,65535);s.tempKnown=true;reconcileUses(b,s);if(b.martialKnown)martial::reconcile(b.martial,s.combat);return s;
+    State s{};
+    if (b.tableHP) s.hp.maximum=s.hp.current=b.hpHint;
+    memcpy(s.spent,b.spent,pools);s.spUsed=b.spUsed;s.temp=std::clamp(b.sourceTemp,0,65535);s.tempKnown=true;reconcileUses(b,s);if(b.martialKnown)martial::reconcile(b.martial,s.combat);return s;
 }
 constexpr int level(int pool){return pool%9+1;}
 inline int remaining(const Build &b,const State &s,int pool){
