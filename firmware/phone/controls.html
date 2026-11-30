@@ -4,7 +4,12 @@
 <section class="characters"><h2>{{html:Your characters}}</h2><ul id="library"></ul>
 <div id="localActions" hidden><button type="button" id="newLocal">{{html:Create character}}</button><button type="button" class="alt" id="importLocal">{{html:Import character file}}</button></div>
 <p id="localImportStatus" role="status" tabindex="-1" hidden></p>
-<dialog id="localEditor" aria-labelledby="localTitle"><form id="localForm"><h2 id="localTitle"></h2><div id="localFields"></div><p id="localError" role="alert"></p><button type="submit" id="localSave">{{html:Save character}}</button><button type="button" class="alt" id="replaceFile">{{html:Load character file}}</button><button type="button" class="alt" id="localCancel">{{html:Cancel}}</button></form></dialog>
+<dialog id="localEditor" aria-labelledby="localTitle"><form id="localForm"><h2 id="localTitle"></h2><fieldset id="localArt">
+<legend>{{html:Character artwork}}</legend>
+<div class="local-art-inputs">
+<label>{{html:Portrait}}<img id="portraitPreview" alt="" hidden><input id="portraitFile" type="file" accept="image/*"></label>
+<label>{{html:Background}}<img id="backgroundPreview" alt="" hidden><input id="backgroundFile" type="file" accept="image/*"></label>
+</div></fieldset><div id="localFields"></div><p id="localError" role="alert"></p><button type="submit" id="localSave">{{html:Save character}}</button><button type="button" class="alt" id="replaceFile">{{html:Load character file}}</button><button type="button" class="alt" id="localCancel">{{html:Cancel}}</button></form></dialog>
 <input id="localUpload" type="file" accept="application/json,.json" hidden>
 <details id="add-panel"><summary>{{html:Add character}}</summary><p><small>{{html:Use individual character links that open while signed out.}} <a href="https://www.dndbeyond.com/characters" rel="noopener noreferrer" target="_blank">{{html:Open My Characters on D&D Beyond}}</a></small></p><form id="add"><label>{{html:D&D Beyond links}}<textarea name="link" rows="3" required maxlength="3000" placeholder="{{html:Paste one character link per line}}"></textarea></label><label>{{html:Alternate background for one character (optional)}}<input type="file" accept="image/*" id="addPhoto"></label><button>{{html:Add to dial}}</button></form></details><ul id="jobs" aria-live="polite"></ul><div id="messageHome"><p id="message" role="status"></p></div></section>
 <div class="setup-sidebar"><section class="network"><details id="network"><summary>{{html:Table Wi-Fi}}</summary><p id="netmsg" role="status"></p><p id="wifiAction" role="status"></p>

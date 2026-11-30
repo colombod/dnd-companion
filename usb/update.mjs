@@ -1,10 +1,10 @@
 // USB updates write only the inactive app slot and its OTA selector.
 export const release = Object.freeze({
   "version": "0.1.15",
-  "buildId": "e7e6b60c3",
-  "size": 2744144,
-  "md5": "ccbe20eccdc59bbe2e24da70ef783d8f",
-  "sha256": "78fb578070ef4b61e54ec684d31f2147a2709bdb132e5ee554a7e8c3637b3e66"
+  "buildId": "a4311e3f0",
+  "size": 2756400,
+  "md5": "2ed7631f676356ce129f1f132ac81171",
+  "sha256": "eb58f6bbd098817294f6f319611217e3ec560f88a76f27b89035756a857f168d"
 });
 export const questwheel014 = Object.freeze({
   "version": "0.1.14",

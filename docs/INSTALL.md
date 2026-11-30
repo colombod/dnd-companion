@@ -1,6 +1,6 @@
 # Install or update Questwheel 0.1.15
 
-On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The 0.1.15 release build ID is **e7e6b60c3**.
+On the Waveshare ESP32-S3-Knob-Touch-LCD-1.8, tap the top status arc and open **Firmware** to see your version and build ID. The 0.1.15 release build ID is **a4311e3f0**.
 
 The player guide and USB installer have moved to the [Questwheel site](https://colombod.github.io/questwheel/). Replace bookmarks for the old `/dnd-companion/` Pages site. Existing dials can use their normal Firmware menu.
 
@@ -17,7 +17,7 @@ A factory dial installs the latest stable player release, even when you open the
 ## Update over Wi-Fi from 0.1.14
 
 1. Connect to your saved Wi-Fi. On the dial, tap the top status arc, open **Firmware**, then tap **Check now**. Read the 0.1.15 offer.
-2. Tap **Install update** and keep the dial powered through restart. Open **Firmware** again and check for **0.1.15** and build **e7e6b60c3**.
+2. Tap **Install update** and keep the dial powered through restart. Open **Firmware** again and check for **0.1.15** and build **a4311e3f0**.
 3. To go back, tap **Previous firmware**, review **0.1.14**, and confirm. Your existing linked characters and settings stay on the dial. To use local file import and the character editor again, return to 0.1.15 with **Check now → Install update**.
 
 ![Previous firmware control on the dial after a Wi-Fi installation on an earlier build](screens/guide/previous-firmware.png)

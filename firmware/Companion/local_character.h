@@ -6,6 +6,7 @@ namespace localchar {
 // Marker in the roll snapshot's unused header byte; older linked saves have zero.
 constexpr uint8_t sourceMarker = 0x51;
 constexpr size_t fileLimit = 3500;
+constexpr size_t spellLimit = 24;
 inline bool owns(const Sheet &sheet) { return sheet.rolls.reserved == sourceMarker; }
 
 inline bool number(JsonVariantConst value, int low, int high) {
@@ -63,7 +64,7 @@ inline const char *convert(JsonObjectConst file, uint32_t id, Sheet &sheet, Json
         }
     }
     if (matched != modifiers.size()) return "Unknown roll modifier";
-    if (!list(file,"attacks",12) || !list(file,"spells",12) ||
+    if (!list(file,"attacks",12) || !list(file,"spells",spellLimit) ||
         !list(file,"slots",9) || !list(file,"resources",10)) return "Check character lists";
     if (measureJson(file)>fileLimit) return "Character file too large";
     book.clear();

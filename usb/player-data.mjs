@@ -6,11 +6,11 @@ const builds = [prelaunch, launch, offlinePack, gestures, questwheel014, release
 // Each forward edge names exact builds and the data conversion the target runs.
 // Adding a new target to the download catalog must never create an import route.
 const migrations = new Map([
-  ["2cfdf2195/e7e6b60c3", "session-v6-to-v7-on-save"],
-  ["fe8370202/e7e6b60c3", "preserve-session-v7"],
-  ["936b8a358/e7e6b60c3", "preserve-session-v7"],
-  ["b66bc9949/e7e6b60c3", "preserve-session-v7"],
-  ["fe467dca4/e7e6b60c3", "preserve-session-v7"],
+  ["2cfdf2195/a4311e3f0", "session-v6-to-v7-on-save"],
+  ["fe8370202/a4311e3f0", "preserve-session-v7"],
+  ["936b8a358/a4311e3f0", "preserve-session-v7"],
+  ["b66bc9949/a4311e3f0", "preserve-session-v7"],
+  ["fe467dca4/a4311e3f0", "preserve-session-v7"],
   ["2cfdf2195/fe467dca4", "session-v6-to-v7-on-save"],
   ["fe8370202/fe467dca4", "preserve-session-v7"],
   ["936b8a358/fe467dca4", "preserve-session-v7"],

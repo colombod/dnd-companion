@@ -3,7 +3,7 @@
 
 ## What’s new in 0.1.15
 
-Create a character in the web editor, save the JSON and bring it to the table. Phone setup and USB Setup can import that file or add a character from a public D&D Beyond link. Both appear in the same picker and play offline.
+Create a character in the web editor, save the JSON and bring it to the table. Phone setup and USB Setup can import that file or add a character from a public D&D Beyond link. Both appear in the same picker and play offline. Give either character a custom portrait and a full-screen background from your phone or USB.
 
 ## What works today
 

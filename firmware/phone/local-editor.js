@@ -1,10 +1,61 @@
 const localDialog=el('localEditor'), localForm=el('localForm');
 const localError=el('localError');
 let editingId=0,editingRevision=0,readRows;
+const artKinds=['portrait','background'];
+const stagedArt=new Map(),editorUrls=new Map();
+let artSession=0,savingLocal=false,croppingLocal=false;
+function clearEditorArt(){
+ ++artSession;stagedArt.clear();
+ for(const url of editorUrls.values())URL.revokeObjectURL(url);
+ editorUrls.clear();
+ for(const kind of artKinds){
+  const preview=el(kind+'Preview');preview.hidden=true;preview.removeAttribute('src');
+  el(kind+'File').value='';
+ }
+}
+function showEditorImage(kind,blob){
+ const previous=editorUrls.get(kind),url=URL.createObjectURL(blob);
+ editorUrls.set(kind,url);
+ const preview=el(kind+'Preview');preview.src=url;preview.hidden=false;
+ if(previous)URL.revokeObjectURL(previous);
+}
+async function loadEditorImage(id,kind,sourceKind,session){
+ try{
+  const response=await requestSetup('/avatar/saved?id='+id+'&kind='+sourceKind,{cache:'no-store'});
+  if(!response.ok)return;
+  const blob=await response.blob();
+  if(session===artSession && !stagedArt.has(kind))showEditorImage(kind,blob);
+ }catch{}
+}
+for(const kind of artKinds)el(kind+'File').onchange=async e=>{
+ const input=e.target,file=input.files[0],session=artSession;
+ input.value='';if(!file || savingLocal || croppingLocal)return;
+ croppingLocal=true;el('localSave').disabled=true;
+ try{
+  const blob=await cropArtwork(file,kind,localDialog);
+  if(blob && session===artSession){stagedArt.set(kind,blob);showEditorImage(kind,blob);localError.textContent='';}
+ }catch(error){localError.textContent=error.message}
+ finally{croppingLocal=false;el('localSave').disabled=false;}
+};
+localDialog.oncancel=e=>{
+ if(savingLocal || croppingLocal)e.preventDefault();
+ if(croppingLocal && el('crop').open)el('crop').close('cancel');
+};
+localDialog.onclose=e=>{if(e.target===localDialog && !localDialog.open)clearEditorArt()};
 function openEditor(file,id,revision){
  if(file?.format!=='questwheel.character'||file.version!==1 || !Array.isArray(file.scores)||file.scores.length!==6)throw Error({{js:Check the character file.}});
  if(file.modifiers!==undefined && (!file.modifiers || typeof file.modifiers!=='object' || Array.isArray(file.modifiers)))throw Error({{js:Check the character file.}});
  if(file.slots!==undefined && (!Array.isArray(file.slots)||file.slots.length>9))throw Error({{js:Check the character file.}});
+ if(!localDialog.open){
+  clearEditorArt();
+  const row=state.library?.find(item=>item[2]===id);
+  el('localArt').hidden=!artwork;
+  el('portraitFile').parentElement.hidden=!portraitEditing;
+  if(artwork && row){
+   if(row[7] || (row[3] && row[5]))loadEditorImage(id,'portrait',row[7]?'portrait':'icon',artSession);
+   if(row[4])loadEditorImage(id,'background','background',artSession);
+  }
+ }
  editingId=id;editingRevision=revision;localError.textContent='';
  el('localTitle').textContent=revision?{{js:Edit character}}:{{js:Create character}};
  readRows=characterFields(el('localFields'),file);
@@ -54,11 +105,36 @@ el('localUpload').onchange=async e=>{
  }
 };
 el('replaceFile').onclick=()=>el('importLocal').click();
-el('localCancel').onclick=()=>localDialog.close();
+el('localCancel').onclick=()=>{if(!savingLocal && !croppingLocal)localDialog.close()};
 localForm.onsubmit=async e=>{
- e.preventDefault();const save=el('localSave');if(save.disabled)return;save.disabled=true;
- try{const file=readRows(),body=JSON.stringify({id:editingId,revision:editingRevision,file});
- const r=await requestSetup('/local/file',{method:'POST',headers:{'Content-Type':'application/json'},body});
- if(!r.ok)throw Error(await r.text());localDialog.close();await update();placeMessage(editingId);message.textContent={{js:Character saved.}};}
- catch(error){localError.textContent=error instanceof TypeError?{{js:Reconnect to the dial and try again.}}:error.message}finally{save.disabled=false}
+ e.preventDefault();
+ if(savingLocal || croppingLocal)return;
+ if(stagedArt.size && artBusy){localError.textContent={{js:Finish editing the current image first.}};return;}
+ const id=editingId,withArt=stagedArt.size>0;
+ savingLocal=true;localForm.inert=true;
+ if(withArt)setArtBusy(true);
+ let committed=false;
+ try{
+  localError.textContent='';
+  const body=JSON.stringify({id,revision:editingRevision,file:readRows()});
+  const result=await requestSetup('/local/file',{method:'POST',headers:{'Content-Type':'application/json'},body});
+  if(!result.ok)throw Error(await result.text());
+  const receipt=await result.json();
+  if(receipt.id!==id || !receipt.revision)throw Error({{js:Reconnect to the dial and try again.}});
+  editingRevision=receipt.revision;committed=true;
+  for(const [kind,blob] of stagedArt){
+   await sendArt(id,blob,kind);stagedArt.delete(kind);
+  }
+  localDialog.close();
+  await update();
+  const entry=root.querySelector('details[data-character="'+id+'"]');
+  if(entry){entry.open=true;entry.querySelector('summary').focus();}
+  placeMessage(id);message.textContent={{js:Character saved.}};
+ }catch(error){
+  const detail=error instanceof TypeError?{{js:Reconnect to the dial and try again.}}:error.message;
+  localError.textContent=committed?{{js:Character saved. Choose Save character again to retry the remaining artwork.}}+' '+detail:detail;
+ }finally{
+  if(withArt)setArtBusy(false);
+  savingLocal=false;localForm.inert=false;
+ }
 };

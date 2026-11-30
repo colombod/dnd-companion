@@ -10,6 +10,9 @@ on:
       - 'tools/check_pack.cpp'
       - 'tools/check_character_format.cpp'
       - 'tools/check_local_character.cpp'
+      - 'tools/beyond_character.cpp'
+      - 'tools/convert_beyond.py'
+      - 'tools/check_beyond_character.py'
       - 'firmware/phone/**'
       - 'tools/setup_assets.py'
       - 'tools/check_restore_pair.py'
@@ -48,6 +51,8 @@ jobs:
             -fsanitize=address,undefined -fno-sanitize-recover=all tools/check_local_character.cpp \
             firmware/Companion/session_store.cpp -o "$RUNNER_TEMP/local-character"
           "$RUNNER_TEMP/local-character"
+      - name: Convert a synthetic public sheet to a playable local character
+        run: python3 tools/check_beyond_character.py --headers "$RUNNER_TEMP/headers/ArduinoJson-7.4.2/src"
       - name: Read and write across firmware revisions
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

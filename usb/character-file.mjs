@@ -29,7 +29,7 @@ export function characterProblem(file, modifierKeys) {
   if (!validList("attacks", 12, a => object(a) && label(a.name, 60) && integer(a.toHit, -100, 100) && attackDice(a.damage)))
     return "Check the attacks. Use damage dice such as 1d8+3.";
   if (!validList("slots", 9, n => integer(n, 0, 99)) ||
-      !validList("spells", 12, s => object(s) && label(s.name, 60) && integer(s.level, 0, 9)))
+      !validList("spells", 24, s => object(s) && label(s.name, 60) && integer(s.level, 0, 9)))
     return "Check spell names, levels and slot counts.";
   if (!validList("resources", 10, r => object(r) && label(r.name, 60) && integer(r.id, 1, 65535) && integer(r.uses, 0, 9999)) ||
       (file.resources && new Set(file.resources.map(r => r.id)).size !== file.resources.length))

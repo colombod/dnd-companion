@@ -15,6 +15,12 @@ test("browser accepts both dial fixtures with their extension data", () => {
   for (const character of [caster,martial]) assert.equal(characterProblem(character,keys),"");
 });
 
+test("a multiclass spell list fits the portable format up to 24 entries", () => {
+  const spells = Array.from({length:24}, (_,i) => ({name:"Spell "+i,level:1}));
+  assert.equal(characterProblem({...caster,spells},keys),"");
+  assert.ok(characterProblem({...caster,spells:[...spells,spells[0]]},keys));
+});
+
 test("web editor rejects incompatible files and over-budget UTF-8 values before download", () => {
   for (const changes of [
     {version:2}, {maxHP:0}, {scores:[10]}, {name:"é".repeat(32)}, {slots:[1.5]},
@@ -35,14 +41,14 @@ test("Files opens a preview before connecting to the dial and preserves it on an
   ].join("\n")], {encoding:"utf8"});
   const controls = new Map();
   function el(id) {
-    if (!controls.has(id)) controls.set(id, {focus(){}, showModal(){this.open=true}});
+    if (!controls.has(id)) controls.set(id, {parentElement:{}, removeAttribute(){}, focus(){}, showModal(){this.open=true}});
     return controls.get(id);
   }
   let preview, requests = 0;
   class FileReader {
     readAsText(file) { this.result=file.text; this.onload(); }
   }
-  runInNewContext(controller, {el, FileReader, crypto, characterProblem,
+  runInNewContext(controller, {el, FileReader, crypto, characterProblem,artwork:true,portraitEditing:true,
     modifierNames:fields.modifierNames, slug:fields.slug, state:{library:[]},
     characterFields:(_root,file)=>{preview=file; return ()=>file},
     requestSetup:()=>{++requests; throw Error("Dial disconnected")},

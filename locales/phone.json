@@ -1,4 +1,7 @@
 {
+  "Edit artwork": {"it": "Modifica immagini", "es": "Editar imágenes"},
+  "Character artwork": {"it": "Immagini del personaggio", "es": "Imágenes del personaje"},
+  "Character saved. Choose Save character again to retry the remaining artwork.": {"it": "Personaggio salvato. Seleziona di nuovo Salva personaggio per riprovare a salvare le immagini rimanenti.", "es": "Personaje guardado. Selecciona Guardar personaje de nuevo para reintentar guardar las imágenes pendientes."},
   "Import from D&D Beyond": {"it": "Importa da D&D Beyond", "es": "Importar desde D&D Beyond"},
   "Dial offline. Local characters are available.": {"it": "Dispositivo offline. I personaggi locali sono disponibili.", "es": "Dial sin conexión. Los personajes locales están disponibles."},
   "Inventory edits stay on the dial. Applying a sheet update can remove items and their local changes.": {"it": "Le modifiche all’inventario restano sul dispositivo. Applicare un aggiornamento della scheda può rimuovere oggetti e modifiche locali.", "es": "Los cambios del inventario se guardan en el dispositivo. Aplicar una actualización de la ficha puede eliminar objetos y sus cambios locales."},
