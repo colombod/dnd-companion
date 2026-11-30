@@ -4,7 +4,7 @@ Play your fifth-edition D&D character on a **Waveshare ESP32-S3-Knob-Touch-LCD-1
 
 ![Eldritch Blast on the dial showing the character’s attack bonus, two beams and no slot cost](docs/screens/guide/eldritch-blast.png)
 
-**Getting started with 0.1.14.** Import your character from D&D Beyond through USB setup or phone setup. Connect the dial to Wi-Fi and paste a share link that opens while signed out. Once saved, the character plays offline. Inventory and other changes you make at the table stay on your dial.
+**Getting started with 0.1.15.** In Phone setup or USB Setup, import a Questwheel character file or paste a public D&D Beyond character link. The dial needs internet access only for the D&D Beyond import. Once saved, the character plays offline. Inventory and other changes you make at the table stay on your dial.
 
 Questwheel supports selected 2014 and 2024 rules, including characters that use both editions. If you bookmarked the former D&D Companion site, use the Questwheel links below.
 
@@ -12,6 +12,6 @@ Questwheel supports selected 2014 and 2024 rules, including characters that use 
 - [Supported rules and features](https://colombod.github.io/questwheel/#rules) · [Request a player feature](https://github.com/colombod/questwheel/issues/new/?template=player-feature.yml)
 - [Reference device and where to buy it](https://colombod.github.io/questwheel/#hardware) · [Suggest another device for a port](https://github.com/colombod/questwheel/issues/new/?template=hardware-port.yml) · [Build from source](docs/PICKER.md)
 
-[Create or edit a character file in the browser](https://colombod.github.io/questwheel/usb/character.html) and save it on your computer or phone. Loading that file onto a dial requires 0.1.15, currently in development. [Offline setup and examples](docs/LOCAL-CHARACTERS.md)
+[Create or edit a character file in the browser](https://colombod.github.io/questwheel/usb/character.html) and save it on your computer or phone. Choose **Your characters → Import character file** in setup to load it onto the dial. [Offline setup and examples](docs/LOCAL-CHARACTERS.md)
 
 Questwheel is an independent fan project. It is not affiliated with or endorsed by Wizards of the Coast. The firmware is MIT licensed.

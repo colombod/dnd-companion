@@ -106,3 +106,10 @@
 .setup-form #localEditor summary { cursor:pointer; }
 .setup-form #localEditor legend { padding:0 .3rem; }
 .setup-form #localError { color:var(--ink); }
+
+.setup-form .local-art-inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr)); gap:.7rem; }
+.setup-form .local-art-inputs label { min-width:0; margin:0; }
+.setup-form .local-art-inputs img { display:block; width:4rem; height:4rem; border-radius:50%; margin:.35rem 0; }
+.setup-form .art-hint { display:inline-block; color:var(--jade); font-size:.85rem; }
+.setup-form details[open]>summary .art-hint { display:none; }
+.setup-form #localEditor>#crop { position:static; width:100%; max-height:none; margin:0; padding:0; border:0; }

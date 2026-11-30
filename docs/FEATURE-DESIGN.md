@@ -118,11 +118,9 @@ uncertain values for review, especially calculated bonuses, spell preparation,
 resource recharge rules and companion abilities. Image-only PDFs need an explicit
 OCR-assisted review path; the PDF parser runs on the setup device, not the ESP32.
 
-D&D Beyond supplies one import adapter. In 0.1.14 a player can import a sheet
-through a public character link, then use the saved copy offline. The dial never
-asks for account credentials. Local character entry, file exchange and PDF
-import are proposed ways to populate the same character model. Changes made
-during play stay on the dial.
+A player can enter a character, import a Questwheel JSON file or import a public
+D&D Beyond character link, then play the saved sheet offline. PDF import is a
+proposed additional source. Changes made during play stay on the dial.
 
 ## Character at a glance
 

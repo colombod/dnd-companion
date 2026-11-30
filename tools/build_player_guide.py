@@ -130,6 +130,10 @@ def render_version(output, tag, latest_tag=None):
             if asset in assets and assets[asset] != data:
                 raise ValueError(f"Conflicting versions of {asset} in guide {version}")
             assets[asset] = data
+        sample = "tools/test_support/local-characters/martial.json"
+        if f'href="../{sample}"' in body:
+            assets["ember-vale.questwheel.json"] = content(sample, revision)
+            body = body.replace(f'href="../{sample}"', 'href="ember-vale.questwheel.json"')
         pages[filename] = (title, body)
     for asset, data in assets.items():
         dest = directory / asset

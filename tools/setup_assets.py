@@ -16,7 +16,13 @@ def setup_renderer(root, lang):
     def render(name):
         source = (root / "firmware/phone" / name).read_text().replace("{{lang}}", lang)
         if name == "settings.js":
-            editor = render("character-fields.js") + "\n" + render("local-editor.js")
+            validator = (root / "usb/character-file.mjs").read_text().replace(
+                "export function characterProblem(", "function characterProblem(")
+            errors = json.loads((root / "locales/editor.json").read_text())
+            if lang != "en":
+                validator = re.sub(r'return "([^"]+)";', lambda m:
+                    "return " + json.dumps(errors[m[1]][lang], ensure_ascii=False) + ";", validator)
+            editor = "\n".join((validator, render("character-fields.js"), render("local-editor.js")))
             source = source.replace("/* local-character-editor */", editor)
         return re.sub(r"\{\{(js|html):([^{}]+)\}\}", translate, source)
     return render

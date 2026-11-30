@@ -64,6 +64,9 @@ function renderLibrary(s){
   const face=make('span',Array.from(name.trim())[0]||'·');face.className='seal-face';seal.append(face);
   const portrait=artworkImage(face,'seal-portrait');
   const heading=make('span','');heading.className='character-name';heading.append(make('strong',name),make('small',detail));
+  if(artwork && id){
+   const hint=make('span',{{js:Edit artwork}});hint.className='art-hint';heading.append(hint);
+  }
   summary.append(seal,heading);entry.append(summary);
   const previews=()=>{
    if(messageOwner===id)placeMessage(messageOwner);
@@ -188,7 +191,7 @@ async function jpeg(canvas,limit){
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=limit)return blob}
  throw Error({{js:Image could not fit the dial.}});
 }
-async function cropArtwork(file,kind){
+async function cropArtwork(file,kind,host){
  const img=await loadImage(file),dialog=el('crop'),canvas=el('preview'),zoom=el('zoom');
  const portrait=kind==='portrait';
  canvas.width=canvas.height=portrait?128:360;
@@ -207,10 +210,18 @@ async function cropArtwork(file,kind){
  canvas.onpointermove=e=>{if(!prev)return;const ratio=Math.min(img.width,img.height)/zoom.value/canvas.getBoundingClientRect().width;
  x+=(prev[0]-e.clientX)*ratio;y+=(prev[1]-e.clientY)*ratio;prev=[e.clientX,e.clientY];draw()};
  canvas.onpointerup=canvas.onpointercancel=()=>{prev=null};
- const accepted=await new Promise(resolve=>{
+ // Keep the editor and the crop in one native modal for touch and keyboard focus.
+ const parent=dialog.parentNode;
+ if(host){host.append(dialog);localForm.hidden=true;}
+ let accepted;
+ try{accepted=await new Promise(resolve=>{
  dialog.onclose=()=>resolve(dialog.returnValue==='save');
  el('useCrop').onclick=()=>dialog.close('save');el('cancelCrop').onclick=()=>dialog.close('cancel');
- dialog.returnValue='';dialog.showModal()});
+ dialog.returnValue='';
+ if(host){dialog.show();canvas.focus();}else dialog.showModal();
+ });}finally{
+  if(host){parent.append(dialog);localForm.hidden=false;el(kind+'File').focus();}
+ }
  return accepted?jpeg(canvas,portrait?12288:40960):null;
 }
 async function sendArt(id,blob,kind,source=0){

@@ -55,7 +55,7 @@ function characterFields(fieldsRoot,file){
  const adjustments=document.createElement('details');adjustments.append(make('summary',{{js:Check and save totals}}),make('p',{{js:Leave blank to use the ability modifier.}}));fieldsRoot.append(adjustments);
  const overrides=modifierNames.map((n,i)=>input(adjustments,modifierLabels[i],file.modifiers?.[slug(n)],'number',{min:-100,max:100}));
  const attacks=listFields('attacks',{{js:Attacks}},[['name',{{js:Name}}],['toHit',{{js:Attack bonus}},-100,100],['damage',{{js:Damage dice}}]],12);
- const spells=listFields('spells',{{js:Spells}},[['name',{{js:Name}}],['level',{{js:Spell level}},0,9]],12);
+ const spells=listFields('spells',{{js:Spells}},[['name',{{js:Name}}],['level',{{js:Spell level}},0,9]],24);
  const slotGroup=document.createElement('details');slotGroup.append(make('summary',{{js:Spell slot maximums}}));fieldsRoot.append(slotGroup);
  const slots=Array.from({length:9},(_,i)=>input(slotGroup,{{js:Level}}+' '+(i+1),file.slots?.[i]??0,'number',{required:true,min:0,max:99}));
  const resources=listFields('resources',{{js:Limited uses in Pack}},[['name',{{js:Name}}],['uses',{{js:Starting uses}},0,9999]],10);

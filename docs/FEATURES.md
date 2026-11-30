@@ -3,7 +3,7 @@
 
 ## What’s new in 0.1.15
 
-The development build lets you create a character from the values on your sheet or import a portable character file in Setup. Roll, cast and track HP offline. Public D&D Beyond links still work for linked characters.
+Create a character in the web editor, save the JSON and bring it to the table. Phone setup and USB Setup can import that file or add a character from a public D&D Beyond link. Both appear in the same picker and play offline. Give either character a custom portrait and a full-screen background from your phone or USB.
 
 ## What works today
 
@@ -23,7 +23,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
 | Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
-| Install or update | Install the current firmware from your browser. The live installer and Wi-Fi offer currently serve 0.1.14. [Install and recover](INSTALL.md) |
+| Install or update | Install over USB, or choose the Wi-Fi update on a dial running 0.1.14. [Install and recover](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)
 
