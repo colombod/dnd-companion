@@ -99,3 +99,10 @@
   .setup-form .characters { padding:.85rem 1rem; }
 }
 @media(max-width:22rem) { .setup-form .art-layers { gap:.65rem; } }
+
+.setup-form #localActions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; }
+.setup-form #localEditor fieldset { margin:.75rem 0; border:1px solid var(--line); border-radius:.75rem; padding:.75rem; }
+.setup-form #localEditor details { padding:.65rem 0; border-bottom:1px solid var(--line); }
+.setup-form #localEditor summary { cursor:pointer; }
+.setup-form #localEditor legend { padding:0 .3rem; }
+.setup-form #localError { color:var(--ink); }

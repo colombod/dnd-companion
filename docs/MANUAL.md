@@ -97,11 +97,23 @@ Tap the top arc on the character picker or sheet, then **Language**. Tap **Engli
 
 Firmware 0.1.14 imports new characters from D&D Beyond. Paste the character’s individual share link into USB or phone setup while the dial is on Wi-Fi. Once the import finishes, you can play the saved sheet offline. To check access, open the link in a private browser window. If you see a sign-in or permission prompt, the dial cannot refresh that sheet. A link to **My Characters** is an account page and cannot import a roster. The player chooses and shares each character separately. The dial never asks for D&D Beyond credentials.
 
+## Create a local character
+
+In the development firmware, open **Your characters** in USB or phone setup. Choose **Create character** to enter your name, level, six ability scores and maximum HP. Expand **Check and save totals** for exceptions. For example, a character with Strength 16 uses +3 on Strength checks. Enter +5 for Athletics if that is the total on your sheet. Add named attacks with their attack bonuses and damage dice, spells with their levels, slot counts, or limited-use counters.
+
+![USB Setup editing Mira Fen, a level 3 wizard with 19 maximum HP and ability scores entered from her sheet.](screens/guide/local-character-editor.png)
+
+Choose **Save character**, then open the character on the dial. You can do the entire setup over USB with the dial’s Wi-Fi switched off. For phone setup, join the dial’s own network and use the second QR code. An internet connection is optional.
+
+![A local character preparing to cast Lantern veil, with four first-level slots available. Captured on the dial.](screens/guide/local-character-cast.png)
+
+Choose **Export character file** on the character’s row to share the starting sheet. **Import character file** creates a new entry. To apply a file to an existing local character, use **Edit character → Load character file**, review it and save. Edits keep the same character and play session. For a move between firmware versions, the [player-data backup](INSTALL.md#export-or-import-player-data) also carries HP, spent resources, Undo, artwork and device settings.
+
 ## Set up from a computer over USB
 
 1. Plug the powered dial into your computer with a USB data cable and open [USB setup](../usb/setup.html) in desktop Chrome or Edge. Click **Find dials** to list dials you have already allowed in this browser. For a new dial, click **Choose USB port** and select its Espressif USB JTAG/serial port. If the port is missing, flip the plug at the dial. Close any serial monitor using the port.
-2. Tap the top status arc on the dial to find its six-character **USB dial code**. Select that code in the browser. **Pulse this dial** sends one vibration to the selected unit. Choose **Use this dial** to open its characters, artwork and settings. Open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
-3. Paste individually accessible D&D Beyond links under **Your characters → Add character** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. The open row previews the saved portrait and background. Use the controls beneath either picture to change it. [Edit or restore the pictures](#profile-icon-and-alternate-background).
+2. Tap the top status arc on the dial to find its six-character **USB dial code**. Select that code in the browser. **Pulse this dial** sends one vibration to the selected unit. Choose **Use this dial** to open its characters, artwork and settings. For D&D Beyond imports, open **Table Wi-Fi**, click **Scan nearby networks** and choose a network or type its name. Enter the password and choose **Connect dial**. The computer keeps its usual network. The dial uses its own Wi-Fi to download characters. If its radio is off, enable it in **Device status**.
+3. Paste individually accessible D&D Beyond links under **Your characters → Import from D&D Beyond** and choose **Add to dial**. Watch for the character’s name. Expand a character and choose **Check for sheet update**. When a revision changes the sheet, compare the two versions and choose **Apply update** or **Keep current**. The open row previews the saved portrait and background. Use the controls beneath either picture to change it. [Edit or restore the pictures](#profile-icon-and-alternate-background).
 4. Click **Disconnect** when finished. The dial keeps its settings. If USB setup receives no compatible firmware reply, use the two phone codes below.
 
 ![Two previously authorized dials listed by USB code, firmware version and build in the computer setup page.](screens/guide/usb-dial-picker.png)
@@ -114,7 +126,7 @@ Firmware 0.1.14 imports new characters from D&D Beyond. Paste the character’s 
 
 1. Open **Phone setup** on the picker. Scan the QR code with your phone and join the dial’s network. Once the dial shows **2 · Open setup**, scan that second QR and tap the address to open setup in your browser. You can also type `http://192.168.4.1/` while joined. The setup network is local. If your phone asks whether to stay connected without internet, stay connected.
 2. In **Table Wi-Fi**, select a nearby 2.4 GHz network or enter a hidden network manually. **Show password** reveals what you type. Tap **Connect dial** to join and save a working connection, or **Save network** to store credentials for later. **Connect saved** reuses them. To delete one, tap **Forget** on its row, check the network name, then tap **Forget network**. **Cancel** keeps it.
-3. Open **Your characters → Add character**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
+3. Open **Your characters → Import from D&D Beyond**, paste one character link per line and tap **Add to dial**. Keep setup open to see the result. **Edit link** checks a replacement before changing the entry. **Remove character** deletes the dial’s local entry. Your D&D Beyond sheet stays under your control.
 4. Tap **Done** on the dial. Turn the wheel or swipe to browse, then tap a portrait. Swipe up on the character sheet to return to Characters.
 
 | 1 · Join dial Wi-Fi | 2 · Open setup on your phone |

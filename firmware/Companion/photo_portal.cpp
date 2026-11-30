@@ -79,7 +79,7 @@ void receive() {
 }
 IconPreview profileIconPreview(uint32_t id, uint32_t expectedSource) {
     const auto *sheet=getSheet(id);
-    if (!sheet || !trusted(sheet->avatar)) return {404,nullptr,0,"No supported avatar URL"};
+    if (!beyondEnabled || !sheet || !trusted(sheet->avatar)) return {404,nullptr,0,"No supported avatar URL"};
     const uint32_t sourceId=iconSource(sheet->avatar);
     if (expectedSource && sourceId!=expectedSource) return {409,nullptr,0,"Profile icon changed. Refresh the sheet."};
     usedAt=millis();

@@ -1,7 +1,8 @@
 # Feature design notes
 
-[Party Mode design](PARTY-MODE.md) covers saved Bluetooth parties, optional spell targets, and player-confirmed effects and inventory handoffs.
+[Local character setup](LOCAL-CHARACTERS.md) describes the development build’s offline editor, portable file and play-state behavior.
 
+[Party Mode design](PARTY-MODE.md) covers saved Bluetooth parties, optional spell targets, and player-confirmed effects and inventory handoffs.
 
 These proposals describe design goals. For features you can use on a released dial, see the [supported feature list](FEATURES.md). [Screen design previews](SCREEN-FLOWS.md)
 

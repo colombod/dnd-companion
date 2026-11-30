@@ -1,0 +1,12 @@
+{
+  "format": "questwheel.character",
+  "version": 1,
+  "name": "Ember Vale",
+  "class": "Fighter",
+  "level": 3,
+  "maxHP": 29,
+  "scores": [16, 14, 14, 10, 12, 8],
+  "modifiers": {"athletics": 5, "constitution-save": 4},
+  "attacks": [{"name": "Practice sword", "toHit": 5, "damage": "1d8+3"}],
+  "resources": [{"id": 14, "name": "Second wind", "uses": 1}]
+}

@@ -56,6 +56,10 @@ State migrate(const V2State &old){
     return s;
 }
 void hydrate(State &s,const Build &b){
+    if (b.tableHP) {
+        s.hp.maximum=b.hpHint;
+        s.hp.current=std::min(s.hp.current,s.hp.maximum);
+    }
     reconcileUses(b,s);if(b.martialKnown)martial::reconcile(b.martial,s.combat);
     if(b.armored)s.mageRounds=0;
     if(b.known)for(int pool=0;pool<pools;pool++)s.spent[pool]=std::min(s.spent[pool],b.limit[pool]);

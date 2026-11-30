@@ -7,13 +7,16 @@ LANGUAGES = ("en", "it", "es")
 
 
 def render_setup(root, lang):
-    catalog = json.loads((root / "locales/phone.json").read_text())
+    catalog = json.loads((root / "locales/dial.json").read_text())
+    catalog.update(json.loads((root / "locales/phone.json").read_text()))
     def translate(match):
         context, key = match.groups()
         value = key if lang == "en" else catalog[key][lang]
         return json.dumps(value, ensure_ascii=False) if context == "js" else escape(value)
     def render(name):
         source = (root / "firmware/phone" / name).read_text().replace("{{lang}}", lang)
+        if name == "settings.js":
+            source = source.replace("/* local-character-editor */", (root / "firmware/phone/local-editor.js").read_text())
         return re.sub(r"\{\{(js|html):([^{}]+)\}\}", translate, source)
     return render("setup.html"), render("controls.html"), render("settings.js")
 

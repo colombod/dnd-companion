@@ -101,6 +101,34 @@ void wifiBegin() {
         bool ok=setPickerArt(server.arg("mode"));
         server.send(ok?200:400,"text/plain",ui::tr(ok?"Picker appearance saved.":"Could not save picker appearance."));
     });
+    server.on("/local/validate", HTTP_POST, [] {
+        if (!fromSetupNetwork()) return;
+        const String &body=server.arg("plain");
+        JsonDocument input;
+        const char *error="Invalid character file";
+        if (body.length()<=4000 && !deserializeJson(input,body)) error=validateLocalFile(input.as<JsonObjectConst>());
+        server.send(error?400:200,"text/plain",error?error:"OK");
+    });
+    server.on("/local/file", HTTP_GET, [] {
+        if (!fromSetupNetwork()) return;
+        JsonDocument reply;
+        const char *error=localFile(postedId(),reply);
+        String body;
+        if (!error) serializeJson(reply,body);
+        server.sendHeader("Cache-Control","no-store");
+        server.send(error?404:200,error?"text/plain":"application/json",error?String(error):body);
+    });
+    server.on("/local/file", HTTP_POST, [] {
+        if (!fromSetupNetwork()) return;
+        const String &body=server.arg("plain");
+        JsonDocument input,reply;
+        if (body.length()>4000 || deserializeJson(input,body) || !input["id"].is<uint32_t>() ||
+            !input["revision"].is<uint32_t>()) {server.send(400,"text/plain","Invalid character request"); return;}
+        const char *error=saveLocalFile(input["id"],input["revision"],input["file"].as<JsonObjectConst>(),reply);
+        String result;
+        if (!error) serializeJson(reply,result);
+        server.send(error?409:200,error?"text/plain":"application/json",error?String(error):result);
+    });
     server.on("/character/edit", HTTP_POST, [] {
         if (!fromSetupNetwork()) return;
         const char *error=editLink(postedId(),characterLinkId(server.arg("link")));

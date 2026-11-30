@@ -3,6 +3,8 @@
 
 The dial supports player characters built with **D&D fifth edition**, using the **2014 or 2024 rules**, including mixed sheets. The version of each class, spell or feature on your saved sheet determines which supported rule applies. There is no global edition setting. Earlier D&D editions and other tabletop systems need a different rules engine.
 
+For a character created in Setup, enter the totals your table uses. The dial applies those modifiers, rolls entered attack and damage dice, tracks HP and spends configured slots or counters. A class or spell name on a local sheet is a label. Resolve its individual effects at the table. The feature-specific automation below uses recognized data on linked sheets.
+
 ## What happens when I use a feature?
 
 - **The dial calculates or spends.** Spin for an Arcana check to roll with your imported modifier. Cast *Eldritch Blast* as a Warlock 4 / Sorcerer 2 and the dial offers two beams because your total character level is 6. Cast a spell using a recognized slot or feature and the preview shows what you will spend.

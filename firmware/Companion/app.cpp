@@ -12,6 +12,8 @@
 #include "health_ui.h"
 #include "pack_ui.h"
 #include "library.h"
+#include "local_character.h"
+#include <memory>
 #include "refresh.h"
 #include "rules.h"
 #include "networks.h"
@@ -349,7 +351,7 @@ static void render() {
     if (!library.count) {
         arcText(ui::tr("Device status"),ArcLabel::Status,paper);
         textAt(ui::tr("Your characters"),125,296,&lv_font_montserrat_28,paper);
-        textAt(ui::tr("Add your first character by link"),184,296,&lv_font_montserrat_14,teal);
+        textAt(ui::tr("Add a character in Setup"),184,296,&lv_font_montserrat_14,teal);
         arcText(String(LV_SYMBOL_SETTINGS "  ")+ui::tr(networkEnabled()?"Phone setup":"Wi-Fi settings"),ArcLabel::Action,teal);
         return;
     }
@@ -407,8 +409,8 @@ static void render() {
     } else {
         play::sheetLandmark(false,sheetPair);play::sheetLandmark(true,sheetPair);
         sheetDice.draw(ui::tr("Dice"),paper,ink);
-        arcText(fetching==s.id?ui::tr("Refreshing..."):String(LV_SYMBOL_REFRESH "  ")+ui::tr("Refresh sheet"),ArcLabel::Action,paper);
-        const auto hp=session::health(s.id);
+        if (beyondEnabled && !localchar::owns(s)) arcText(fetching==s.id?ui::tr("Refreshing..."):String(LV_SYMBOL_REFRESH "  ")+ui::tr("Refresh sheet"),ArcLabel::Action,paper);
+        const auto hp=localchar::owns(s) ? session::read(s.id,casting::build(bookui::currentBook(s))).hp : session::health(s.id);
         if(fetching!=s.id && hp.maximum && (!hp.current || sheetPair==3)){
             String health=String(hp.current)+" / "+hp.maximum+" HP";
             if(!hp.current){
@@ -448,6 +450,8 @@ static const char *beginFetch(uint32_t id, uint32_t oldId,bool forceBody=false) 
     if (ota::busy()) return "Firmware update in progress";
     if (fetching || reviewTicket) return "Finish the current refresh or review first.";
     int i=library.find(id);
+    if (!beyondEnabled || (i>=0 && localchar::owns(library.records[i])) ||
+        (oldId && library.find(oldId)>=0 && localchar::owns(library.records[library.find(oldId)]))) return "Choose a linked character";
     if (!oldId && i<0 && library.count==Library::capacity) return "Character library full";
     if (!networkEnabled()) return "Wi-Fi off";
     if (!WiFi.isConnected()) return "Wi-Fi offline";
@@ -499,6 +503,57 @@ static bool saveAcceptedSheet(const Sheet &sheet,uint32_t replacing){
     }
     return true;
 }
+const char *validateLocalFile(JsonObjectConst file) {
+    RollJsonMemory memory;
+    JsonDocument book(&memory);
+    Sheet sheet{};
+    return localchar::convert(file,1,sheet,book);
+}
+
+const char *localFile(uint32_t id, JsonDocument &response) {
+    int i=library.find(id);
+    if (i<0 || !localchar::owns(library.records[i])) return "Choose a local character";
+    const auto &s=library.records[i];
+    RollJsonMemory memory;
+    JsonDocument book(&memory);
+    if (!readMoveBook(id,s.bookBank,s.bookHash,book) || !book["local"].is<JsonObject>())
+        return "Could not read saved character";
+    response["file"]=book["local"];
+    response["revision"]=s.bookHash;
+    return response.overflowed() ? "Could not read saved character" : nullptr;
+}
+
+const char *saveLocalFile(uint32_t id, uint32_t revision, JsonObjectConst file, JsonDocument &response) {
+    if (ota::busy() || fetching || reviewTicket) return "Finish the current operation first";
+    if (id < 0x80000000u) return "Invalid local character ID";
+    const int i=library.find(id);
+    if (i>=0 && !localchar::owns(library.records[i])) return "Character ID already in use";
+    if (i<0 && (revision || library.count>=Library::capacity))
+        return revision ? "Character no longer stored" : "Character library full";
+    RollJsonMemory memory;
+    JsonDocument book(&memory);
+    Sheet next{};
+    if (auto error=localchar::convert(file,id,next,book)) return error;
+    const size_t size=measureMsgPack(book);
+    std::unique_ptr<uint8_t, decltype(&free)> data(static_cast<uint8_t *>(ps_malloc(size)),free);
+    if (!size || !data || serializeMsgPack(book,data.get(),size)!=size) return "Could not prepare character";
+    uint32_t hash=2166136261u;
+    for (size_t j=0;j<size;++j) hash=(hash^data.get()[j])*16777619u;
+    next.bookHash=hash?hash:1;
+    if (i>=0 && revision!=library.records[i].bookHash && next.bookHash!=library.records[i].bookHash)
+        return "Character changed. Reopen it before saving";
+    if (i<0 || library.records[i].bookHash!=next.bookHash) {
+        next.bookBank=i>=0 && !library.records[i].bookBank;
+        book.clear();
+        if (!writeMoveBook(id,next.bookBank,data.get(),size) || !readMoveBook(id,next.bookBank,next.bookHash,book) ||
+            !library.save(next)) return "Could not store character";
+        if (i>=0 && library.active==i && page!=Page::Picker && page!=Page::Setup) page=Page::Sheet;
+        redraw=true;
+    }
+    response["id"]=id; response["revision"]=next.bookHash;
+    return nullptr;
+}
+
 const char *decideReview(uint32_t ticket,bool apply) {
     if (!ticket || ticket!=reviewTicket) return "Review expired. Reload the current update.";
     if (apply && !saveAcceptedSheet(proposed,reviewOld)) return "Could not save; the current sheet is still available.";
@@ -515,6 +570,7 @@ const char *decideReview(uint32_t ticket,bool apply) {
     return nullptr;
 }
 const char *queueLinks(const String &input) {
+    if (!beyondEnabled) return "Link import unavailable";
     if (!input.length() || input.length() > 3000) return "Paste up to 12 links, one per line.";
     uint32_t batch[Library::capacity];
     int count = 0;
@@ -564,6 +620,7 @@ String libraryStatus() {
     doc["language"]=ui::code();
     doc["pickerArt"]=library.pickerArt();
     doc["artworkRevision"]=artworkRevision;
+    doc["localFiles"]=1; doc["beyond"]=beyondEnabled;
     if (reviewTicket) {
         auto review=doc["review"].to<JsonObject>();
         review["ticket"]=reviewTicket;
@@ -585,6 +642,7 @@ String libraryStatus() {
         row.add(iconCurrent(library.records[i].id,source));
         row.add(source);
         row.add(hasCustomPortrait(library.records[i].id));
+        row.add(localchar::owns(library.records[i]));
     }
     auto pending = doc["jobs"].to<JsonArray>();
     for (int i = 0; i < jobCount; i++) {
@@ -601,6 +659,7 @@ static void syncCurrent() {
     uint32_t id = library.records[library.active].id;
     if (!id) { pick(); return; }
     if (reviewTicket && reviewOld==id) { openReview(); redraw=true; return; }
+    if (!beyondEnabled || localchar::owns(library.records[library.active])) return;
     const char *error = importLink(id);
     if (error) { noticeId = id; notice = error; redraw = true; }
 }
@@ -982,7 +1041,7 @@ void appLoop() {
             if (!overflow) {line.trim();command(line);}
             line="";
             overflow=false;
-        } else if (!overflow && (line.length()>=4096 || !line.concat(c))) overflow=true;
+        } else if (!overflow && (line.length()>=usbLineLimit || !line.concat(c))) overflow=true;
     }
     if (redraw) render();
     lv_timer_handler();
