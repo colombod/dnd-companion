@@ -18,7 +18,7 @@ A factory dial installs the latest stable player release, even when you open the
 
 1. Connect to your saved Wi-Fi. On the dial, tap the top status arc, open **Firmware**, then tap **Check now**. Read the 0.1.15 offer.
 2. Tap **Install update** and keep the dial powered through restart. Open **Firmware** again and check for **0.1.15** and build **e7e6b60c3**.
-3. To go back, tap **Previous firmware**, review **0.1.14**, and confirm. The dial reopens your saved characters and settings. To come forward again, repeat **Check now → Install update**.
+3. To go back, tap **Previous firmware**, review **0.1.14**, and confirm. Your existing linked characters and settings stay on the dial. To use local file import and the character editor again, return to 0.1.15 with **Check now → Install update**.
 
 ![Previous firmware control on the dial after a Wi-Fi installation on an earlier build](screens/guide/previous-firmware.png)
 
