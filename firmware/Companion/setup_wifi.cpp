@@ -8,7 +8,7 @@
 #include "usb_art.h"
 
 static WebServer server(80);
-static uint32_t opened;
+static uint32_t lastSetupRequest;
 String accessName, accessPassword;
 bool setupActive;
 
@@ -30,7 +30,10 @@ uint32_t characterLinkId(const String &input) {
     return id;
 }
 static bool fromSetupNetwork() {
-    if (setupActive && server.client().localIP() == WiFi.softAPIP()) return true;
+    if (setupActive && server.client().localIP() == WiFi.softAPIP()) {
+        lastSetupRequest = millis();
+        return true;
+    }
     server.send(403, "text/plain", ui::tr("Join the dial setup network."));
     return false;
 }
@@ -160,7 +163,7 @@ bool setupOpen() {
     accessName = "Companion-" + String((uint16_t)(ESP.getEfuseMac() >> 32), HEX);
     WiFi.mode(WIFI_AP_STA);
     setupActive = WiFi.softAP(accessName.c_str(), secret);
-    if (setupActive) { server.begin(); opened = millis(); scanNetworks(); }
+    if (setupActive) { server.begin(); lastSetupRequest = millis(); scanNetworks(); }
     return setupActive;
 }
 void setupClose() {
@@ -176,5 +179,5 @@ void setupPoll() {
     usbArtPoll();
     if (!setupActive) return;
     server.handleClient();
-    if (millis() - opened >= 600000) setupClose();
+    if (millis() - lastSetupRequest >= 600000) setupClose();
 }

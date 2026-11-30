@@ -21,13 +21,37 @@ async function exportLocal(id){
 }
 el('newLocal').onclick=()=>openEditor(blankCharacter(),randomId(),0);
 el('importLocal').onclick=()=>{el('localUpload').value='';el('localUpload').click()};
+const localModifierKeys=new Set(modifierNames.map(slug));
+const importStatus=el('localImportStatus');
 el('localUpload').onchange=async e=>{
- try{const data=e.target.files[0];if(!data)return;if(data.size>16384)throw Error({{js:Check the character file.}});
- const file=JSON.parse(await data.text());
- const check=await requestSetup('/local/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(file)});
- if(!check.ok)throw Error(await check.text());
- openEditor(file,localDialog.open?editingId:randomId(),localDialog.open?editingRevision:0);}
- catch(error){if(localDialog.open)localError.textContent=error.message;else {placeMessage();message.textContent=error.message}}
+ const attachment=e.target.files[0];
+ if(!attachment)return;
+ const replacing=localDialog.open;
+ const feedback=replacing?localError:importStatus;
+ feedback.hidden=false;
+ feedback.textContent={{js:Reading character file…}};
+ try{
+  if(attachment.size>16384)throw Error({{js:Check the character file.}});
+  let text;
+  try{
+   text=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=reader.onabort=()=>reject(Error());
+    reader.readAsText(attachment);
+   });
+  }catch{throw Error({{js:Save the file on this phone or computer, then choose it again.}})}
+  let file;
+  try{file=JSON.parse(text.replace(/^\uFEFF/,''))}
+  catch{throw Error({{js:Choose a Questwheel character JSON file.}})}
+  const problem=characterProblem(file,localModifierKeys);
+  if(problem)throw Error(problem);
+  openEditor(file,replacing?editingId:randomId(),replacing?editingRevision:0);
+  feedback.textContent='';importStatus.hidden=true;
+ }catch(error){
+  feedback.textContent=error.message;
+  if(!replacing)feedback.focus();
+ }
 };
 el('replaceFile').onclick=()=>el('importLocal').click();
 el('localCancel').onclick=()=>localDialog.close();
@@ -36,5 +60,5 @@ localForm.onsubmit=async e=>{
  try{const file=readRows(),body=JSON.stringify({id:editingId,revision:editingRevision,file});
  const r=await requestSetup('/local/file',{method:'POST',headers:{'Content-Type':'application/json'},body});
  if(!r.ok)throw Error(await r.text());localDialog.close();await update();placeMessage(editingId);message.textContent={{js:Character saved.}};}
- catch(error){localError.textContent=error.message}finally{save.disabled=false}
+ catch(error){localError.textContent=error instanceof TypeError?{{js:Reconnect to the dial and try again.}}:error.message}finally{save.disabled=false}
 };

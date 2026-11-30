@@ -4,7 +4,7 @@ Open **Your characters** in Phone setup or desktop USB Setup to create, import, 
 
 ## Make a file before connecting the dial
 
-Open the [web character editor](https://colombod.github.io/questwheel/usb/character.html) in a browser. Fill in the sheet or choose **Open character file** to edit an existing Questwheel JSON file. Choose **Download character file** and keep the `.questwheel.json` file in Downloads or Files. The editor works without a connected dial or a D&D Beyond account.
+Open the [web character editor](https://colombod.github.io/questwheel/usb/character.html) in a browser. Fill in the sheet or choose **Open character file** to edit an existing Questwheel JSON file. Choose **Download character file** and keep the `.questwheel.json` file in Downloads or Files. The editor works without a connected dial or a D&D Beyond account. On iPhone, keep a downloaded copy in Files before joining the dial’s network.
 
 ![Standalone web editor with Willow Star’s ability scores and the Download character file button.](screens/guide/web-character-editor.webp)
 

@@ -116,5 +116,8 @@
   "Spell level": {"it": "Livello incantesimo", "es": "Nivel de conjuro"},
   "Spell slot maximums": {"it": "Slot incantesimo massimi", "es": "Espacios de conjuro máximos"},
   "Spells": {"it": "Incantesimi", "es": "Conjuros"},
-  "Starting uses": {"it": "Usi iniziali", "es": "Usos iniciales"}
+  "Starting uses": {"it": "Usi iniziali", "es": "Usos iniciales"},
+  "Reading character file…": {"it": "Lettura del file personaggio…", "es": "Leyendo el archivo del personaje…"},
+  "Save the file on this phone or computer, then choose it again.": {"it": "Salva il file su questo telefono o computer e selezionalo di nuovo.", "es": "Guarda el archivo en este teléfono u ordenador y vuelve a seleccionarlo."},
+  "Choose a Questwheel character JSON file.": {"it": "Scegli un file JSON di un personaggio Questwheel.", "es": "Elige un archivo JSON de personaje de Questwheel."}
 }
