@@ -103,6 +103,10 @@ In the development firmware, open **Your characters** in USB or phone setup. Cho
 
 ![USB Setup editing Mira Fen, a level 3 wizard with 19 maximum HP and ability scores entered from her sheet.](screens/guide/local-character-editor.png)
 
+To prepare a file before connecting a dial, open the [web character editor](https://colombod.github.io/questwheel/usb/character.html), enter the values and choose **Download character file**. Transfer the saved JSON to the computer or phone you use for setup. In **Your characters**, choose **Import character file**, open the file and review the values.
+
+![Standalone web editor with Willow Star’s ability scores and the Download character file button.](screens/guide/web-character-editor.webp)
+
 Choose **Save character**, then open the character on the dial. You can do the entire setup over USB with the dial’s Wi-Fi switched off. For phone setup, join the dial’s own network and use the second QR code. An internet connection is optional.
 
 ![A local character preparing to cast Lantern veil, with four first-level slots available. Captured on the dial.](screens/guide/local-character-cast.png)

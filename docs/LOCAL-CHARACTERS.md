@@ -2,6 +2,17 @@
 
 The development build adds **Create character**, **Import character file**, **Edit character** and **Export character file** to phone setup and desktop USB setup. Firmware 0.1.14 uses the public D&D Beyond link to import a new character.
 
+## Make a file before connecting the dial
+
+Open the [web character editor](https://colombod.github.io/questwheel/usb/character.html) in a browser. Fill in the sheet or choose **Open character file** to edit an existing Questwheel JSON file. Choose **Download character file** and keep the `.questwheel.json` file in Downloads or Files. The editor works without a connected dial or a D&D Beyond account.
+
+![Standalone web editor with Willow Star’s ability scores and the Download character file button.](screens/guide/web-character-editor.webp)
+
+| To load a character onto the dial | In **Your characters** on USB Setup or Phone setup |
+| --- | --- |
+| Use the file you saved | Choose **Import character file**, open the JSON file, review the values and choose **Save character**. |
+| Use a character on D&D Beyond | Connect the dial to table Wi-Fi. Choose **Import from D&D Beyond**, paste the public share link and choose **Add to dial**. |
+
 ## Play from values on your sheet
 
 On the new setup form, enter a name, level, maximum HP and six ability scores. Open **Check and save totals** to enter a skill, ability check or save as a final modifier. A blank uses the ability modifier. For example, Strength 16 gives +3 on a Strength check. Entering +5 for Athletics makes an Athletics roll use +5.

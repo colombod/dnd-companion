@@ -12,6 +12,6 @@ Questwheel supports selected 2014 and 2024 rules, including characters that use 
 - [Supported rules and features](https://colombod.github.io/questwheel/#rules) · [Request a player feature](https://github.com/colombod/questwheel/issues/new/?template=player-feature.yml)
 - [Reference device and where to buy it](https://colombod.github.io/questwheel/#hardware) · [Suggest another device for a port](https://github.com/colombod/questwheel/issues/new/?template=hardware-port.yml) · [Build from source](docs/PICKER.md)
 
-**In development.** Create a character from a paper sheet or import a portable character file without an account. [Offline setup, examples and dial test results](docs/LOCAL-CHARACTERS.md)
+[Create or edit a character file in the browser](https://colombod.github.io/questwheel/usb/character.html) and save it on your computer or phone. Loading that file onto a dial requires 0.1.15, currently in development. [Offline setup and examples](docs/LOCAL-CHARACTERS.md)
 
 Questwheel is an independent fan project. It is not affiliated with or endorsed by Wizards of the Coast. The firmware is MIT licensed.

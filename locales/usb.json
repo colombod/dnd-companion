@@ -1,4 +1,5 @@
 {
+  "Character editor": {"it": "Editor del personaggio", "es": "Editor de personajes"},
   "Player data": {"it": "Dati del giocatore", "es": "Datos del jugador"},
   "Inventory changes stay on the dial. Accepting a Beyond refresh can remove items and their local edits.": {"it": "Le modifiche all’inventario restano sul dispositivo. Accettare un aggiornamento da Beyond può rimuovere oggetti e modifiche locali.", "es": "Los cambios del inventario se guardan en el dispositivo. Aceptar una actualización de Beyond puede eliminar objetos y sus cambios locales."},
   "Export or import over USB": {"it": "Esporta o importa tramite USB", "es": "Exportar o importar por USB"},
