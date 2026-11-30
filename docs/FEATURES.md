@@ -1,9 +1,9 @@
 <!-- player-guide:start -->
 # What can I do with my character?
 
-## What’s new in 0.1.16
+## What’s new in 0.1.17
 
-Crop a portrait or background on your phone, then reopen it over USB to adjust the framing. The dial keeps a compact copy of each new picture, so you can zoom out and bring more of the original into view. After two minutes of inactivity, a moving flare covers the screen. Tap or turn once to return to play at your chosen brightness.
+See your characters’ saved portraits and backgrounds as you scroll the list in Phone setup or USB Setup. Open a character to inspect each picture, adjust its crop or retry a preview that failed to load. The pictures come directly from your dial and work offline.
 
 ## What works today
 
@@ -23,7 +23,7 @@ The dial follows the active character. Turn the ring or swipe to another saved c
 | Use your pack | Drink or give a healing potion, record a used scroll, adjust a stack or pay in coins. Confirm to spend and use Undo to reverse the latest transaction. [Pack and purse](MANUAL.md#use-your-pack-and-purse) |
 | Spend and recover resources | Preview short and long rests, regular and Pact slots, and supported class counters. A Sorcerer can exchange slots and points. An eligible Forge Artificer can spend Flash of Genius or cast with Mapping Magic. [Sorcery Points](MANUAL.md#sorcery-points-and-metamagic) · [Artificer](MANUAL.md#playing-a-forge-artificer) · [Rests](MANUAL.md#short-and-long-rests) |
 | Make the dial yours | Pick English, Italian or Spanish for dial controls and both setup pages. Imported sheet text keeps its source language. [Language settings](MANUAL.md#choose-a-language) |
-| Install or update | Install over USB, or choose the Wi-Fi update on a dial running 0.1.15. [Install and recover](INSTALL.md) |
+| Install or update | Install over USB, or choose the Wi-Fi update on a dial running 0.1.16. [Install and recover](INSTALL.md) |
 
 ![Spellbook with the active character’s available slots and spells](screens/guide/spellbook.png)
 

@@ -40,3 +40,42 @@ test("legacy and truncated JPEG metadata do not supply a saved frame",async()=>{
   bytes.writeUInt16BE(0,bytes.indexOf("QWC1")+4);
   assert.equal(await readFrame(blob(bytes)),null);
 });
+
+test("a collapsed row reads saved previews once and retries a failed layer independently",async()=>{
+  const script = execFileSync("python3", ["-c", [
+    "from pathlib import Path",
+    "import sys; sys.path.insert(0,'tools')",
+    "from setup_assets import setup_renderer",
+    "print(setup_renderer(Path('.'),'en')('settings.js'))"
+  ].join("\n")], {encoding:"utf8"});
+  const start=script.indexOf("const previewUrls=");
+  const end=script.indexOf("function artworkImage",start);
+  assert(start>=0 && end>start);
+  const makePreview=new Function("requestSetup","stopped",script.slice(start,end)+
+    "\nreturn {previewImage,clearPreviews,settled:()=>previewQueue};");
+  const reads=[];
+  let failBackground=true;
+  const api=makePreview(async url=>{
+    const kind=new URL(url,"http://dial").searchParams.get("kind");
+    reads.push(kind);
+    return {ok:kind!=="background" || !failBackground,blob:async()=>blob(picture)};
+  },false);
+  const portrait={hidden:true,dataset:{},decode:async()=>{}};
+  const backdrop={hidden:true,dataset:{},decode:async()=>{}};
+  const samples={".portrait-sample":{},".background-sample":{}};
+  const row={open:false,isConnected:true,querySelector:s=>samples[s]};
+  function show(){
+    api.previewImage(row,portrait,5,"icon",()=>{});
+    api.previewImage(row,backdrop,5,"background",()=>{});
+  }
+  try{
+    show();show();await api.settled();
+    assert.deepEqual(reads,["icon","background"]);
+    assert.equal(portrait.hidden,false);assert.equal(samples[".portrait-sample"].src,portrait.src);
+    assert(backdrop.hidden && backdrop.dataset.failed);
+    failBackground=false;show();await api.settled();
+    assert.deepEqual(reads,["icon","background","background"]);
+    assert.equal(backdrop.hidden,false);assert.equal(backdrop.dataset.failed,undefined);
+    assert.equal(samples[".background-sample"].src,backdrop.src);
+  }finally{api.clearPreviews();}
+});

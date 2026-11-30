@@ -21,30 +21,38 @@ function setArtBusy(busy){
 }
 function artButton(label,action){const control=btn(label,action);control.dataset.artwork='';control.disabled=artBusy;return control}
 function edit(id,name){el('editId').value=id;el('editName').textContent=name;el('editURL').value='https://www.dndbeyond.com/characters/'+id;el('editor').showModal()}
-// Previews are local JPEGs. A closed character row never requests an image.
+// Read visible artwork one JPEG at a time; the dial has one USB image snapshot.
 const previewUrls=new Set();
-let previewGeneration=0;
+let previewQueue=Promise.resolve(),previewObserver;
 function clearPreviews(){
- ++previewGeneration;
+ previewObserver?.disconnect();
  for(const url of previewUrls)URL.revokeObjectURL(url);
  previewUrls.clear();
 }
-async function previewImage(entry,frame,id,kind){
- const generation=previewGeneration;
- if(!entry.open || !frame || frame.dataset.started)return;
+function previewImage(entry,frame,id,kind,onResult){
+ if(frame.dataset.started)return;
  frame.dataset.started='1';
- try{
-  const response=await requestSetup('/avatar/saved?id='+id+'&kind='+kind,{cache:'no-store'});
-  if(!response.ok)throw Error();
-  const blob=await response.blob();
-  if(stopped || generation!==previewGeneration || !entry.isConnected)return;
-  const url=URL.createObjectURL(blob);previewUrls.add(url);frame.src=url;
-  await frame.decode();
-  if(stopped || generation!==previewGeneration || !entry.isConnected)return;
-  frame.hidden=false;
-  const sample=entry.querySelector(kind==='background'?'.background-sample':'.portrait-sample');
-  if(sample){sample.src=url;sample.hidden=false;}
- }catch{delete frame.dataset.started}
+ previewQueue=previewQueue.then(async()=>{
+  if(stopped || !entry.isConnected)return;
+  let url;
+  try{
+   const response=await requestSetup('/avatar/saved?id='+id+'&kind='+kind,{cache:'no-store'});
+   if(!response.ok)throw Error();
+   const blob=await response.blob();
+   if(stopped || !entry.isConnected)return;
+   url=URL.createObjectURL(blob);previewUrls.add(url);frame.src=url;
+   await frame.decode();
+   if(stopped || !entry.isConnected)return;
+   frame.hidden=false;
+   const sample=entry.querySelector(kind==='background'?'.background-sample':'.portrait-sample');
+   if(sample){sample.src=url;sample.hidden=false;}
+   delete frame.dataset.failed;
+  }catch{
+   if(url){URL.revokeObjectURL(url);previewUrls.delete(url);}
+   delete frame.dataset.started;frame.dataset.failed='1';
+  }
+  if(!stopped && entry.isConnected)onResult();
+ });
 }
 function artworkImage(parent,kind){
  const image=document.createElement('img');image.className=kind;image.alt='';image.hidden=true;parent.append(image);return image;
@@ -56,6 +64,13 @@ function renderLibrary(s){
  const focused=document.activeElement,focusRow=focused?.closest('[data-character]')?.dataset.character;
  const focusText=focusRow && focused.tagName==='BUTTON'?focused.textContent:null;
  clearPreviews();
+ const visible=new Map();
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(items=>{
+  for(const {target,isIntersecting} of items)if(isIntersecting){
+   observer.unobserve(target);visible.get(target)?.();visible.delete(target);
+  }
+ }):null;
+ previewObserver=observer;
  const rows=s.library.map(([name,detail,id,hasAvatar,background,cached,source,customPortrait,isLocal])=>{
   const li=document.createElement('li'),entry=document.createElement('details'),summary=document.createElement('summary');
   entry.dataset.character=String(id);entry.open=expanded.has(String(id));li.append(entry);
@@ -68,15 +83,26 @@ function renderLibrary(s){
    const hint=make('span',{{js:Edit artwork}});hint.className='art-hint';heading.append(hint);
   }
   summary.append(seal,heading);entry.append(summary);
-  const previews=()=>{
-   if(messageOwner===id)placeMessage(messageOwner);
-   if(!portraitEditing || !entry.open)return;
-   if(customPortrait || (cached && hasAvatar && s.artworkRevision!==undefined))
-    previewImage(entry,portrait,id,customPortrait?'portrait':'icon');
-   if(background)previewImage(entry,backdrop,id,'background');
+  const retry=btn({{js:Retry artwork preview}},()=>previews());
+  retry.className='text-action';retry.hidden=true;entry.append(retry);
+  const hint=heading.querySelector('.art-hint');
+  const showResult=()=>{
+   const failed=!!(portrait.dataset.failed || backdrop.dataset.failed);
+   retry.hidden=!failed;
+   if(hint)hint.textContent=failed?{{js:Preview unavailable}}:{{js:Edit artwork}};
   };
-  entry.addEventListener('toggle',previews);
-  if(entry.open)queueMicrotask(previews);
+  const previews=()=>{
+   if(!artwork || !portraitEditing || !id)return;
+   if(customPortrait || (cached && hasAvatar && s.artworkRevision!==undefined))
+    previewImage(entry,portrait,id,customPortrait?'portrait':'icon',showResult);
+   if(background)previewImage(entry,backdrop,id,'background',showResult);
+  };
+  entry.addEventListener('toggle',()=>{
+   if(messageOwner===id)placeMessage(messageOwner);
+   if(entry.open)previews();
+  });
+  if(observer){visible.set(summary,previews);observer.observe(summary);}
+  else queueMicrotask(previews);
   if(!id)return li;
   const actions=make('div','');actions.className='character-actions';
   const manage=btn({{js:Edit link}},()=>edit(id,name));

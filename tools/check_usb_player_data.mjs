@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {identify, snapshot, seal, unseal, restore, migration, checkCurrent, supported} from "../usb/player-data.mjs";
-import {prelaunch,launch,offlinePack,gestures,questwheel014,questwheel015,release} from "../usb/update.mjs";
+import {prelaunch,launch,offlinePack,gestures,questwheel014,questwheel015,questwheel016,release} from "../usb/update.mjs";
 
 const mac="00:11:22:33:44:55", status=b=>({...b,stage:0,channel:"release",validity:2,slot:"app0"});
 const settings=0x9000,files=0x610000,end=0xff0000;
@@ -36,6 +36,9 @@ function mock(build=prelaunch){
 test("current installer and breaking route have a supported export and import",async()=>{
   assert(supported(status(prelaunch)) && supported(status(release)));
   assert(!supported({...status(release),stage:1}));
+  assert(supported(status(questwheel016)));
+  assert.equal(migration(questwheel016,release),"Migrate");
+  assert.throws(()=>migration(release,questwheel016));
   assert(supported(status(questwheel015)));
   assert.equal(migration(questwheel015,release),"Migrate");
   assert.throws(()=>migration(release,questwheel015));
