@@ -24,4 +24,12 @@ npx skills add colombod/esp32-skills --skill waveshare-esp32-s3-knob-touch-lcd-1
 
 The skill covers USB-C orientation, round-screen input, flash backups and on-device verification. Then follow the build guide for Questwheel’s firmware toolchain. [Waveshare board skill](https://github.com/colombod/esp32-skills/tree/main/skills/waveshare-esp32-s3-knob-touch-lcd-1-8) · [Build from source](docs/PICKER.md#build)
 
+For firmware design work, also install the embedded design proofs skill.
+
+```sh
+npx skills add colombod/esp32-skills --skill embedded-design-proofs
+```
+
+For example, when designing the saved-party picker, we use Lean to prove that turning the wheel any number of times preserves the active party until the player confirms a switch. The follow-up dial test is to cut power before and after confirmation and check which party reopens. [Skill and verification workflow](https://github.com/colombod/esp32-skills/tree/main/skills/embedded-design-proofs) · [Runnable Lean example](https://github.com/colombod/esp32-skills/blob/main/skills/embedded-design-proofs/examples/Selection.lean)
+
 Questwheel is an independent fan project. It is not affiliated with or endorsed by Wizards of the Coast. The firmware is MIT licensed.
