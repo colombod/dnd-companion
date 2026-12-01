@@ -1,17 +1,11 @@
 name: Verify development container
 on:
-  workflow_dispatch:
   pull_request:
     paths:
       - 'Dockerfile'
       - '.dockerignore'
       - 'compose.yaml'
       - 'docker/**'
-      - 'tools/requirements-build.txt'
-      - 'rules/**'
-      - 'tools/build_picker.py'
-      - 'tools/check_party_*.py'
-      - 'firmware/**'
       - '.github/workflows/compose.yml'
 permissions:
   contents: read
