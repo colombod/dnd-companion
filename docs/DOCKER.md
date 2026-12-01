@@ -24,7 +24,7 @@ Compose builds the verification image on first use. It reads the Lean version fr
 docker compose run --rm build
 ```
 
-The first build downloads the ESP32 toolchain and board libraries. Allow several gigabytes of Docker storage. Later builds reuse the toolchain image and a volume containing the checksum-verified vendor downloads. Source edits are read directly from the checkout. After a Dockerfile or dependency-pin change, run `docker compose build` to refresh both images.
+The first build downloads the ESP32 toolchain and board libraries. On Apple Silicon, Docker reported 10.6 GB for the build image and 3.74 GB for the verification image. Allow additional room for build cache and intermediate files. Later builds reuse the toolchain image and a volume containing the checksum-verified vendor downloads. Source edits are read directly from the checkout. After a Dockerfile or dependency-pin change, run `docker compose build` to refresh both images.
 
 A successful build prints the SHA-256 and exports the development application image to **`dist/Companion.ino.bin`** in your checkout. The same path in Windows Explorer is `dist\Companion.ino.bin`. A failed build leaves any previous output in place; check the command exit status before using that file. The Docker build context excludes private saves and recovery images. The running services mount the source inputs read-only.
 
@@ -33,3 +33,5 @@ A successful build prints the SHA-256 and exports the development application im
 For a released build, open the [Questwheel installer](https://colombod.github.io/questwheel/usb/) in desktop Chrome or Edge, choose the dial and follow the orientation check and backup prompts. Windows users select the port in their Windows browser, including when Compose ran in WSL. On Linux, if the browser cannot open the selected port, check serial-port permissions and close any serial monitor holding it.
 
 The public installer selects the published, qualified firmware. The Compose output is an app-only development artifact; the installer’s recovery-file picker expects a full device backup. Neither command flashes hardware or needs Bluetooth, USB passthrough or privileged containers.
+
+**Qualification.** Both commands passed on Apple Silicon using Docker Desktop. The PR verification job also ran on an Ubuntu x86-64 runner. Windows setup is documented pending a native Windows smoke test.
