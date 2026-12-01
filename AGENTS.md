@@ -21,6 +21,12 @@ screens, input, peripherals, storage, asset formats or network behavior.
   the Beads database and its Dolt sync refs local to the development machine.
 - Illustrate player instructions at the step where the player taps, spins or confirms. Use firmware captures for controls, an example phone page for setup, or a labeled diagram for a flow. Include descriptive alt text. Identify host renders and concept images wherever they could be mistaken for an on-device capture.
 
+## Choose the board skill and verification method
+
+- Use `waveshare-esp32-s3-knob-touch-lcd-1-8` when a change depends on the physical dial. Read the relevant recipe alongside the [hardware profile](docs/HARDWARE.md) for touch and wheel input, display buffers, haptics, USB identification, flash backup or OTA recovery. Both skills have [installation instructions](README.md#develop-for-the-dial).
+- Use `embedded-design-proofs` before implementing a design when a counterexample could change a buffer bound, state transition or commit boundary. Write the expected outcome and assumptions first. For example, prove that any number of wheel turns leaves the saved party unchanged and that reboot recalls a confirmed choice. Then replay the same events against the firmware handler on the host when available.
+- Use both skills when a proof depends on a device limit. Take the pixel format and strip dimensions from the board configuration, prove the byte bound, then measure available contiguous DMA memory during a real display flush. Go directly to the dial for questions about gesture feel, haptic strength or radio timing. For persistence, cut power before and after confirmation and observe which choice reopens. Record proof results, host replay and physical observations separately.
+
 ## Round-screen typography
 
 - On portrait-led screens, curve the character name around the upper half of the portrait and the class names with their levels around the lower half. Give the name the largest type. On the sheet, place total level and proficiency on the next arc out above the name, and cache status between the classes and the bottom action. Keep roll totals and other numbers players need to read at a glance horizontal.
