@@ -1,0 +1,3 @@
+docker/*.sh text eol=lf
+rules/lean-toolchain text eol=lf
+tools/requirements-build.txt text eol=lf

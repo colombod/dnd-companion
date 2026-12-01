@@ -16,6 +16,8 @@ Questwheel supports selected 2014 and 2024 rules, including characters that use 
 
 ## Develop for the dial
 
+Build the firmware and run the proofs and simulated dials with Docker Compose on macOS, Windows or Linux. [Docker development guide](docs/DOCKER.md)
+
 From the root of your Questwheel checkout, install the Waveshare board skill for your coding agent:
 
 ```sh

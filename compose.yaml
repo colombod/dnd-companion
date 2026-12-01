@@ -1,0 +1,31 @@
+services:
+  verify:
+    build:
+      context: .
+      target: verify
+    volumes:
+      - &tools ./tools:/src/tools:ro
+      - &firmware ./firmware:/src/firmware:ro
+      - &rules ./rules:/src/rules:ro
+      - &locales ./locales:/src/locales:ro
+      - &usb ./usb:/src/usb:ro
+      - &docs_screens ./docs/screens:/src/docs/screens:ro
+      - &docker ./docker:/src/docker:ro
+    network_mode: none
+  build:
+    build:
+      context: .
+      target: firmware
+    volumes:
+      - *tools
+      - *firmware
+      - *rules
+      - *locales
+      - *usb
+      - *docs_screens
+      - *docker
+      - ./dist:/output
+      - driver-downloads:/src/.build/downloads
+
+volumes:
+  driver-downloads:
