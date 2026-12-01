@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!rules/
+!rules/lean-toolchain
+!tools/
+!tools/requirements-build.txt
