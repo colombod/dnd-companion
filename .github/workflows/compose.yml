@@ -18,13 +18,10 @@ jobs:
         include:
           - host: Ubuntu
             runner: ubuntu-24.04
-            shell: bash
           - host: macOS Intel (Lima)
             runner: macos-15-intel
-            shell: bash
           - host: Windows (WSL 2)
             runner: windows-2025
-            shell: wsl-bash {0}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -68,21 +65,11 @@ jobs:
             exit 1
           fi
 
-      - name: Run contributor verification
-        shell: ${{ matrix.shell }}
-        run: |
-          test "$(docker info --format '{{.OSType}}')" = linux
-          docker compose version
-          docker compose run --rm verify
-      - name: Build and check the exported app
-        shell: ${{ matrix.shell }}
-        run: |
-          docker compose run --rm build
-          python3 - <<'PYTHON'
-          from pathlib import Path
-          app = Path("dist/Companion.ino.bin").read_bytes()
-          version = Path("firmware/VERSION").read_text().strip()
-          assert 208 <= len(app) <= 3 * 1024 * 1024
-          assert app[0] == 0xe9 and app[12:14] == bytes([9, 0])
-          assert f"DIAL/waveshare-esp32-s3-knob-touch-lcd-1.8/dev/{version}\0".encode() in app
-          PYTHON
+      - name: Verify and build on the host Docker engine
+        if: runner.os != 'Windows'
+        shell: bash
+        run: sh docker/ci.sh
+      - name: Verify and build inside WSL 2
+        if: runner.os == 'Windows'
+        shell: wsl-bash {0}
+        run: sh docker/ci.sh
