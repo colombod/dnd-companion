@@ -1,6 +1,8 @@
 set -eu
 test "$(docker info --format '{{.OSType}}')" = linux
 docker compose version
+# Lima shares this directory from macOS. Create it as the checkout owner.
+mkdir -p dist
 docker compose run --rm verify
 docker compose run --rm build
 python3 - <<'PYTHON'

@@ -23,7 +23,7 @@ jobs:
           - host: Windows (WSL 2)
             runner: windows-2025
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: ${{ matrix.runner == 'macos-15-intel' && 150 || 45 }}
+    timeout-minutes: ${{ matrix.runner == 'macos-15-intel' && 210 || 45 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
