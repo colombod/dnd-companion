@@ -63,3 +63,9 @@ Run `unanimous_hardware.py` with the same USB port, founder character, Mac Wi-Fi
 The founder uses the Waveshare screen. The retained player and candidate use separate authenticated Mac peer identities. One Mac supplies their physical radios. This fixture exercises authenticated player voting over the puck AP and candidate admission over BLE. Additional Waveshare player devices and full-table radio capacity have separate qualification.
 
 On build `fe189159d`, proposal 1 ended after Ember declined. Proposal 2 stayed at 1 of 2 after a repeated founder tap, complete loss of the Mac Wi-Fi station, and Ember's authenticated rejoin. A delayed vote for proposal 1 was rejected. Two approvals from Ember yielded one grant at 2 of 2. Mira authenticated after the grant; the on-dial roster still contained Ember. The test restored the Mac's original Wi-Fi address.
+
+### Full table, one puck and one Mac
+
+Run `full_table_hardware.py` with the former DM and Ember's private tickets, the founder ID and name, and the Mac network/USB arguments shown by `--help`. The first run enrolls five more guest identities. Use `--saved-roster FIRST_RUN_DIRECTORY` and the latest DM ticket to repeat with the persisted six guests after a firmware change. Always use a new private output directory.
+
+The scenario gives each Mac player a separate process and seat key. Ember's process exits after the founder votes. Five other players approve and replay their votes while Ember is absent. At six of seven, the candidate has no admission credential and a protected DM command must time out. A new Ember process opens the original ticket, checks the same proposal and votes. Only then can Mira authenticate as DM. The Lean theorem quantifies over any missing voter among seven, including retries, disconnects and rejoins. This qualifies seat identity, consent and application recovery over a real puck AP. Six Mac processes share one Wi-Fi station.
