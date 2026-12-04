@@ -107,3 +107,24 @@ theorem missing_approval_never_grants (p voter : Nat) (es : List Event) (s : Bal
     have later : Event.vote p voter true ∉ es := by intro h; exact absent (List.mem_cons_of_mem _ h)
     exact ih (step p s e) (preserve_outstanding p voter s e waiting other) later
 end PartyUnanimous
+
+namespace PartyUnanimous
+-- Seat 0 is the founder. Every missing player in an arbitrary seven-seat
+-- trace prevents the eighth seat (the DM candidate) from being granted.
+theorem seven_players_require_every_approval (p v : Nat) (seat : v < 7)
+    (events : List Event) (missing : Event.vote p v true ∉ events) :
+    events.foldl (step p) (.openVote (List.range 7)) ≠ .granted := by
+  have waiting : outstanding v (.openVote (List.range 7)) := List.mem_range.mpr seat
+  have safe := missing_approval_never_grants p v events _ waiting missing
+  intro grant
+  rw [grant] at safe
+  exact safe
+
+-- Replay the measured ordering, including a duplicate, an absent player
+-- returning, and the final vote that actually grants admission.
+example :
+    ([Event.vote 1 0 true, .disconnect 1, .vote 1 2 true, .vote 1 2 true,
+      .vote 1 3 true, .vote 1 4 true, .vote 1 5 true, .vote 1 6 true,
+      .rejoin 1].foldl (step 1) (.openVote (List.range 7))) = .openVote [1] := by decide
+example : step 1 (.openVote [1]) (.vote 1 1 true) = .granted := by decide
+end PartyUnanimous

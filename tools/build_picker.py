@@ -119,6 +119,7 @@ def main():
     parser.add_argument("--version", default=(ROOT / "firmware/VERSION").read_text().strip())
     parser.add_argument("--feed-url", default=release.FEED)
     parser.add_argument("--test-ca", type=Path, help="Local HTTPS testing on a development build")
+    parser.add_argument("--party-preview", action="store_true", help="Include the experimental Party controls in a clean release candidate")
     parser.add_argument("--release-note", help="Build without private seeds and package the app and manifest")
     parser.add_argument("--ota-from", action="append", default=[], help="Qualified previous version for reversible OTA (repeatable)")
     parser.add_argument("--image-url", help="Permanent HTTPS URL for this release's app image")
@@ -127,12 +128,14 @@ def main():
     clean = args.release_note is not None
     if clean and (args.test_ca or args.prepare_only or args.offline_test):
         parser.error("A release requires a compiled image and the built-in trust store.")
+    if args.party_preview and not clean:
+        parser.error("Development builds already include Party. Use --party-preview with --release-note.")
     if args.ota_from and not clean:
         parser.error("--ota-from requires --release-note")
     if args.image_url and not clean:
         parser.error("--image-url requires --release-note")
     config = release.configure(args.version, args.feed_url, clean, args.test_ca)
-    config += f"#define QUESTWHEEL_PARTY_PREVIEW {int(not clean)}\n"
+    config += f"#define QUESTWHEEL_PARTY_PREVIEW {int(args.party_preview or not clean)}\n"
     if args.offline_test:
         config += "#define QUESTWHEEL_OFFLINE_TEST 1\n"
     prepare(config, clean or args.offline_test)
