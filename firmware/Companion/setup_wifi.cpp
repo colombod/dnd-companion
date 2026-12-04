@@ -176,7 +176,7 @@ void setupClose() {
     setupActive = false;
 }
 void setupPoll() {
-    if(!puckHost::active())networksPoll(setupActive);
+    if(!puckHost::transportActive() || puckHost::venueEnabled())networksPoll(setupActive);
     photoPoll();
     usbArtPoll();
     if (!setupActive) return;

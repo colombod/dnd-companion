@@ -183,3 +183,35 @@ theorem full_table_certificate (candidate : Nat) (valid : List Bool) (size : val
   simp [votes, len, certificate_votes]
   omega
 end PartyConsensus
+
+namespace PartyConsensus
+-- The initiative cursor and the result of a previously opened action are
+-- separate durable records. Missing information remains pending during election.
+structure PendingTurn where
+  turn : Nat
+  action : Nat
+  result : Option Nat
+  deriving DecidableEq
+
+def advancePending (s : PendingTurn) : PendingTurn := {s with turn := s.turn + 1}
+
+def reconcileLate (s : PendingTurn) (action face : Nat) : Option PendingTurn :=
+  if action ≠ s.action ∨ face < 1 ∨ face > 20 then none
+  else if s.result = none ∨ s.result = some face then some {s with result := some face}
+  else none
+
+theorem pending_survives_advance (s : PendingTurn) :
+    (advancePending s).result = s.result := rfl
+
+theorem late_roll_preserves_turn (s t : PendingTurn) (a f : Nat)
+    (h : reconcileLate s a f = some t) :
+    t.turn = s.turn ∧ t.action = s.action ∧ reconcileLate t a f = some t := by
+  unfold reconcileLate at h
+  split at h
+  · contradiction
+  · rename_i valid
+    split at h
+    · cases h
+      simp [reconcileLate]; omega
+    · contradiction
+end PartyConsensus

@@ -254,7 +254,7 @@ static void render() {
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(screen, lv_color_hex(ink), 0);
     circle(352, 180, 0x755b3c, 3);
-    if(page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1){
+    if(page==Page::Sheet && puckHost::transportActive() && puckHost::savePhase()==1){
         arcText("Party save",ArcLabel::PlayTitle,gold);
         textAt("Dexterity save",120,285,&lv_font_montserrat_28,paper);
         textAt("Requested by the DM",172,260,&lv_font_montserrat_18,teal);
@@ -775,7 +775,7 @@ static void syncCurrent() {
     if (error) { noticeId = id; notice = error; redraw = true; }
 }
 static bool pendingHostSave(){
-    return page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1;
+    return page==Page::Sheet && puckHost::transportActive() && puckHost::savePhase()==1;
 }
 static void rollHostSave(){
     const auto &sheet=library.records[library.active];int bonus;
@@ -1017,6 +1017,7 @@ static void pollInput() {
 static void status() {
     partyRadio::describe();
     Serial.printf("VOTE proposal=%u state=%u yes=%u eligible=%u\n",puckHost::proposalId(),puckHost::ballotState(),puckHost::approvals(),puckHost::eligible());
+    Serial.printf("PARTYLINK venue=%u station=%s mode=%d\n",puckHost::venueEnabled(),WiFi.localIP().toString().c_str(),int(WiFi.getMode()));
     Serial.printf("SUCCESSION follower=%u leader=%u turn=%u actor=%u\n",puckHost::following(),puckHost::successor(),puckHost::turn(),puckHost::actor());
     Serial.printf("TABLE players=%u request=%u save=%u\n",puckHost::players(),puckHost::requestId(),puckHost::savePhase());
     Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::transportActive()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
@@ -1038,6 +1039,7 @@ static void status() {
 extern "C" void display_capture(lv_color_t *);
 static void command(const String &cmd) {
     if (cmd.startsWith("DIALCFG ")) usbSetupRequest(cmd.c_str()+8);
+    else if(cmd=="PARTY VENUE")Serial.println(puckHost::enableVenue()?"Party venue enabled":"Party venue unavailable");
     else if (cmd == "STATUS") {status();if(page==Page::Play)play::describe(library.records[library.active]);if(page==Page::Book)bookui::describe();if(page==Page::Resources)resources::describe(library.records[library.active]);}
     else if(cmd.startsWith("GESTURE ")){
         int x,y,dx,dy;

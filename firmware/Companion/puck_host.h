@@ -5,6 +5,8 @@ bool start(uint32_t founder,const char *name);
 bool resume(uint32_t founder);
 void stop();
 bool active();
+bool enableVenue();
+bool venueEnabled();
 bool transportActive();
 bool following();
 uint32_t turn();

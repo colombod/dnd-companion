@@ -55,11 +55,15 @@ bool read(){
            store.getBytes("table",&profile,sizeof(profile))==sizeof(profile);
 }
 #include "party_succession.inc"
+bool venue=false;
+char recoveryNetwork[32];
+uint32_t retryRecovery=0, nextBeacon=0;
 bool launch(){
     if(!loadSuccession())return false;
     encounter={};
     Preferences store;
     if(store.begin("qw-host",true)){
+        if(store.getBytesLength("live2")==sizeof(live))store.getBytes("live2",&live,sizeof(live));
         if(store.isKey("session2")){
             if(store.getBytesLength("session2")!=sizeof(encounter) ||
                store.getBytes("session2",&encounter,sizeof(encounter))!=sizeof(encounter))return false;
@@ -71,8 +75,20 @@ bool launch(){
     snprintf(network,sizeof(network),"Questwheel-%02X%02X%02X%02X",profile.group[0],profile.group[1],profile.group[2],profile.group[3]);
     IPAddress ip(192,168,48,1);
     WiFi.persistent(false);
-    running=WiFi.mode(WIFI_AP) && WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0)) &&
-            WiFi.softAP(network,profile.password,6,0,7) && udp.begin(port);
+    uint8_t venueGroup[8]{};
+    venue=store.getBytesLength("venueGroup")==8 && store.getBytes("venueGroup",venueGroup,8)==8 &&
+          !memcmp(venueGroup,profile.group,8) && networkEnabled();
+    bool stationOnly=openElection && following();
+    if(stationOnly)running=WiFi.mode(WIFI_STA);
+    else running=WiFi.mode(venue?WIFI_AP_STA:WIFI_AP) && WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0)) &&
+            WiFi.softAP(network,profile.password,6,0,7);
+    running=running && udp.begin(port);
+    snprintf(recoveryNetwork,sizeof(recoveryNetwork),"%s-R",network);
+    retryRecovery=0;nextBeacon=0;
+    if(running && openElection && configured() && !venue){
+        WiFi.mode(stationOnly?WIFI_STA:WIFI_AP_STA);WiFi.begin(recoveryNetwork,profile.password);
+        retryRecovery=millis()+15000;
+    }
     if(!running) WiFi.mode(networkEnabled()?WIFI_STA:WIFI_OFF);
     return running;
 }
@@ -100,11 +116,19 @@ void stop(){
     Preferences p;if(p.begin("qw-host",false))p.putBool("enabled",false);
     udp.stop();running=false;WiFi.mode(networkEnabled()?WIFI_STA:WIFI_OFF);
 }
+bool enableVenue(){
+    if(!running || !networkEnabled())return false;
+    Preferences store;
+    if(!venue && (!store.begin("qw-host",false) || store.putBytes("venueGroup",profile.group,8)!=8))return false;
+    venue=true;retryRecovery=0;
+    return WiFi.mode(following()?WIFI_STA:WIFI_AP_STA);
+}
+bool venueEnabled(){return venue;}
 bool transportActive(){return running;}
 bool active(){return running && !following();}
 bool following(){return sealed() && succession.follower;}
-uint32_t turn(){return configured()?succession.turn:0;}
-uint32_t actor(){return configured()?succession.actor:0;}
+uint32_t turn(){return sameTerm()?live.turn:configured()?succession.turn:0;}
+uint32_t actor(){return sameTerm()?live.actor:configured()?succession.actor:0;}
 uint32_t successor(){return following()?succession.candidate:0;}
 unsigned receipts(){return accepted;}
 const uint8_t *group(){return profile.group;}
@@ -163,7 +187,7 @@ static bool guestVote(uint32_t proposal,uint32_t sender,bool yes){
     return false;
 }
 bool recordRoll(uint32_t founder,int face,int bonus){
-    if(following() || !running || founder!=profile.founder || encounter.phase!=AwaitRoll ||
+    if(!running || founder!=profile.founder || encounter.phase!=AwaitRoll ||
        face<1 || face>20 || bonus < -128 || bonus>127)return false;
     auto next=encounter;next.face=face;next.bonus=bonus;next.phase=Rolled;return commit(next);
 }
@@ -217,6 +241,21 @@ static bool process(uint8_t *p,uint32_t sender){
 }
 void tick(){
     if(!running)return;
+    if(openElection && configured() && !venue && retryRecovery && !WiFi.isConnected() &&
+       int32_t(millis()-retryRecovery)>=0){
+        WiFi.begin(recoveryNetwork,profile.password);retryRecovery=millis()+15000;
+    }
+    if(openElection && following() && WiFi.isConnected() &&
+       (venue || WiFi.SSID()==recoveryNetwork) && WiFi.getMode()==WIFI_AP_STA){
+        WiFi.mode(WIFI_STA);
+    }
+    if(openElection && configured() && WiFi.isConnected() && int32_t(millis()-nextBeacon)>=0){
+        uint8_t beacon[20]={'Q','W','R','2'};
+        memcpy(beacon+4,profile.group,8);memcpy(beacon+12,succession.nonce,8);
+        IPAddress broadcast(uint32_t(WiFi.localIP()) | ~uint32_t(WiFi.subnetMask()));
+        if(udp.beginPacket(broadcast,45872)){udp.write(beacon,sizeof(beacon));udp.endPacket();}
+        nextBeacon=millis()+10000;
+    }
     uint8_t packet[61];
     int size=udp.parsePacket();if(!size)return;
     if(size!=sizeof(packet)){successionPacket(size);return;}
