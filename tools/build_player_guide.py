@@ -37,7 +37,7 @@ class PageLinks(HTMLParser):
         for name, value in attrs:
             if name == "id":
                 self.ids.add(value)
-            if name in {"href", "src"} and value:
+            if name in {"href", "src", "poster"} and value:
                 self.urls.append(value)
 
 
@@ -209,6 +209,7 @@ def main():
         first, label, highlight = guides[0]
         shutil.copyfile(GUIDE / "guide-hero.webp", output / "guide-hero.webp")
         shutil.copytree(GUIDE / "fonts", output / "fonts")
+        shutil.copytree(GUIDE / "films", output / "films")
         (output / "guide.css").write_bytes((GUIDE / "guide.css").read_bytes())
         latest = f"refs/tags/{tags[0]}" if tags[0] else None
         (output / "dragon-eye.jpg").write_bytes(content("docs/screens/art/dragon-eye.jpg", latest))
