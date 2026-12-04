@@ -254,7 +254,7 @@ static void render() {
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(screen, lv_color_hex(ink), 0);
     circle(352, 180, 0x755b3c, 3);
-    if(page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1){
+    if(page==Page::Sheet && puckHost::transportActive() && puckHost::savePhase()==1){
         arcText("Party save",ArcLabel::PlayTitle,gold);
         textAt("Dexterity save",120,285,&lv_font_montserrat_28,paper);
         textAt("Requested by the DM",172,260,&lv_font_montserrat_18,teal);
@@ -376,7 +376,8 @@ static void render() {
             textAt(caption,165,282,&lv_font_montserrat_14,teal);
             returnArc("Close table");return;
         }
-        if(party::founderName(s.id))hostButton.draw(puckHost::active()?"Hosted table":"Host table",paper,ink);
+        if(puckHost::following())hostButton.draw("Party player",paper,ink);
+        else if(party::founderName(s.id))hostButton.draw(puckHost::active()?"Hosted table":"Host table",paper,ink);
         findTable.draw("Find party",paper,ink);
         textAt(active?active:party::suggestion(partySuggestion),139,260,&lv_font_montserrat_28,paper);
         if(active){tablePlayer.draw("As player",paper,ink);tableDM.draw("As DM",paper,ink);}
@@ -399,7 +400,7 @@ static void render() {
         String wifi=WiFi.isConnected()?networkName:String(ui::tr(networkEnabled()?"Wi-Fi offline":"Wi-Fi off"));
         textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,65,243,&lv_font_montserrat_20,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
         const char *action=networkEnabled()?"Turn Wi-Fi off":"Turn Wi-Fi on";
-        bool busy=fetching || ota::busy() || puckHost::active();
+        bool busy=fetching || ota::busy() || puckHost::transportActive();
         wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
         String source=usbHostPresent()?String(ui::tr("USB dial code"))+"  "+dialCode():
@@ -774,7 +775,7 @@ static void syncCurrent() {
     if (error) { noticeId = id; notice = error; redraw = true; }
 }
 static bool pendingHostSave(){
-    return page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1;
+    return page==Page::Sheet && puckHost::transportActive() && puckHost::savePhase()==1;
 }
 static void rollHostSave(){
     const auto &sheet=library.records[library.active];int bonus;
@@ -796,7 +797,7 @@ static void gesture(int x, int y, int dx, int dy) {
             }
             redraw=true;return;
         }
-        if(!findingTable && !tableOpen && move.tap && hostButton.contains(x,y) && party::founderName(id)){
+        if(!findingTable && !tableOpen && move.tap && hostButton.contains(x,y) && !puckHost::following() && party::founderName(id)){
             if(!setupActive && (puckHost::active() || puckHost::start(id,party::founderName(id)))){
                 guestTable::cancel();hostMenu=true;partyRadio::invite(library.records[library.active].name,party::founderName(id));
             }
@@ -919,7 +920,7 @@ static void gesture(int x, int y, int dx, int dy) {
         if (dimmer.contains(x,y)) adjustLight(-1);
         else if (brighter.contains(x,y)) adjustLight(1);
         else if (wifiSwitch.contains(x,y)) {
-            if (!fetching && !ota::busy() && !puckHost::active()) {
+            if (!fetching && !ota::busy() && !puckHost::transportActive()) {
                 wifiNotice=setNetworkEnabled(!networkEnabled());
                 if (!wifiNotice) pulse();
                 redraw=true;
@@ -1016,8 +1017,10 @@ static void pollInput() {
 static void status() {
     partyRadio::describe();
     Serial.printf("VOTE proposal=%u state=%u yes=%u eligible=%u\n",puckHost::proposalId(),puckHost::ballotState(),puckHost::approvals(),puckHost::eligible());
+    Serial.printf("PARTYLINK venue=%u station=%s mode=%d\n",puckHost::venueEnabled(),WiFi.localIP().toString().c_str(),int(WiFi.getMode()));
+    Serial.printf("SUCCESSION follower=%u leader=%u turn=%u actor=%u\n",puckHost::following(),puckHost::successor(),puckHost::turn(),puckHost::actor());
     Serial.printf("TABLE players=%u request=%u save=%u\n",puckHost::players(),puckHost::requestId(),puckHost::savePhase());
-    Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::active()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
+    Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::transportActive()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
     Serial.printf("GUEST phase=%d find=%d handoff=%d\n",int(guestTable::phase()),findingTable,handingOff);
     boardStatus();
     Serial.printf("BACKLIGHT set=%u output=%u dimmed=%d saved=%u duty=%u\n",
@@ -1036,6 +1039,7 @@ static void status() {
 extern "C" void display_capture(lv_color_t *);
 static void command(const String &cmd) {
     if (cmd.startsWith("DIALCFG ")) usbSetupRequest(cmd.c_str()+8);
+    else if(cmd=="PARTY VENUE")Serial.println(puckHost::enableVenue()?"Party venue enabled":"Party venue unavailable");
     else if (cmd == "STATUS") {status();if(page==Page::Play)play::describe(library.records[library.active]);if(page==Page::Book)bookui::describe();if(page==Page::Resources)resources::describe(library.records[library.active]);}
     else if(cmd.startsWith("GESTURE ")){
         int x,y,dx,dy;
@@ -1131,7 +1135,7 @@ void appBegin() {
 }
 void appLoop() {
     uint32_t character=library.count?library.records[library.active].id:0;
-    if(puckHost::active())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
+    if(puckHost::transportActive())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
     partyRadio::pollVotes();
     static unsigned lastYes;
     if(lastYes!=puckHost::approvals()){lastYes=puckHost::approvals();if(hostMenu)redraw=true;}

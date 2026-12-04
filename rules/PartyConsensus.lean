@@ -74,6 +74,23 @@ theorem committed_id_rejected (s : State) (op : Nat) (old : op ≤ s.checkpoint)
   have h : op ≠ s.checkpoint + 1 := by omega
   simp [canCommit,h]
 
+-- At the commit boundary a successor retains the turn and checkpoint. The
+-- displaced host cannot append, and a replay of the last commit cannot append
+-- even when resubmitted under the successor's term.
+theorem midturn_rejoin (s t : State) (candidate checkpoint : Nat) (cells : Ballots)
+    (h : handover s candidate checkpoint cells = some t) :
+    t.turn = s.turn ∧ t.checkpoint = s.checkpoint ∧
+    canCommit t s.epoch (s.checkpoint + 1) = false ∧
+    canCommit t t.epoch s.checkpoint = false := by
+  unfold handover at h
+  split at h
+  · cases h
+    simp [canCommit]
+    intro eq
+    have impossible := congrArg Epoch.term eq
+    simp at impossible
+  · contradiction
+
 -- Each voter can write once to a snapshot cell; a crash/rejoin restores it.
 def castVote (old : Option Nat) (candidate : Nat) : Option Nat :=
   some (old.getD candidate)
@@ -109,6 +126,20 @@ theorem elections_agree (s x y : State) (a b : Proposal) (r : List Nat)
   exact one_leader_per_snapshot _ _ _ (successful_handover _ _ _ _ _ hx).1
     (successful_handover _ _ _ _ _ hy).1
 
+-- Lanterns has seven players and Mira. Orphen is seat 0, Ember is seat 1.
+-- Dropping the founder's radio does not shrink the roster. Four live votes
+-- leave the turn paused; the fifth elects Ember at the same checkpoint.
+private def lanterns : State := ⟨⟨17, 8, 1, 0⟩, 23, 4⟩
+private def ember : Proposal := ⟨lanterns.epoch, 1, 23⟩
+private def supporters (n voter : Nat) : Option Nat :=
+  if 1 ≤ voter ∧ voter ≤ n then some 1 else none
+
+example : elect lanterns ember (List.range 8) (supporters 4) = none := by decide
+example : elect lanterns {ember with checkpoint := 22} (List.range 8) (supporters 5)
+    = none := by decide
+example : elect lanterns ember (List.range 8) (supporters 5)
+    = some ⟨⟨17, 8, 2, 1⟩, 23, 4⟩ := by decide
+
 -- Removal uses the other seats' majority, unlike leader election.
 def removalPassed (otherSeats approvals : Nat) := otherSeats < 2 * approvals
 example : removalPassed 1 1 := by unfold removalPassed; decide
@@ -128,4 +159,59 @@ theorem stale_removal (current proposal target : Nat) (r : List Nat) (yes : Nat 
   simp [removal,h]
 theorem two_seat_removal (a b rev : Nat) (h : a ≠ b) :
     removal rev rev b [a,b] (· == a) = true := by simp [removal,h]
+end PartyConsensus
+
+namespace PartyConsensus
+-- One verified endorsement per eligible seat. On the radio these cells are
+-- bound to the full checkpoint by HMAC, including the successor and turn.
+def certificateCells (candidate : Nat) (valid : List Bool) : Ballots :=
+  valid.map (fun ok => if ok then some candidate else none)
+
+theorem certificate_votes (candidate : Nat) (valid : List Bool) :
+    votes candidate (certificateCells candidate valid) = valid.count true := by
+  induction valid with
+  | nil => rfl
+  | cons ok rest ih =>
+    cases ok <;> simp [certificateCells, votes] at * <;> omega
+
+-- The displaced founder remains in the eight-seat denominator even when
+-- offline. Replaying a seat's token leaves its one boolean cell unchanged.
+theorem full_table_certificate (candidate : Nat) (valid : List Bool) (size : valid.length = 7) :
+    majority candidate (none :: certificateCells candidate valid) ↔ 5 ≤ valid.count true := by
+  unfold majority
+  have len : (certificateCells candidate valid).length = 7 := by simp [certificateCells, size]
+  simp [votes, len, certificate_votes]
+  omega
+end PartyConsensus
+
+namespace PartyConsensus
+-- The initiative cursor and the result of a previously opened action are
+-- separate durable records. Missing information remains pending during election.
+structure PendingTurn where
+  turn : Nat
+  action : Nat
+  result : Option Nat
+  deriving DecidableEq
+
+def advancePending (s : PendingTurn) : PendingTurn := {s with turn := s.turn + 1}
+
+def reconcileLate (s : PendingTurn) (action face : Nat) : Option PendingTurn :=
+  if action ≠ s.action ∨ face < 1 ∨ face > 20 then none
+  else if s.result = none ∨ s.result = some face then some {s with result := some face}
+  else none
+
+theorem pending_survives_advance (s : PendingTurn) :
+    (advancePending s).result = s.result := rfl
+
+theorem late_roll_preserves_turn (s t : PendingTurn) (a f : Nat)
+    (h : reconcileLate s a f = some t) :
+    t.turn = s.turn ∧ t.action = s.action ∧ reconcileLate t a f = some t := by
+  unfold reconcileLate at h
+  split at h
+  · contradiction
+  · rename_i valid
+    split at h
+    · cases h
+      simp [reconcileLate]; omega
+    · contradiction
 end PartyConsensus

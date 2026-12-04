@@ -54,10 +54,16 @@ bool read(){
     return store.begin("qw-host",true) && store.getBytesLength("table")==sizeof(profile) &&
            store.getBytes("table",&profile,sizeof(profile))==sizeof(profile);
 }
+#include "party_succession.inc"
+bool venue=false;
+char recoveryNetwork[32];
+uint32_t retryRecovery=0, nextBeacon=0;
 bool launch(){
+    if(!loadSuccession())return false;
     encounter={};
     Preferences store;
     if(store.begin("qw-host",true)){
+        if(store.getBytesLength("live2")==sizeof(live))store.getBytes("live2",&live,sizeof(live));
         if(store.isKey("session2")){
             if(store.getBytesLength("session2")!=sizeof(encounter) ||
                store.getBytes("session2",&encounter,sizeof(encounter))!=sizeof(encounter))return false;
@@ -69,14 +75,27 @@ bool launch(){
     snprintf(network,sizeof(network),"Questwheel-%02X%02X%02X%02X",profile.group[0],profile.group[1],profile.group[2],profile.group[3]);
     IPAddress ip(192,168,48,1);
     WiFi.persistent(false);
-    running=WiFi.mode(WIFI_AP) && WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0)) &&
-            WiFi.softAP(network,profile.password,6,0,7) && udp.begin(port);
+    uint8_t venueGroup[8]{};
+    venue=store.getBytesLength("venueGroup")==8 && store.getBytes("venueGroup",venueGroup,8)==8 &&
+          !memcmp(venueGroup,profile.group,8) && networkEnabled();
+    bool stationOnly=openElection && following();
+    if(stationOnly)running=WiFi.mode(WIFI_STA);
+    else running=WiFi.mode(venue?WIFI_AP_STA:WIFI_AP) && WiFi.softAPConfig(ip,ip,IPAddress(255,255,255,0)) &&
+            WiFi.softAP(network,profile.password,6,0,7);
+    running=running && udp.begin(port);
+    snprintf(recoveryNetwork,sizeof(recoveryNetwork),"%s-R",network);
+    retryRecovery=0;nextBeacon=0;
+    if(running && openElection && configured() && !venue){
+        WiFi.mode(stationOnly?WIFI_STA:WIFI_AP_STA);WiFi.begin(recoveryNetwork,profile.password);
+        retryRecovery=millis()+15000;
+    }
     if(!running) WiFi.mode(networkEnabled()?WIFI_STA:WIFI_OFF);
     return running;
 }
 }
 bool start(uint32_t founder,const char *name){
     if(!founder || !name || !*name)return false;
+    if(read() && profile.founder==founder && !strcmp(profile.name,name) && following())return false;
     if(!read() || profile.founder!=founder || strcmp(profile.name,name)){
         profile={};profile.founder=founder;strlcpy(profile.name,name,sizeof(profile.name));
         esp_fill_random(profile.group,sizeof(profile.group));
@@ -97,13 +116,26 @@ void stop(){
     Preferences p;if(p.begin("qw-host",false))p.putBool("enabled",false);
     udp.stop();running=false;WiFi.mode(networkEnabled()?WIFI_STA:WIFI_OFF);
 }
-bool active(){return running;}
+bool enableVenue(){
+    if(!running || !networkEnabled())return false;
+    Preferences store;
+    if(!venue && (!store.begin("qw-host",false) || store.putBytes("venueGroup",profile.group,8)!=8))return false;
+    venue=true;retryRecovery=0;
+    return WiFi.mode(following()?WIFI_STA:WIFI_AP_STA);
+}
+bool venueEnabled(){return venue;}
+bool transportActive(){return running;}
+bool active(){return running && !following();}
+bool following(){return sealed() && succession.follower;}
+uint32_t turn(){return sameTerm()?live.turn:configured()?succession.turn:0;}
+uint32_t actor(){return sameTerm()?live.actor:configured()?succession.actor:0;}
+uint32_t successor(){return following()?succession.candidate:0;}
 unsigned receipts(){return accepted;}
 const uint8_t *group(){return profile.group;}
 const char *password(){return profile.password;}
 const char *ssid(){return network;}
 bool admit(uint32_t id,const uint8_t *secret){
-    if(!running || !id || encounter.dm.id || encounter.status==Voting || id==profile.founder)return false;
+    if(configured() || !running || !id || encounter.dm.id || encounter.status==Voting || id==profile.founder)return false;
     Profile next=profile;
     for(const auto &s:next.seats)if(s.id==id)return memcmp(s.secret,secret,32)==0;
     for(auto &s:next.seats){
@@ -128,7 +160,7 @@ static void grantIfUnanimous(Encounter &next){
     }
 }
 bool proposeDM(uint32_t id,const uint8_t *secret,const char *name){
-    if(!running || !id || id==profile.founder || players()>6)return false;
+    if(configured() || !running || !id || id==profile.founder || players()>6)return false;
     if(encounter.dm.id)return encounter.dm.id==id && !memcmp(secret,encounter.dm.secret,32);
     if(encounter.status==Voting)return encounter.candidate.id==id && !memcmp(secret,encounter.candidate.secret,32);
     if(encounter.proposal==UINT32_MAX)return false;
@@ -162,6 +194,9 @@ bool recordRoll(uint32_t founder,int face,int bonus){
 static bool process(uint8_t *p,uint32_t sender){
     const unsigned op=p[0];
     if(op==1){p[0]=2;return true;}
+    if(configured() && op==3)return false;
+    if(sealed() && op!=1 && op!=5)return false;
+    if(following())return false;
     uint32_t request=0;
     for(int i=21;i<25;i++)request=(request<<8)|p[i];
     if(op>=7 && op<=13){
@@ -206,9 +241,24 @@ static bool process(uint8_t *p,uint32_t sender){
 }
 void tick(){
     if(!running)return;
+    if(openElection && configured() && !venue && retryRecovery && !WiFi.isConnected() &&
+       int32_t(millis()-retryRecovery)>=0){
+        WiFi.begin(recoveryNetwork,profile.password);retryRecovery=millis()+15000;
+    }
+    if(openElection && following() && WiFi.isConnected() &&
+       (venue || WiFi.SSID()==recoveryNetwork) && WiFi.getMode()==WIFI_AP_STA){
+        WiFi.mode(WIFI_STA);
+    }
+    if(openElection && configured() && WiFi.isConnected() && int32_t(millis()-nextBeacon)>=0){
+        uint8_t beacon[20]={'Q','W','R','2'};
+        memcpy(beacon+4,profile.group,8);memcpy(beacon+12,succession.nonce,8);
+        IPAddress broadcast(uint32_t(WiFi.localIP()) | ~uint32_t(WiFi.subnetMask()));
+        if(udp.beginPacket(broadcast,45872)){udp.write(beacon,sizeof(beacon));udp.endPacket();}
+        nextBeacon=millis()+10000;
+    }
     uint8_t packet[61];
     int size=udp.parsePacket();if(!size)return;
-    if(size!=sizeof(packet)){udp.clear();return;}
+    if(size!=sizeof(packet)){successionPacket(size);return;}
     if(udp.read(packet,sizeof(packet))!=sizeof(packet) || memcmp(packet+1,profile.group,8))return;
     uint32_t id=0;for(unsigned i=9;i<13;i++)id=(id<<8)|packet[i];
     if(!id)return;
