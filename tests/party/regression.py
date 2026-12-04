@@ -36,7 +36,7 @@ def main():
         subprocess.run(["c++","-std=c++17","tools/check_party_ballot.cpp","-o",binary],cwd=ROOT,check=True)
         subprocess.run([binary],cwd=ROOT,check=True)
         subprocess.run([lean,"-DwarningAsError=true","-o",Path(work)/"PartyConsensus.olean","PartyConsensus.lean"],cwd=ROOT/"rules",check=True)
-        oracle=subprocess.check_output([lean,"--run","BallotOracle.lean"],cwd=ROOT/"tests/party",env={**os.environ,"LEAN_PATH":work})
+        oracle=subprocess.check_output([lean,"--run",ROOT/"tests/party/BallotOracle.lean"],cwd=ROOT/"rules",env={**os.environ,"LEAN_PATH":work})
         firmware=subprocess.check_output([binary,"--cases"],cwd=ROOT)
         if not oracle or oracle!=firmware:raise AssertionError("Firmware quorum decisions diverge from the Lean model")
         print("Lean matched all",len(oracle.splitlines()),"production ballot decisions.",flush=True)
