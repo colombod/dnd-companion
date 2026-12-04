@@ -1,0 +1,26 @@
+{
+  "format": "questwheel.character",
+  "version": 1,
+  "name": "Pip",
+  "level": 3,
+  "maxHP": 16,
+  "scores": [
+    8,
+    14,
+    12,
+    16,
+    13,
+    10
+  ],
+  "spells": [
+    {
+      "name": "Dancing Lights",
+      "level": 0
+    }
+  ],
+  "slots": [
+    4,
+    2
+  ],
+  "class": "Wizard"
+}
