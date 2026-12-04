@@ -8,7 +8,7 @@ Open [The-Ferrymans-Wager.blend](The-Ferrymans-Wager.blend) in Blender 5.2.2 LTS
 
 ## Direct the scene
 
-Open the Film scene’s picture strip to find the five cameras, brass coins, chart, candle and Questwheel. Rotate **Encoder • animate local Z** to change the flick. Move **Bracken Ferry • wager map** to change the slide. The ring turns from rest near frame 212 and settles at frame 247. The map starts moving around frame 359 and reaches the other side by frame 425. The wick, emissive volume, and Geometry Nodes flame and smoke particles render together in Eevee.
+Open the Film scene’s picture strip to find the five cameras, brass coins, chart, candle and Questwheel. Rotate **Encoder • animate local Z** to change the flick. Move **Bracken Ferry • wager map** to change the slide. The ring turns from rest near frame 212 and settles at frame 247. The map starts moving around frame 359 and reaches the other side by frame 425. The wick, emissive volume, and Geometry Nodes flame and smoke particles render together in Eevee. The lamps light the set, while soft contact shading in the walnut material follows the dial, candlestick and coins. This avoids the intermittent shadow-map flashes in the earlier render.
 
 The **Sound edit • dialogue and foley** scene contains the five individual voice takes, ring and paper effects, and room ambience. The Film scene uses the mastered stereo mix. Charon voices the ferryman and Aoede voices the player through Gemini.
 
