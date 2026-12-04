@@ -1,28 +1,25 @@
 # Five Verses
 
-A 24-second tabletop comedy for Questwheel. A bard on the floor still finds the breath to correct the number of verses in his song. One healing potion later, he starts another.
+Milo is down. His last healing potion inspired a five-verse tribute to the player who supplied it. She gives him another. He gets back to his feet and sings her the start of a new one.
 
 ## Render the film
 
-Open [Five-Verses.blend](Five-Verses.blend) in Blender 5.2.2 LTS and choose **Render → Render Animation**. The active **Film • Five Verses** scene exports a vertical 1080 × 1920 H.264 movie with stereo AAC sound. Frames 1 through 576 run at 24 fps. From this directory, the equivalent command is `blender -b Five-Verses.blend -a`. Blender writes the movie under `renders/`.
+Open [Five-Verses.blend](Five-Verses.blend) in Blender 5.2.2 LTS and choose **Render → Render Animation**. The active **Film • Five Verses** scene writes a 40-second vertical movie with stereo AAC sound under `renders/` (1080 × 1920, 24 fps, frames 1–960). From this directory, run `blender -b Five-Verses.blend -a`. The file contains its seven textures and four lossless audio tracks. The saved Cycles configuration supports CPU rendering. [English captions](captions.vtt) accompany the cut.
 
-The scene contains its seven textures and four lossless audio tracks. The saved Cycles configuration supports CPU rendering. A configured Cycles GPU can accelerate the picture scene.
+## Direct the scene
 
-## Edit or reuse a shot
+**Picture • Five Verses** follows a single animated camera and its point of interest. It starts on the fallen bard, moves to the dial as the player chooses **Give to ally**, follows the sliding potion and settles on Milo for the song and the reply. The receipt appears at 0:16, the coaster arrives at 0:22.5 and the music begins at 0:26. The cork comes loose on “Drink.”
 
-| Scene or collection | Contents |
+**Sound edit • players and table** holds separate lossless player, bard, and foley/music tracks. The active Film scene plays the finished stereo mix. Aoede voices the player. Puck voices Milo, including his sung couplet. Both performances were synthesized with Gemini through Stories. The lute, cork and tabletop sounds were synthesized for the film.
+
+## Reuse the props
+
+In another Blender file, use **File → Append → Five-Verses.blend → Collection**.
+
+| Asset | Animation |
 | --- | --- |
-| Film • Five Verses | The live camera sequence and mastered stereo sound, with dialogue and action markers. |
-| Picture • Five Verses | The five camera setups, screen changes, moving coaster and bard animation. |
-| Sound edit • players and table | Separate player, bard and effects tracks for retiming or remixing. |
-| Milo Wren • bard miniature | Cloaked musician, feathered cap, shoulder strap, six-string lute and recovery animation. |
-| Healing potion • sliding coaster | Glass vial, liquid, cork and turned coaster. The coaster controls travel across the table. |
-| Questwheel • potion transaction | The blue encoder, fixed display and five firmware screen states. |
+| Milo Wren • bard miniature | Cloaked musician with a shoulder-slung lute. His base rocks onto the felt as he gets up. |
+| Healing potion • sliding coaster | The coaster carries the vial. The meniscus, stopper and glass have separate motion. |
+| Questwheel • potion transaction | The encoder rotates around a fixed display with five packed firmware screen states. |
 
-To reuse a prop in another production, choose **File → Append**, open this blend, choose **Collection** and select the named asset. [English captions](captions.vtt) accompany the finished cut.
-
-## Performance and product capture
-
-The opening uses a separate voice for each player. Aoede plays the giver and Puck plays the bard, both synthesized with Gemini through Stories. The lute, tabletop and glass sounds were designed for the shot.
-
-The display images came from executing the [firmware pack flow](../../firmware/Companion/pack_ui.cpp) on a host with a fictional inventory of three healing potions. The player selects **Give to ally**, confirms **Roll & use** and receives **4 HP** with **2 in pack**. The spoken heal matches that receipt. The tabletop, actors’ props and product exterior are Blender animation.
+The display images came from running the [firmware’s pack flow](../../firmware/Companion/pack_ui.cpp) on a host with three healing potions. The player selects **Give to ally** and confirms **Roll & use**. The receipt shows **4 HP** and **2 in pack**.
