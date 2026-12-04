@@ -11,7 +11,7 @@ Use Python 3.12+ with `tools/party_peer/requirements.txt` installed. Install Lea
 python tests/party/regression.py
 ```
 
-The runner checks every Party model and PrivateSave with warnings treated as errors, compiles the production removal ballot and runs its two-to-eight-seat case matrix, then exercises the simulated dials and peer implementation. A failing subprocess fails the suite. The Party protocol PR check runs on changes to the firmware, models, tests or peer. The Docker workflow retains its own triggers.
+The runner checks every Party model and PrivateSave with warnings treated as errors, compares all 22,520 two-to-eight-seat decisions of the production removal ballot against the executable Lean oracle, then exercises the simulated dials and peer implementation. A failing subprocess fails the suite. The Party protocol PR check runs on changes to the firmware, models, tests or peer. The Docker workflow retains its own triggers.
 
 | Rule to protect | Formal specification | Regression that can catch an implementation error |
 |---|---|---|

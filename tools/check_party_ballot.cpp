@@ -1,8 +1,10 @@
 #include "../firmware/Companion/party_ballot.h"
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 
-int main() {
+int main(int argc, char **argv) {
+    const bool emit = argc == 2 && std::strcmp(argv[1], "--cases") == 0;
     unsigned cases = 0;
     for (unsigned seats = 2; seats <= 8; ++seats) {
         const unsigned roster = (1u << seats) - 1;
@@ -22,10 +24,11 @@ int main() {
                     }
                     assert(ballot.passed(42) == (voters >= int((seats-1)/2 + 1)));
                     assert(!ballot.approve(43, proposer) && !ballot.passed(43));
+                    if (emit) std::printf("%u %u %u %u %d\n", seats, target, proposer, mask, ballot.passed(42));
                     ++cases;
                 }
             }
         }
     }
-    std::printf("%u removal ballots passed, 2–8 seats\n", cases);
+    if (!emit) std::printf("%u removal ballots passed, 2–8 seats\n", cases);
 }

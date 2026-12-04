@@ -1,5 +1,6 @@
 """Local party regression entry point. No physical radios or player data required."""
 import argparse
+import os
 from pathlib import Path
 import re
 import shutil
@@ -34,6 +35,11 @@ def main():
         binary=Path(work)/"ballot"
         subprocess.run(["c++","-std=c++17","tools/check_party_ballot.cpp","-o",binary],cwd=ROOT,check=True)
         subprocess.run([binary],cwd=ROOT,check=True)
+        subprocess.run([lean,"-DwarningAsError=true","-o",Path(work)/"PartyConsensus.olean","PartyConsensus.lean"],cwd=ROOT/"rules",check=True)
+        oracle=subprocess.check_output([lean,"--run","BallotOracle.lean"],cwd=ROOT/"tests/party",env={**os.environ,"LEAN_PATH":work})
+        firmware=subprocess.check_output([binary,"--cases"],cwd=ROOT)
+        if not oracle or oracle!=firmware:raise AssertionError("Firmware quorum decisions diverge from the Lean model")
+        print("Lean matched all",len(oracle.splitlines()),"production ballot decisions.",flush=True)
     for title,programs in SCENARIOS.items():
         print("Scenario:",title,flush=True)
         for program in programs:subprocess.run([sys.executable,ROOT/"tools"/(program+".py")],cwd=ROOT,check=True)
