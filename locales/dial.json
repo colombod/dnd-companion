@@ -1,4 +1,13 @@
 {
+  "Back to cast": {"it": "Torna al lancio", "es": "Volver al conjuro"},
+  "Only you have joined": {"it": "Ci sei solo tu", "es": "Solo estás tú"},
+  "Targets": {"it": "Bersagli", "es": "Objetivos"},
+  "Could not change party": {"it": "Cambio gruppo fallito", "es": "Error al cambiar de grupo"},
+  "Create party": {"it": "Crea gruppo", "es": "Crear grupo"},
+  "Leave party": {"it": "Lascia gruppo", "es": "Salir del grupo"},
+  "Turn to choose a name": {"it": "Gira per scegliere un nome", "es": "Gira para elegir un nombre"},
+  "In party": {"it": "Nel gruppo", "es": "En el grupo"},
+  "Party": {"it": "Gruppo", "es": "Grupo"},
   "Back to attack": {"it": "Torna all'attacco", "es": "Volver al ataque"},
   "Back to outcome": {"it": "Torna all'esito", "es": "Volver al resultado"},
   "Brightness": {"it": "Luminosità", "es": "Brillo"},

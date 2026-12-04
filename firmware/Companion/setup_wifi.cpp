@@ -1,4 +1,5 @@
 #include "setup_wifi.h"
+#include "puck_host.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include "networks.h"
@@ -155,6 +156,7 @@ void wifiBegin() {
     });
 }
 bool setupOpen() {
+    if(puckHost::active())return false;
     if (setupActive) return true;
     if (!networkEnabled()) return false;
     char secret[13];
@@ -174,7 +176,7 @@ void setupClose() {
     setupActive = false;
 }
 void setupPoll() {
-    networksPoll(setupActive);
+    if(!puckHost::active())networksPoll(setupActive);
     photoPoll();
     usbArtPoll();
     if (!setupActive) return;

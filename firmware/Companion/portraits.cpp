@@ -196,6 +196,13 @@ const lv_img_dsc_t *bookBackdrop(){
     }
     return background.loaded?&background.buffer.image:nullptr;
 }
+const lv_img_dsc_t *partyBackdrop(){
+    static const uint8_t art[]={
+#include "tavern_face.inc"
+    };
+    background.loaded=false;background.book=background.dice=false;
+    return background.buffer.decode(art,sizeof(art),faceSize,true)?&background.buffer.image:nullptr;
+}
 const lv_img_dsc_t *bootBackdrop(){
     static const uint8_t art[]={
 #include "boot_face.inc"

@@ -303,9 +303,10 @@ void forgetMix(uint32_t id){
 uint32_t owner(){return character;}
 bool hitsLandmark(int x,int y,bool saves){return near(x,y,{saves?305:55,173},36);}
 void sheetLandmark(bool right,int pair){
+    if(pair==5 && right)return;
     Point p{right?305:55,173};disc(p,62,night,LV_OPA_90);
-    label(pair==4?(right?LV_SYMBOL_LOOP:LV_SYMBOL_DIRECTORY):pair==3?(right?LV_SYMBOL_BELL:LV_SYMBOL_PLUS):pair==2?(right?LV_SYMBOL_PAUSE:LV_SYMBOL_PLUS):pair==1?(right?LV_SYMBOL_CHARGE:LV_SYMBOL_LIST):(right?LV_SYMBOL_OK:LV_SYMBOL_EYE_OPEN),p.x,p.y-10,40,&lv_font_montserrat_18,gold);
-    label(pair==4?(right?ui::tr("Turn"):ui::tr("Pack")):pair==3?(right?ui::tr("Effects"):ui::tr("Health")):pair==2?(right?ui::tr("Rest"):ui::tr("Magic")):pair==1?(right?ui::tr("Actions"):ui::tr("Spells")):(right?ui::tr("Saves"):ui::tr("Checks")),p.x,p.y+11,62,&lv_font_montserrat_14,ivory);
+    label(pair==5?LV_SYMBOL_HOME:pair==4?(right?LV_SYMBOL_LOOP:LV_SYMBOL_DIRECTORY):pair==3?(right?LV_SYMBOL_BELL:LV_SYMBOL_PLUS):pair==2?(right?LV_SYMBOL_PAUSE:LV_SYMBOL_PLUS):pair==1?(right?LV_SYMBOL_CHARGE:LV_SYMBOL_LIST):(right?LV_SYMBOL_OK:LV_SYMBOL_EYE_OPEN),p.x,p.y-10,40,&lv_font_montserrat_18,gold);
+    label(pair==5?ui::tr("Party"):pair==4?(right?ui::tr("Turn"):ui::tr("Pack")):pair==3?(right?ui::tr("Effects"):ui::tr("Health")):pair==2?(right?ui::tr("Rest"):ui::tr("Magic")):pair==1?(right?ui::tr("Actions"):ui::tr("Spells")):(right?ui::tr("Saves"):ui::tr("Checks")),p.x,p.y+11,62,&lv_font_montserrat_14,ivory);
 }
 void draw(const Sheet &sheet,const String &status){
     bool tray=view==View::Tray || view==View::PoolResult || (view==View::Rolling && rollingPool);

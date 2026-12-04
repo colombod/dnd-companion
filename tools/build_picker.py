@@ -107,6 +107,7 @@ def prepare(config, clean):
     write(SKETCH / "pool_frames.inc",lvgl_pool_frames())
     dice = (ROOT / "docs/screens/art/dice.jpg").read_bytes()
     write(SKETCH / "dice_face.inc", ",".join(map(str,dice)))
+    write(SKETCH / "tavern_face.inc", ",".join(map(str,(ROOT/"docs/screens/art/lanterns-tavern.jpg").read_bytes())))
     write(SKETCH / "spell_face.inc", ",".join(map(str,(ROOT/"docs/screens/art/spell.jpg").read_bytes())))
     write(SKETCH / "boot_face.inc", ",".join(map(str,(ROOT/"docs/screens/art/dragon-eye.jpg").read_bytes())))
     art = (ROOT / "docs/screens/art/save.jpg").read_bytes()
@@ -131,6 +132,7 @@ def main():
     if args.image_url and not clean:
         parser.error("--image-url requires --release-note")
     config = release.configure(args.version, args.feed_url, clean, args.test_ca)
+    config += f"#define QUESTWHEEL_PARTY_PREVIEW {int(not clean)}\n"
     if args.offline_test:
         config += "#define QUESTWHEEL_OFFLINE_TEST 1\n"
     prepare(config, clean or args.offline_test)

@@ -1,3 +1,6 @@
+#include "local_party.h"
+#include "puck_host.h"
+#include "party_radio.h"
 #include "ui_language.h"
 #include "app.h"
 #include "usb_setup.h"
@@ -28,10 +31,25 @@ using dial::Rim;
 #include <WiFi.h>
 #include <ctime>
 
-enum class Page { Boot, Picker, Sheet, Setup, Review, Device, Play, Book, Resources, Language, Firmware, Health, Pack };
+enum class Page { Boot, Picker, Sheet, Setup, Review, Device, Play, Book, Resources, Language, Firmware, Health, Pack, Party };
+static int partySuggestion;
+static bool tableOpen, findingTable, handingOff;
+static const dial::Capsule findTable{180,89,166,44};
+static const dial::Capsule hostButton{180,266,170,40};
+static bool hostMenu;
+static unsigned drawnHostSave;
+static unsigned long searchDeadline;
+static guestTable::Phase drawnGuest;
+static int privateAdjustment;
+static partyRadio::Stage drawnStage;
+static constexpr dial::Capsule tablePlayer{105,180,132,44},tableDM{255,180,132,44};
+static constexpr dial::Capsule tableLeft{108,230,126,44},tableRight{252,230,126,44};
+static String partyError;
+static constexpr dial::Capsule partyAction{180,224,182,46};
 static int sheetPair;
 static constexpr dial::Capsule sheetDice{180,217,76,44};
-static void shiftPair(int by){sheetPair=((sheetPair+by)%5+5)%5;}
+static constexpr int sheetPages=QUESTWHEEL_PARTY_PREVIEW?6:5;
+static void shiftPair(int by){sheetPair=((sheetPair+by)%sheetPages+sheetPages)%sheetPages;}
 static Library library;
 static Page page = Page::Boot;
 static int candidate;
@@ -236,6 +254,12 @@ static void render() {
     lv_obj_clear_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(screen, lv_color_hex(ink), 0);
     circle(352, 180, 0x755b3c, 3);
+    if(page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1){
+        arcText("Party save",ArcLabel::PlayTitle,gold);
+        textAt("Dexterity save",120,285,&lv_font_montserrat_28,paper);
+        textAt("Requested by the DM",172,260,&lv_font_montserrat_18,teal);
+        partyAction.draw("Roll save",ink,gold);return;
+    }
     if (page == Page::Boot) {
         boot::draw();
         return;
@@ -284,6 +308,81 @@ static void render() {
             returnArc(ui::tr(v.stage==Stage::Available || v.stage==Stage::RestorePreview?"Firmware":"Device status"));
         return;
     }
+    if(page==Page::Party){
+        const auto &s=library.records[library.active];
+        const char *active=party::name(s.id);
+        if(auto art=partyBackdrop()){auto *im=lv_img_create(screen);lv_img_set_src(im,art);lv_obj_set_style_img_opa(im,LV_OPA_60,0);}
+        arcText(ui::tr("Party"),ArcLabel::PlayTitle,gold);
+        if(hostMenu){
+            auto v=partyRadio::view();drawnStage=v.stage;
+            textAt(v.stage==partyRadio::Stage::HostRequest?String("Admit ")+v.peer+(v.wantsDM?" as DM?":"?"):String("Hosting ")+party::founderName(s.id),100,270,&lv_font_montserrat_28,paper);
+            if(v.stage==partyRadio::Stage::HostRequest){partyAction.draw(v.wantsDM?"Approve DM":"Approve player",ink,gold);}
+            else {
+                textAt(v.stage==partyRadio::Stage::Waiting?"Open to players":v.stage==partyRadio::Stage::HostGrant?"Player approved":"Private table network",156,260,&lv_font_montserrat_20,teal);
+                partyAction.draw("Invite player",ink,gold);
+            }
+            hostButton.draw("Stop hosting",paper,ink);returnArc("Back to sheet");return;
+        }
+        if(findingTable){
+            using partyRadio::Stage;const auto v=partyRadio::view();drawnStage=v.stage;drawnGuest=guestTable::phase();
+            if(handingOff){
+                textAt(drawnGuest==guestTable::Phase::Failed?"Host unreachable":"Joining table",150,255,&lv_font_montserrat_28,paper);
+            }else if(v.stage==Stage::Offer){
+                textAt(v.tableName,99,252,&lv_font_montserrat_28,paper);
+                textAt(String(v.hostName)+" · "+v.tableCode,151,245,&lv_font_montserrat_20,teal);
+                partyAction.draw("Join",ink,gold);
+            }else if(v.stage==Stage::Compare){
+                char code[8];snprintf(code,sizeof(code),"%03u %03u",unsigned(v.passkey/1000),unsigned(v.passkey%1000));
+                textAt("Match host code",100,244,&lv_font_montserrat_20,paper);
+                textAt(code,156,264,&lv_font_montserrat_36,gold);partyAction.draw("Confirm",ink,gold);
+            }else{
+                const char *label=v.stage==Stage::Waiting?"Finding party":v.stage==Stage::Requested?"Waiting for host":
+                                  v.stage==Stage::Confirmed?"Confirming": "Search ended";
+                textAt(label,145,260,&lv_font_montserrat_28,paper);
+                if(v.stage==Stage::Waiting)textAt("Nearby tables",192,236,&lv_font_montserrat_18,teal);
+            }
+            returnArc("Back to party");return;
+        }
+        if(tableOpen){
+            using partyRadio::Stage;
+            auto v=partyRadio::view();drawnStage=v.stage;
+            String title,caption;
+            switch(v.stage){
+            case Stage::Waiting:{
+                char code[8];snprintf(code,sizeof(code),"%03u %03u",unsigned(v.passkey/1000),unsigned(v.passkey%1000));
+                textAt("Bluetooth pairing",103,260,&lv_font_montserrat_20,paper);
+                textAt(code,155,280,&lv_font_montserrat_36,gold);
+                textAt("Enter on your computer",210,260,&lv_font_montserrat_18,teal);
+                returnArc("Close table");return;
+            }
+            case Stage::ApproveDM:title=String(v.peer)+" as DM?";caption="Your approval is required";
+                tableLeft.draw("Decline",paper,ink);tableRight.draw("Approve",ink,gold);break;
+            case Stage::AwaitVote:title="Joining as DM";caption=String("Waiting for ")+v.peer;break;
+            case Stage::Ready:title=v.dm?"Dexterity save":"DM approved";
+                if(v.dm){caption=String("DC 15   ·   Private adjustment ")+(privateAdjustment>=0?"+":"")+privateAdjustment;partyAction.draw("Request save",ink,gold);}
+                else caption=String("At the table with ")+v.peer;
+                break;
+            case Stage::Save:title="Dexterity save";caption=v.dm?String("Waiting for ")+v.peer:"Roll on your dial";
+                if(!v.dm)partyAction.draw("Roll save",ink,gold);break;
+            case Stage::Result:
+                if(v.dm){title=String(v.face+v.bonus+privateAdjustment);caption=String(v.face+v.bonus)+" plus DM adjustment · "+(v.face+v.bonus+privateAdjustment>=15?"Pass":"Fail");}
+                else {title=String(v.face+v.bonus);caption=String("d20: ")+v.face+"   Save bonus: "+v.bonus;}break;
+            case Stage::Declined:title="DM declined";break;
+            case Stage::Failed:title="Bluetooth unavailable";break;
+            case Stage::Closed:title="Table closed";break;
+            }
+            textAt(title,119,270,&lv_font_montserrat_28,paper);
+            textAt(caption,165,282,&lv_font_montserrat_14,teal);
+            returnArc("Close table");return;
+        }
+        if(party::founderName(s.id))hostButton.draw(puckHost::active()?"Hosted table":"Host table",paper,ink);
+        findTable.draw("Find party",paper,ink);
+        textAt(active?active:party::suggestion(partySuggestion),139,260,&lv_font_montserrat_28,paper);
+        if(active){tablePlayer.draw("As player",paper,ink);tableDM.draw("As DM",paper,ink);}
+        else textAt(partyError.length()?partyError:String(ui::tr("Turn to choose a name")),169,280,&lv_font_montserrat_18,teal);
+        partyAction.draw(ui::tr(active?"Leave party":"Create party"),ink,gold);
+        returnArc(ui::tr("Back to sheet"));return;
+    }
     if(page==Page::Language){
         arcText(ui::tr("Language"),ArcLabel::PlayTitle,gold);
         const char *names[]={"English","Italiano","Español"};
@@ -299,7 +398,7 @@ static void render() {
         String wifi=WiFi.isConnected()?networkName:String(ui::tr(networkEnabled()?"Wi-Fi offline":"Wi-Fi off"));
         textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,65,243,&lv_font_montserrat_20,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
         const char *action=networkEnabled()?"Turn Wi-Fi off":"Turn Wi-Fi on";
-        bool busy=fetching || ota::busy();
+        bool busy=fetching || ota::busy() || puckHost::active();
         wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
         String source=usbHostPresent()?String(ui::tr("USB dial code"))+"  "+dialCode():
@@ -425,8 +524,10 @@ static void render() {
                 const char *condition=hp.status==vitals::Status::Dying?"Dying":hp.status==vitals::Status::Stable?"Stable":"Dead";
                 health+="  •  ";health+=ui::tr(condition);
             }
+            if(auto name=party::name(s.id))health+=String(" · ")+name;
             arcText(health,ArcLabel::Cache,hp.current?teal:gold);
-        }else arcText(syncLabel(s),ArcLabel::Cache,teal);
+        }else if(party::name(s.id) && fetching!=s.id)arcText(String(ui::tr("In party"))+" · "+party::name(s.id),ArcLabel::Cache,teal);
+        else arcText(syncLabel(s),ArcLabel::Cache,teal);
     }
 }
 static void pick() {
@@ -671,8 +772,75 @@ static void syncCurrent() {
     const char *error = importLink(id);
     if (error) { noticeId = id; notice = error; redraw = true; }
 }
+static bool pendingHostSave(){
+    return page==Page::Sheet && puckHost::active() && puckHost::savePhase()==1;
+}
+static void rollHostSave(){
+    const auto &sheet=library.records[library.active];int bonus;
+    if(checks::Prepared(sheet.rolls,sheet.level,checks::saves+1).modifier(bonus) &&
+       puckHost::recordRoll(sheet.id,random(1,21),bonus)){pulse();redraw=true;}
+}
 static void gesture(int x, int y, int dx, int dy) {
     const auto move=dial::classifyGesture(dx,dy);
+    if(pendingHostSave()){if(move.tap && partyAction.contains(x,y))rollHostSave();return;}
+    if(page==Page::Party){
+        uint32_t id=library.records[library.active].id;
+        if(hostMenu){
+            if(move.returns(x,y)){partyRadio::close();hostMenu=false;page=Page::Sheet;}
+            else if(move.tap && hostButton.contains(x,y)){partyRadio::close();puckHost::stop();hostMenu=false;}
+            else if(move.tap && partyAction.contains(x,y)){
+                if(partyRadio::view().stage==partyRadio::Stage::HostRequest)partyRadio::approveGuest();
+                else if(partyRadio::view().stage==partyRadio::Stage::Closed)
+                    partyRadio::invite(library.records[library.active].name,party::founderName(id));
+            }
+            redraw=true;return;
+        }
+        if(!findingTable && !tableOpen && move.tap && hostButton.contains(x,y) && party::founderName(id)){
+            if(!setupActive && (puckHost::active() || puckHost::start(id,party::founderName(id)))){
+                guestTable::cancel();hostMenu=true;partyRadio::invite(library.records[library.active].name,party::founderName(id));
+            }
+            redraw=true;return;
+        }
+        if(findingTable){
+            if(move.returns(x,y)){partyRadio::close();if(handingOff)guestTable::cancel();findingTable=handingOff=false;}
+            else if(move.tap && partyAction.contains(x,y)){if(!partyRadio::choose())partyRadio::confirm();}
+            redraw=true;return;
+        }
+        if(!tableOpen && move.tap && findTable.contains(x,y)){
+            if(partyRadio::find(id,library.records[library.active].name)){
+                findingTable=true;handingOff=false;searchDeadline=millis()+90000;
+            }
+            redraw=true;return;
+        }
+        if(tableOpen){
+            using partyRadio::Stage;
+            const auto v=partyRadio::view();
+            if(move.returns(x,y)){partyRadio::close();tableOpen=false;}
+            else if(move.tap && v.stage==Stage::ApproveDM){
+                if(tableLeft.contains(x,y))partyRadio::vote(false);
+                if(tableRight.contains(x,y))partyRadio::vote(true);
+            }else if(move.tap && partyAction.contains(x,y)){
+                if(v.dm && v.stage==Stage::Ready)partyRadio::request();
+                if(!v.dm && v.stage==Stage::Save){
+                    const auto &s=library.records[library.active];int bonus;
+                    if(checks::Prepared(s.rolls,s.level,checks::saves+1).modifier(bonus))
+                        partyRadio::roll(random(1,21),bonus);
+                }
+            }
+            redraw=true;return;
+        }
+        if(move.tap && party::name(id) && (tablePlayer.contains(x,y)||tableDM.contains(x,y))){
+            bool dm=tableDM.contains(x,y);privateAdjustment=0;
+            partyRadio::open(dm,dm?"Mira":library.records[library.active].name);
+            tableOpen=true;redraw=true;return;
+        }
+        if(move.returns(x,y))page=Page::Sheet;
+        else if(move.tap && partyAction.contains(x,y)){
+            bool ok=party::name(id)?party::leave(id):party::found(id,partySuggestion);
+            if(ok){page=Page::Sheet;sheetPair=0;}else partyError=ui::tr("Could not change party");
+        }
+        redraw=true;return;
+    }
     if(page==Page::Boot){if(move.tap){page=library.hasSelection?Page::Sheet:Page::Picker;redraw=true;}return;}
     if (page == Page::Firmware) {
         const auto stage = ota::view().stage;
@@ -750,7 +918,7 @@ static void gesture(int x, int y, int dx, int dy) {
         if (dimmer.contains(x,y)) adjustLight(-1);
         else if (brighter.contains(x,y)) adjustLight(1);
         else if (wifiSwitch.contains(x,y)) {
-            if (!fetching && !ota::busy()) {
+            if (!fetching && !ota::busy() && !puckHost::active()) {
                 wifiNotice=setNetworkEnabled(!networkEnabled());
                 if (!wifiNotice) pulse();
                 redraw=true;
@@ -773,6 +941,7 @@ static void gesture(int x, int y, int dx, int dy) {
     } else if (page==Page::Sheet && dial::inRim(x,y,Rim::Bottom)) syncCurrent();
     else if(page==Page::Sheet && (play::hitsLandmark(x,y,false) || play::hitsLandmark(x,y,true))){
         auto &sheet=library.records[library.active];bool right=play::hitsLandmark(x,y,true);
+        if(sheetPair==5){if(!right){page=Page::Party;partyError="";redraw=true;}return;}
         if(sheetPair==4){packui::open(sheet,right);page=Page::Pack;}
         else if(sheetPair==3){healthReturn=Page::Sheet;healthui::open(sheet,right);page=Page::Health;}
         else if(sheetPair==2){resources::open(sheet.id,right);page=Page::Resources;}
@@ -786,9 +955,16 @@ static void gesture(int x, int y, int dx, int dy) {
 }
 static void turnWheel(int turns) {
     if (!turns || wakeOnly(millis())) return;
+    if(pendingHostSave()){rollHostSave();return;}
     if (page==Page::Device) adjustLight(turns);
     if(turns && page==Page::Play && play::wheel(library.records[library.active],turns,millis()))redraw=true;
     if (turns && page == Page::Picker) browse(turns);
+    if(turns && page==Page::Party && tableOpen){
+        auto v=partyRadio::view();
+        if(v.dm && v.stage==partyRadio::Stage::Ready)privateAdjustment=std::clamp(privateAdjustment+turns,-20,20);
+        redraw=true;return;
+    }
+    if(turns && page==Page::Party){partySuggestion=((partySuggestion+turns)%3+3)%3;redraw=true;return;}
     if(turns && page==Page::Sheet){shiftPair(turns);redraw=true;}
     if(turns && page==Page::Pack && packui::turn(library.records[library.active],turns))redraw=true;
     if(turns && page==Page::Health && healthui::turn(library.records[library.active],turns))redraw=true;
@@ -837,6 +1013,10 @@ static void pollInput() {
     }
 }
 static void status() {
+    partyRadio::describe();
+    Serial.printf("TABLE players=%u request=%u save=%u\n",puckHost::players(),puckHost::requestId(),puckHost::savePhase());
+    Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::active()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
+    Serial.printf("GUEST phase=%d find=%d handoff=%d\n",int(guestTable::phase()),findingTable,handingOff);
     boardStatus();
     Serial.printf("BACKLIGHT set=%u output=%u dimmed=%d saved=%u duty=%u\n",
                   light.level*20,light.percent(),light.dimmed,savedLight*20,display_pwm_duty());
@@ -943,10 +1123,29 @@ void appBegin() {
     library.begin();
     candidate = library.active;
     wifiBegin();
+    if(QUESTWHEEL_PARTY_PREVIEW && library.count)puckHost::resume(library.records[library.active].id);
     bootStart = millis();
     status();
 }
 void appLoop() {
+    uint32_t character=library.count?library.records[library.active].id:0;
+    if(puckHost::active())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
+    if(drawnHostSave!=puckHost::savePhase()){drawnHostSave=puckHost::savePhase();redraw=true;}
+    if(hostMenu && page==Page::Party && drawnStage!=partyRadio::view().stage)redraw=true;
+    if(findingTable){
+        const auto stage=partyRadio::view().stage;
+        if(page!=Page::Party || int32_t(millis()-searchDeadline)>=0){
+            partyRadio::close();if(handingOff)guestTable::cancel();findingTable=handingOff=false;redraw=true;
+        }else if(!handingOff && stage==partyRadio::Stage::Granted){
+            guestTable::Ticket t{};
+            if(partyRadio::ticket(t) && t.character==character){
+                partyRadio::close();guestTable::join(t);handingOff=true;redraw=true;
+            }
+        }else if(handingOff && guestTable::phase()==guestTable::Phase::Online){
+            findingTable=handingOff=false;page=Page::Sheet;sheetPair=0;redraw=true;
+        }else if(stage!=drawnStage || drawnGuest!=guestTable::phase())redraw=true;
+    }
+    if(tableOpen && page==Page::Party && drawnStage!=partyRadio::view().stage)redraw=true;
     static uint32_t previous = millis();
     uint32_t now = millis();
     static uint32_t powerSample;
