@@ -69,3 +69,28 @@ On build `fe189159d`, proposal 1 ended after Ember declined. Proposal 2 stayed a
 Run `full_table_hardware.py` with the former DM and Ember's private tickets, the founder ID and name, and the Mac network/USB arguments shown by `--help`. The first run enrolls five more guest identities. Use `--saved-roster FIRST_RUN_DIRECTORY` and the latest DM ticket to repeat with the persisted six guests after a firmware change. Always use a new private output directory.
 
 The scenario gives each Mac player a separate process and seat key. Ember's process exits after the founder votes. Five other players approve and replay their votes while Ember is absent. At six of seven, the candidate has no admission credential and a protected DM command must time out. A new Ember process opens the original ticket, checks the same proposal and votes. Only then can Mira authenticate as DM. The Lean theorem quantifies over any missing voter among seven, including retries, disconnects and rejoins. This qualifies seat identity, consent and application recovery over a real puck AP. Six Mac processes share one Wi-Fi station.
+
+### Host loss between roll delivery and acknowledgement
+
+Run `host_drop_hardware.py --help` in the party peer environment. Start with the approved DM's ticket, the full six-guest roster on Orphen's host, three saved sheets and no pending save. Supply the verified main processor port, MAC, build, association helper, esptool, original Mac network and a fresh private evidence directory. The test rolls a Dexterity save and records it on the DM before stopping the host in ROM. It verifies that the old endpoint disappears, restarts the same processor, then checks the replay and acknowledges it. This does not flash firmware.
+
+The separate Lanterns examples in `rules/PartyConsensus.lean` exercise taking over with four and five of eight votes, a stale checkpoint, the original turn and a duplicate commit. A working radio handoff still requires a guest to recover the committed checkpoint and electorate, host the successor network, and fence the original host on rejoin.
+
+Build `1d6348867` on one Waveshare and a Mac recorded request 1 as a 14 with a +2 sheet bonus. The Mac received it before acknowledgement. With the puck held in ROM, the party endpoint stopped responding. After restarting Orphen and reconnecting Mira, the result was identical and the reopened DM ledger treated it as a duplicate. The dial reported delivery and three sheets, and the Mac recovered its prior Wi-Fi address. No successor served traffic during this physical run.
+
+### Takeover during an unacknowledged roll
+
+`takeover_hardware.py` exercises the development firmware, six Mac player seats and a guest DM. Use its `--help` for the ticket order and the same radio, backup and restoration prerequisites as the host-drop scenario. It needs eight admitted seats, an active DM and a founder on the character sheet. Save tickets and generated journals privately.
+
+| When | Acceptance check |
+| --- | --- |
+| Mira nominates Ember for turn 4 and Orphen rolls | Each member receives a puck-authenticated checkpoint with the same party, turn owner, roll and frozen electorate. Mira's adjustment and DC stay in her own ledger. |
+| The physical founder stops before acknowledgement | Each voter checks reachability before persisting its decision. Votes bind to one nominee and one checkpoint. Four distinct proofs plus duplicates leave the result unavailable. |
+| The fifth distinct seat votes | Ember serves the original turn and roll while Orphen is still offline. Restarting Ember recovers that result from disk. |
+| The original Wi-Fi link returns | Ember presents the majority certificate. Orphen persists his player role and returns his stored roll. Ember reconciles it before acknowledging. Both repeats and a second reboot leave a single result and the original turn. |
+
+The trial exercises **game coordinator** succession. During the outage the independently credentialed Mac seats exchange UDP datagrams on loopback. On return the puck supplies the Wi-Fi access point and Ember serves as game coordinator. This does not qualify moving the access point between radios.
+
+The standalone peer tools are `tools/party_peer/standby.py` (prepare, replicate, vote) and `tools/party_peer/succession.py` (serve and reconcile). The DM prepares a specific turn and nominates one admitted player. Capture its checkpoint after the roll. The incumbent fences gameplay mutations at that boundary, including while isolated. If replication has not finished, the successor cannot reconstruct a missing roll. The scope is recovering this turn; continuous multi-turn replication, discovery of a replacement AP and electing a replacement with no prior nomination remain outside this implementation. The normal installer and stable OTA feed are unchanged.
+
+Hardware result on development build `34d324424`: Orphen rolled 16 + 2 on turn 4, request 2. Ember's fifth distinct approval made that result available while the puck was held in ROM. After both services restarted, the automatic return handshake left the puck reporting follower, Ember as leader, turn 4, Orphen as actor and the save acknowledged. Replayed votes and reconciliation left one recorded result in each of Ember's and Mira's private databases. A new save request to the displaced host timed out. The final USB readback showed Orphen on his sheet, three characters and one saved network. Credentials, full backups and player databases were excluded from the repository.

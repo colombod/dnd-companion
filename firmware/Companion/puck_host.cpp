@@ -54,7 +54,9 @@ bool read(){
     return store.begin("qw-host",true) && store.getBytesLength("table")==sizeof(profile) &&
            store.getBytes("table",&profile,sizeof(profile))==sizeof(profile);
 }
+#include "party_succession.inc"
 bool launch(){
+    if(!loadSuccession())return false;
     encounter={};
     Preferences store;
     if(store.begin("qw-host",true)){
@@ -77,6 +79,7 @@ bool launch(){
 }
 bool start(uint32_t founder,const char *name){
     if(!founder || !name || !*name)return false;
+    if(read() && profile.founder==founder && !strcmp(profile.name,name) && following())return false;
     if(!read() || profile.founder!=founder || strcmp(profile.name,name)){
         profile={};profile.founder=founder;strlcpy(profile.name,name,sizeof(profile.name));
         esp_fill_random(profile.group,sizeof(profile.group));
@@ -97,13 +100,18 @@ void stop(){
     Preferences p;if(p.begin("qw-host",false))p.putBool("enabled",false);
     udp.stop();running=false;WiFi.mode(networkEnabled()?WIFI_STA:WIFI_OFF);
 }
-bool active(){return running;}
+bool transportActive(){return running;}
+bool active(){return running && !following();}
+bool following(){return sealed() && succession.follower;}
+uint32_t turn(){return configured()?succession.turn:0;}
+uint32_t actor(){return configured()?succession.actor:0;}
+uint32_t successor(){return following()?succession.candidate:0;}
 unsigned receipts(){return accepted;}
 const uint8_t *group(){return profile.group;}
 const char *password(){return profile.password;}
 const char *ssid(){return network;}
 bool admit(uint32_t id,const uint8_t *secret){
-    if(!running || !id || encounter.dm.id || encounter.status==Voting || id==profile.founder)return false;
+    if(configured() || !running || !id || encounter.dm.id || encounter.status==Voting || id==profile.founder)return false;
     Profile next=profile;
     for(const auto &s:next.seats)if(s.id==id)return memcmp(s.secret,secret,32)==0;
     for(auto &s:next.seats){
@@ -128,7 +136,7 @@ static void grantIfUnanimous(Encounter &next){
     }
 }
 bool proposeDM(uint32_t id,const uint8_t *secret,const char *name){
-    if(!running || !id || id==profile.founder || players()>6)return false;
+    if(configured() || !running || !id || id==profile.founder || players()>6)return false;
     if(encounter.dm.id)return encounter.dm.id==id && !memcmp(secret,encounter.dm.secret,32);
     if(encounter.status==Voting)return encounter.candidate.id==id && !memcmp(secret,encounter.candidate.secret,32);
     if(encounter.proposal==UINT32_MAX)return false;
@@ -155,13 +163,16 @@ static bool guestVote(uint32_t proposal,uint32_t sender,bool yes){
     return false;
 }
 bool recordRoll(uint32_t founder,int face,int bonus){
-    if(!running || founder!=profile.founder || encounter.phase!=AwaitRoll ||
+    if(following() || !running || founder!=profile.founder || encounter.phase!=AwaitRoll ||
        face<1 || face>20 || bonus < -128 || bonus>127)return false;
     auto next=encounter;next.face=face;next.bonus=bonus;next.phase=Rolled;return commit(next);
 }
 static bool process(uint8_t *p,uint32_t sender){
     const unsigned op=p[0];
     if(op==1){p[0]=2;return true;}
+    if(configured() && op==3)return false;
+    if(sealed() && op!=1 && op!=5)return false;
+    if(following())return false;
     uint32_t request=0;
     for(int i=21;i<25;i++)request=(request<<8)|p[i];
     if(op>=7 && op<=13){
@@ -208,7 +219,7 @@ void tick(){
     if(!running)return;
     uint8_t packet[61];
     int size=udp.parsePacket();if(!size)return;
-    if(size!=sizeof(packet)){udp.clear();return;}
+    if(size!=sizeof(packet)){successionPacket(size);return;}
     if(udp.read(packet,sizeof(packet))!=sizeof(packet) || memcmp(packet+1,profile.group,8))return;
     uint32_t id=0;for(unsigned i=9;i<13;i++)id=(id<<8)|packet[i];
     if(!id)return;

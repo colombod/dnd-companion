@@ -376,7 +376,8 @@ static void render() {
             textAt(caption,165,282,&lv_font_montserrat_14,teal);
             returnArc("Close table");return;
         }
-        if(party::founderName(s.id))hostButton.draw(puckHost::active()?"Hosted table":"Host table",paper,ink);
+        if(puckHost::following())hostButton.draw("Party player",paper,ink);
+        else if(party::founderName(s.id))hostButton.draw(puckHost::active()?"Hosted table":"Host table",paper,ink);
         findTable.draw("Find party",paper,ink);
         textAt(active?active:party::suggestion(partySuggestion),139,260,&lv_font_montserrat_28,paper);
         if(active){tablePlayer.draw("As player",paper,ink);tableDM.draw("As DM",paper,ink);}
@@ -399,7 +400,7 @@ static void render() {
         String wifi=WiFi.isConnected()?networkName:String(ui::tr(networkEnabled()?"Wi-Fi offline":"Wi-Fi off"));
         textAt(wifiNotice?String(ui::tr(wifiNotice)):wifi,65,243,&lv_font_montserrat_20,paper,LV_LABEL_LONG_SCROLL_CIRCULAR);
         const char *action=networkEnabled()?"Turn Wi-Fi off":"Turn Wi-Fi on";
-        bool busy=fetching || ota::busy() || puckHost::active();
+        bool busy=fetching || ota::busy() || puckHost::transportActive();
         wifiSwitch.draw(ui::tr(busy?"Wi-Fi in use":action),ink,busy?paper:teal);
         String power=powerSummary();
         String source=usbHostPresent()?String(ui::tr("USB dial code"))+"  "+dialCode():
@@ -796,7 +797,7 @@ static void gesture(int x, int y, int dx, int dy) {
             }
             redraw=true;return;
         }
-        if(!findingTable && !tableOpen && move.tap && hostButton.contains(x,y) && party::founderName(id)){
+        if(!findingTable && !tableOpen && move.tap && hostButton.contains(x,y) && !puckHost::following() && party::founderName(id)){
             if(!setupActive && (puckHost::active() || puckHost::start(id,party::founderName(id)))){
                 guestTable::cancel();hostMenu=true;partyRadio::invite(library.records[library.active].name,party::founderName(id));
             }
@@ -919,7 +920,7 @@ static void gesture(int x, int y, int dx, int dy) {
         if (dimmer.contains(x,y)) adjustLight(-1);
         else if (brighter.contains(x,y)) adjustLight(1);
         else if (wifiSwitch.contains(x,y)) {
-            if (!fetching && !ota::busy() && !puckHost::active()) {
+            if (!fetching && !ota::busy() && !puckHost::transportActive()) {
                 wifiNotice=setNetworkEnabled(!networkEnabled());
                 if (!wifiNotice) pulse();
                 redraw=true;
@@ -1016,8 +1017,9 @@ static void pollInput() {
 static void status() {
     partyRadio::describe();
     Serial.printf("VOTE proposal=%u state=%u yes=%u eligible=%u\n",puckHost::proposalId(),puckHost::ballotState(),puckHost::approvals(),puckHost::eligible());
+    Serial.printf("SUCCESSION follower=%u leader=%u turn=%u actor=%u\n",puckHost::following(),puckHost::successor(),puckHost::turn(),puckHost::actor());
     Serial.printf("TABLE players=%u request=%u save=%u\n",puckHost::players(),puckHost::requestId(),puckHost::savePhase());
-    Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::active()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
+    Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::transportActive()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
     Serial.printf("GUEST phase=%d find=%d handoff=%d\n",int(guestTable::phase()),findingTable,handingOff);
     boardStatus();
     Serial.printf("BACKLIGHT set=%u output=%u dimmed=%d saved=%u duty=%u\n",
@@ -1131,7 +1133,7 @@ void appBegin() {
 }
 void appLoop() {
     uint32_t character=library.count?library.records[library.active].id:0;
-    if(puckHost::active())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
+    if(puckHost::transportActive())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
     partyRadio::pollVotes();
     static unsigned lastYes;
     if(lastYes!=puckHost::approvals()){lastYes=puckHost::approvals();if(hostMenu)redraw=true;}
