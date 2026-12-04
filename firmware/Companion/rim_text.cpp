@@ -17,7 +17,8 @@ constexpr Track tracks[] = {
     {false, 130, 236, 0},               // Cache and refresh information
     {false, dial::labelRadius, 238, 1}, // Action
     {true,  142, 212, 1},               // Game screen title
-    {false, dial::returnRadius, 134, 0} // Inset return control
+    {false, dial::returnRadius, 134, 0}, // Inset return control
+    {true, 163, 172, 0} // Membership above the play title
 };
 struct CachedArc {
     String text;

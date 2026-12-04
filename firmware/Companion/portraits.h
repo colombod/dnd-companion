@@ -20,5 +20,6 @@ void removePortrait(uint32_t id);
 const lv_img_dsc_t *playBackdrop(bool dice);
 const lv_img_dsc_t *bookBackdrop();
 const lv_img_dsc_t *bootBackdrop();
+const lv_img_dsc_t *partyBackdrop();
 bool writeMoveBook(uint32_t id,bool bank,const uint8_t *data,size_t size);
 bool readMoveBook(uint32_t id,bool bank,uint32_t hash,JsonDocument &book);

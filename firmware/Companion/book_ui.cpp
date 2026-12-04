@@ -1,3 +1,4 @@
+#include "local_party.h"
 #include "ui_language.h"
 #include "book_ui.h"
 #include "martial_ui.h"
@@ -24,6 +25,7 @@ uint32_t pendingBond{};
 bool bondWriteFailed{};
 enum class Cast { None, Cost, Resolve };
 Cast cast;
+bool targetsOpen=false;
 int poolChoices[20],choiceCount,choice,shot,effectIndex;
 using casting::Meta;
 Meta metamagic=Meta::None;
@@ -121,6 +123,10 @@ String wardEffect(session::Change change,const session::Build &b,const session::
         return ui::tr("AC ")+String(session::armorClass(b,s))+" " LV_SYMBOL_RIGHT " "+session::armorClass(b,trial);
     return change.ward==session::Ward::MageArmor?ui::tr("Base AC 13 + DEX"):"";
 }
+constexpr Capsule targetsControl{113,263,122,44},partyCast{247,263,122,44};
+bool hasTargets(JsonObjectConst row){
+    return party::name(character) && row["name"]=="Bless";
+}
 void drawCost(JsonObjectConst r){
     String name=r["name"]|"?";
     text(name,74,244,name.length()>18?&lv_font_montserrat_18:&lv_font_montserrat_20,ivory,true);
@@ -189,7 +195,8 @@ void drawCost(JsonObjectConst r){
         text(ward.length()?ward:range,207,265,&lv_font_montserrat_18,teal);
     }
     if(castMessage.length() || error)text(castMessage.length()?castMessage:String(ui::tr(error)),232,268,&lv_font_montserrat_14,ivory);
-    confirmCast.draw(ui::tr("Cast"),error?0xb3bdc3:0x24251e,error?0x334048:gold);
+    if(hasTargets(r))targetsControl.draw(ui::tr("Targets"),ivory,0x283b40);
+    (hasTargets(r)?partyCast:confirmCast).draw(ui::tr("Cast"),error?0xb3bdc3:0x24251e,error?0x334048:gold);
 }
 String origin(JsonObjectConst r){
     String s=ui::tr(r["src"]|"");
@@ -288,7 +295,7 @@ void load(const Sheet &sheet){
 }
 }
 void open(const Sheet &sheet,bool actionList){
-    martialui::reset();defenseEntry=-1;pendingBond=0;
+    targetsOpen=false;martialui::reset();defenseEntry=-1;pendingBond=0;
     character=sheet.id;actions=actionList;page=selected=detailPage=effectIndex=0;detail=false;slot=1;cast=Cast::None;critical=false;
     // The library may have removed and re-added an identical cached sheet.
     if(actionList && available && loadedId==sheet.id && loadedHash==sheet.bookHash)
@@ -299,7 +306,14 @@ uint32_t owner(){return character;}
 JsonDocument &currentBook(const Sheet &s){load(s);return book;}
 void draw(const Sheet &sheet,const String &status){
     load(sheet);
-    auto art=bookBackdrop();if(art){auto *im=lv_img_create(lv_scr_act());lv_img_set_src(im,art);lv_obj_set_pos(im,0,0);}
+    auto art=targetsOpen?partyBackdrop():bookBackdrop();if(art){auto *im=lv_img_create(lv_scr_act());lv_img_set_src(im,art);lv_obj_set_pos(im,0,0);if(targetsOpen)lv_obj_set_style_img_opa(im,LV_OPA_60,0);}
+    if(auto name=party::name(sheet.id))arcText(String(ui::tr("In party"))+" · "+name,ArcLabel::Party,teal);
+    if(targetsOpen){
+        arcText(ui::tr("Targets"),ArcLabel::PlayTitle,gold);
+        text(sheet.name,137,235,&lv_font_montserrat_28,ivory,true);
+        text(ui::tr("Only you have joined"),183,244,&lv_font_montserrat_18,teal);
+        returnArc(ui::tr("Back to cast"));return;
+    }
     if(martialui::active()){martialui::draw(book);return;}
     bool defenses=actions && detail && entries()[selected]["defense"]==true;
     arcText(pendingBond?ui::tr("Weapon bond"):defenses?ui::tr("Defenses"):actions?ui::tr("Actions"):cast==Cast::Cost?ui::tr("Cast preview"):ui::tr("Spellbook"),ArcLabel::PlayTitle,gold);
@@ -412,6 +426,7 @@ void draw(const Sheet &sheet,const String &status){
     returnArc(pendingBond?ui::tr("Back to weapon"):defenseEntry>=0?ui::tr("Equipment"):defenses && !defenseui::overview()?ui::tr("Back to defenses"):cast!=Cast::None?ui::tr("Back to spell"):detail?(actions?ui::tr("Back to actions"):ui::tr("Back to spells")):ui::tr("Back to sheet"));
 }
 bool turn(int steps){
+    if(targetsOpen)return false;
     if(martialui::active())return martialui::turn(book,steps);
     if(!available || !steps || pendingBond)return false;
     if(detail && entries()[selected]["defense"]==true)return defenseui::turn(steps);
@@ -435,6 +450,7 @@ bool turn(int steps){
 Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
     if(martialui::active())return martialui::touch(book,x,y,dx,dy);
     const auto move=dial::classifyGesture(dx,dy);
+    if(targetsOpen){if(move.returns(x,y)){targetsOpen=false;return Event::Paint;}return Event::None;}
     if(move.returns(x,y)){
         if(pendingBond){pendingBond=0;return Event::Paint;}
         if(!detail)return Event::Back;
@@ -509,7 +525,8 @@ Event touch(const Sheet &sheet,int x,int y,int dx,int dy){
             if(opt!=metamagic && cost.points>session::points(b,s))return Event::None;
             metamagic=opt==metamagic?Meta::None:opt;castMessage="";pulse();return Event::Paint;
         }
-        if(confirmCast.contains(x,y)){
+        if(hasTargets(r) && targetsControl.contains(x,y)){targetsOpen=true;return Event::Paint;}
+        if((hasTargets(r)?partyCast:confirmCast).contains(x,y)){
             auto change=castChange(r,b,p);
             castRecorded=!freeCast(change) || (change.timing!=pack::Timing::None && session::read(character,b).turn.tracking);
             const char *error=castRecorded?session::commit(character,b,change):nullptr;

@@ -6,6 +6,7 @@
 #include "rim_text.h"
 #include "round_controls.h"
 #include "session_store.h"
+#include "local_party.h"
 #include "ui_language.h"
 #include <esp_random.h>
 
@@ -69,6 +70,7 @@ String reminder(const vitals::Aids &a,vitals::Roll roll,int skill){
 void draw(const Sheet &sheet,const char *parentLabel){
     auto b=build(sheet);auto s=session::read(character,b);const auto &h=s.hp;
     if(auto art=playBackdrop(false)){auto *img=lv_img_create(lv_scr_act());lv_img_set_src(img,art);lv_obj_set_style_img_opa(img,LV_OPA_70,0);}
+    if(auto name=party::name(sheet.id))arcText(String(ui::tr("In party"))+" · "+name,ArcLabel::Party,teal);
     arcText(ui::tr(effects?"Roll effects":"Health"),ArcLabel::PlayTitle,gold);
     auto heading=[](const String &str){dial::text(str,89,242,&lv_font_montserrat_20,ivory,true);};
     auto number=[](const String &str,int y=133){dial::text(str,y,256,&lv_font_montserrat_28,gold,true);};

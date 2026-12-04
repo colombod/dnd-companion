@@ -1,0 +1,29 @@
+name: Party protocol regressions
+on:
+  pull_request:
+    paths:
+      - 'rules/**'
+      - 'tools/check_party*'
+      - 'tools/party_peer/**'
+      - 'tests/party/**'
+      - 'firmware/Companion/**'
+      - '.github/workflows/party-protocol.yml'
+permissions:
+  contents: read
+jobs:
+  proofs-and-scenarios:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install the pinned Lean toolchain through elan
+        working-directory: rules
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Replay consensus, privacy and recovery
+        run: |
+          python3 -m venv "$RUNNER_TEMP/party-env"
+          "$RUNNER_TEMP/party-env/bin/pip" install -r tools/party_peer/requirements.txt
+          "$RUNNER_TEMP/party-env/bin/python" tests/party/regression.py
