@@ -61,3 +61,14 @@ python tools/party_peer/puck_player.py --party Lanterns --name Ember \
 Orphen sees **Admit Ember?** and taps **Approve player**. The encrypted Bluetooth connection gives the Mac the private Wi-Fi details. The player utility switches the Mac's Wi-Fi to the table and checks the puck's reply using Ember's own saved key. Other applications using that Wi-Fi interface will also switch networks. A wired connection can stay in use.
 
 Keep the ticket private. Reopen the same ticket to return. With `--watch`, the player waits through a puck reboot and reconnects automatically. The puck restores the access point when the founder's character reopens. To finish, stop the utility and tap **Stop hosting** in the founder's Party screen. The macOS Wi-Fi helper is specific to CoreWLAN. Linux and Windows need their own association helpers for this path.
+
+## Vote on a DM at a private table
+
+The candidate requests a DM seat with `puck_player.py --dm` and a separate ticket. The founder sees the candidate's name and can approve or decline on the dial. Once the founder approves, the candidate sees the vote count. Each previously admitted player, including one who reconnects later, can inspect the proposal over the private network:
+
+```sh
+python tools/party_peer/dm_vote.py --ticket "$PLAYER_TICKET" status
+python tools/party_peer/dm_vote.py --ticket "$PLAYER_TICKET" --proposal "$PROPOSAL" approve
+```
+
+Use the number shown beside the candidate's name. Use `decline` to end that proposal. Unanimous approval unlocks the DM ticket. A retry requires a new proposal number, and a repeated vote cannot add another approval.

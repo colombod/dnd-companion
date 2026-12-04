@@ -16,13 +16,13 @@ The runner checks every Party model and PrivateSave with warnings treated as err
 | Rule to protect | Formal specification | Regression that can catch an implementation error |
 |---|---|---|
 | Join, recall, selected targets and relay | Party | Invitation, switch, relay and recovery scenarios |
-| Binding a role to a roster and getting unanimous DM approval | PartyDMRole | Missing, stale, declined or duplicate votes in the role simulation |
+| Binding a role to a roster and getting unanimous DM approval | PartyDMRole, PartyUnanimous | Missing, stale, declined or duplicate votes in the simulator and private-network hardware replay |
 | Initiative, targeted saves, public prompts and private rulings | PartyDM | Guest DM with separate persistent stores and reordered replies |
 | No double spending and interruptible portraits | PartyTransfer, PartyPortraitBudget | Independent-process crashes and interrupted image transfers |
 | Majority election, 4–4 partition, stale terms and checkpoint handover | PartyConsensus | A specification for future host succession. Physical failover and vote persistence across partitions are open. |
 | Exactly one accepted save for a request | PrivateSave | Real USB-driven roll, real Wi-Fi loss, duplicate response, restart before acknowledgement and duplicate acknowledgement |
 
-The election theorem assumes a single committed roster and one durable vote per board and term. It does not establish elections across competing roster revisions, automatic recovery in every partition or network timing. The current private-network firmware supports the founder as sole voter for DM admission. It refuses a DM grant while another player seat is present.
+The election theorem assumes a single committed roster and one durable vote per board and term. It does not establish elections across competing roster revisions, automatic recovery in every partition or network timing. A private-table DM proposal includes the founder and all retained player seats, including disconnected seats. The founder approves on the dial. Desktop players inspect the candidate and vote from their authenticated seat. A player's first vote is final. A decline closes the proposal and a retry has a new proposal number.
 
 ## Recorded hardware scenarios
 
@@ -47,4 +47,19 @@ python tests/party/radio_hardware.py --port "$DIAL_PORT" --character "$FOUNDER_I
 
 One Waveshare ESP32-S3 and a bonded Mac ran development build `a7d2b5022`. The former guest left over authenticated UDP, then the founder approved the new DM through the normal on-dial touch handler. The Mac and puck exchanged game messages over the puck AP. The puck recorded the roll before the Mac radio was disabled and reported zero associated stations. After Wi-Fi rejoined, the persisted public roll was 3 + 2. The DM's local −4 adjustment yielded 1 against DC 15. After reopening SQLite, a second fetch returned identical public values and inserted no second result. Two acknowledgements left the request delivered. The public packet bodies were checked against the wire schema. Private fixture traces and keys stay local.
 
-Release qualification still needs the advertised party size on independent radios, unanimous admission with multiple actual voters, safe roster changes during partitions, host succession and user-facing recovery. The single-host Dexterity exchange has a narrower scope than the design.
+Release qualification still needs the advertised party size on independent radios, unanimous admission across independent player pucks, safe roster changes during partitions, host succession and user-facing recovery. The single-host Dexterity exchange has a narrower scope than the design.
+
+### Unanimous private-table DM admission
+
+Run `unanimous_hardware.py` with the same USB port, founder character, Mac Wi-Fi interface, original network and association helper as the save scenario. Supply `--player Ember --dm Mira --player-ticket PATH --party Lanterns --out NEW_PRIVATE_DIRECTORY`. If a prior run finished with an active DM, supply that DM's ticket via `--prior-dm` to explicitly leave before forming the roster. The scenario reuses Ember's original identity. It writes the new DM ticket privately.
+
+| Given | When | Required observation |
+|---|---|---|
+| The founder and one retained guest form the roster | Founder approves a DM candidate and repeats the tap | Candidate sees 1 of 2, receives no credential and cannot request a save |
+| The candidate is waiting | Guest declines, then sends a late approval | The candidate observes the decline and the closed proposal stays declined |
+| A fresh proposal has the founder's vote | Guest Wi-Fi turns off, then the guest reconnects | The puck sees zero stations; the same proposal still needs the guest |
+| The guest is back | An old proposal vote arrives, then the guest approves the current proposal twice | The old vote cannot grant authority; the new proposal closes at 2 of 2, and the DM authenticates |
+
+The founder uses the Waveshare screen. The retained player and candidate use separate authenticated Mac peer identities. One Mac supplies their physical radios. This fixture exercises authenticated player voting over the puck AP and candidate admission over BLE. Additional Waveshare player devices and full-table radio capacity have separate qualification.
+
+On build `fe189159d`, proposal 1 ended after Ember declined. Proposal 2 stayed at 1 of 2 after a repeated founder tap, complete loss of the Mac Wi-Fi station, and Ember's authenticated rejoin. A delayed vote for proposal 1 was rejected. Two approvals from Ember yielded one grant at 2 of 2. Mira authenticated after the grant; the on-dial roster still contained Ember. The test restored the Mac's original Wi-Fi address.
