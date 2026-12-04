@@ -316,12 +316,13 @@ static void render() {
         if(hostMenu){
             auto v=partyRadio::view();drawnStage=v.stage;
             textAt(v.stage==partyRadio::Stage::HostRequest?String("Admit ")+v.peer+(v.wantsDM?" as DM?":"?"):String("Hosting ")+party::founderName(s.id),100,270,&lv_font_montserrat_28,paper);
-            if(v.stage==partyRadio::Stage::HostRequest){partyAction.draw(v.wantsDM?"Approve DM":"Approve player",ink,gold);}
+            if(v.stage==partyRadio::Stage::HostVoting){textAt(String(puckHost::approvals())+" of "+puckHost::eligible()+" approved",165,260,&lv_font_montserrat_20,teal);}
+            else if(v.stage==partyRadio::Stage::HostRequest){partyAction.draw(v.wantsDM?"Approve DM":"Approve player",ink,gold);}
             else {
                 textAt(v.stage==partyRadio::Stage::Waiting?"Open to players":v.stage==partyRadio::Stage::HostGrant?"Player approved":"Private table network",156,260,&lv_font_montserrat_20,teal);
                 partyAction.draw("Invite player",ink,gold);
             }
-            hostButton.draw("Stop hosting",paper,ink);returnArc("Back to sheet");return;
+            hostButton.draw(v.stage==partyRadio::Stage::HostRequest?"Decline":"Stop hosting",paper,ink);returnArc("Back to sheet");return;
         }
         if(findingTable){
             using partyRadio::Stage;const auto v=partyRadio::view();drawnStage=v.stage;drawnGuest=guestTable::phase();
@@ -787,7 +788,7 @@ static void gesture(int x, int y, int dx, int dy) {
         uint32_t id=library.records[library.active].id;
         if(hostMenu){
             if(move.returns(x,y)){partyRadio::close();hostMenu=false;page=Page::Sheet;}
-            else if(move.tap && hostButton.contains(x,y)){partyRadio::close();puckHost::stop();hostMenu=false;}
+            else if(move.tap && hostButton.contains(x,y)){if(partyRadio::view().stage==partyRadio::Stage::HostRequest)partyRadio::declineGuest();else {partyRadio::close();puckHost::stop();hostMenu=false;}}
             else if(move.tap && partyAction.contains(x,y)){
                 if(partyRadio::view().stage==partyRadio::Stage::HostRequest)partyRadio::approveGuest();
                 else if(partyRadio::view().stage==partyRadio::Stage::Closed)
@@ -1014,6 +1015,7 @@ static void pollInput() {
 }
 static void status() {
     partyRadio::describe();
+    Serial.printf("VOTE proposal=%u state=%u yes=%u eligible=%u\n",puckHost::proposalId(),puckHost::ballotState(),puckHost::approvals(),puckHost::eligible());
     Serial.printf("TABLE players=%u request=%u save=%u\n",puckHost::players(),puckHost::requestId(),puckHost::savePhase());
     Serial.printf("HOST active=%d stations=%u receipts=%u mode=%d\n",puckHost::active(),puckHost::active()?WiFi.softAPgetStationNum():0,puckHost::receipts(),int(WiFi.getMode()));
     Serial.printf("GUEST phase=%d find=%d handoff=%d\n",int(guestTable::phase()),findingTable,handingOff);
@@ -1130,6 +1132,9 @@ void appBegin() {
 void appLoop() {
     uint32_t character=library.count?library.records[library.active].id:0;
     if(puckHost::active())puckHost::tick();else if(QUESTWHEEL_PARTY_PREVIEW)guestTable::tick(character);
+    partyRadio::pollVotes();
+    static unsigned lastYes;
+    if(lastYes!=puckHost::approvals()){lastYes=puckHost::approvals();if(hostMenu)redraw=true;}
     if(drawnHostSave!=puckHost::savePhase()){drawnHostSave=puckHost::savePhase();redraw=true;}
     if(hostMenu && page==Page::Party && drawnStage!=partyRadio::view().stage)redraw=true;
     if(findingTable){

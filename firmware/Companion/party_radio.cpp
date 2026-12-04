@@ -25,6 +25,7 @@ uint16_t link=nobody;
 uint8_t addressType=BLE_OWN_ADDR_PUBLIC;
 int lastError=0, disconnectReason=0, advertisingReason=0;
 unsigned connections=0;
+uint8_t voteCounts[2]{};
 uint8_t requestId=0;
 char seat[15]{};
 bool searching=false, inviting=false;
@@ -101,6 +102,7 @@ int access(uint16_t conn,uint16_t,ble_gatt_access_ctxt *ctx,void*){
          if(inviting){
              frame[0]=1;frame[1]=uint8_t(state.stage);memcpy(frame+2,puckHost::group(),8);
              if(state.stage==Stage::HostGrant){memcpy(frame+10,puckHost::password(),24);n=34;}
+             else if(state.stage==Stage::HostVoting){memcpy(frame+10,voteCounts,2);n=12;}
              else {n=strlen(state.tableName);memcpy(frame+10,state.tableName,n);n+=10;}
          }else{
          frame[0]=1;frame[1]=uint8_t(state.stage);frame[2]=state.dm;frame[3]=requestId;
@@ -209,13 +211,21 @@ static bool begin(bool dm,const char *identity,uint32_t guest,const char *hosted
 }
 bool invite(const char *player,const char *party){return begin(false,player,0,party);}
 bool approveGuest(){
-    uint32_t id;uint8_t secret[32];uint16_t connection;bool dm;
+    uint32_t id;uint8_t secret[32];uint16_t connection;bool dm;char name[16];
     {Lock lock;if(!inviting || state.stage!=Stage::HostRequest)return false;
-     id=pendingPlayer;connection=link;dm=state.wantsDM;memcpy(secret,pendingSecret,sizeof(secret));}
-    bool ok=dm?puckHost::admitDM(id,secret):puckHost::admit(id,secret);
+     id=pendingPlayer;connection=link;dm=state.wantsDM;strlcpy(name,state.peer,sizeof(name));memcpy(secret,pendingSecret,sizeof(secret));}
+    bool ok=dm?puckHost::proposeDM(id,secret,name):puckHost::admit(id,secret);
     {Lock lock;if(link!=connection || state.stage!=Stage::HostRequest)return false;
-     state.stage=ok?Stage::HostGrant:Stage::Failed;}
+     voteCounts[0]=puckHost::approvals();voteCounts[1]=puckHost::eligible();
+     state.stage=!ok?Stage::Failed:dm && puckHost::ballotState()==1?Stage::HostVoting:Stage::HostGrant;}
     return ok;
+}
+void declineGuest(){Lock lock;if(inviting && state.stage==Stage::HostRequest)state.stage=Stage::Declined;}
+void pollVotes(){
+    Lock lock;if(!inviting || state.stage!=Stage::HostVoting)return;
+    voteCounts[0]=puckHost::approvals();voteCounts[1]=puckHost::eligible();
+    if(puckHost::ballotState()==2)state.stage=Stage::Declined;
+    if(puckHost::ballotState()==3)state.stage=Stage::HostGrant;
 }
 bool open(bool dm,const char *identity){return begin(dm,identity,0);}
 bool find(uint32_t id,const char *identity){return id && begin(false,identity,id);}

@@ -48,9 +48,18 @@ async def enroll(args):
             store(args.ticket,ticket)
         identity=ticket['player'].to_bytes(4,"big")
         await client.write_gatt_char(CHANNEL,bytes([1,49 if getattr(args,"dm",False) else 48])+group+identity+bytes.fromhex(ticket['key'])+args.name.encode('ascii'),response=True)
-        deadline=time.monotonic()+60
+        deadline=time.monotonic()+180
+        last_progress=None
         while time.monotonic()<deadline:
             raw=bytes(await client.read_gatt_char(CHANNEL))
+            if raw[2:10]!=group:raise ValueError("Campaign changed")
+            if raw[:2]==bytes([1,7]):raise PermissionError("DM proposal declined")
+            if raw[:2]==bytes([1,8]):raise RuntimeError("Admission was refused")
+            if raw[:2]==bytes([1,17]) and len(raw)==12:
+                progress=tuple(raw[10:])
+                if progress!=last_progress:
+                    print(f"Waiting for players: {progress[0]} of {progress[1]} approved",flush=True)
+                    last_progress=progress
             if raw[:10]==bytes([1,16])+group and len(raw)==34:
                 ticket.update(ssid="Questwheel-"+group[:4].hex().upper(),password=raw[10:].decode())
                 store(args.ticket,ticket)
@@ -80,6 +89,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--party",default="Lanterns")
     parser.add_argument("--name",default="Ember")
+    parser.add_argument("--dm",action="store_true",help="Request the DM seat, subject to unanimous approval")
     parser.add_argument("--watch",action="store_true",help="Stay at the table and reconnect after the host restarts")
     parser.add_argument("--ticket",required=True,type=Path)
     parser.add_argument("--associate",type=Path,required=True,help="Compiled mac_associate.swift helper")

@@ -15,7 +15,7 @@ LEAVE, REQUEST, FETCH, ACK = range(3, 7)
 PUBLIC = struct.Struct("!B8sI8sIBBbB")  # opcode, table, seat, challenge, request, phase, die, bonus, reserved
 
 
-def exchange(ticket, op, request, trace=None):
+def signed_reply(ticket, op, request):
     challenge = secrets.token_bytes(8)
     group = bytes.fromhex(ticket["group"])
     key = bytes.fromhex(ticket["key"])
@@ -28,8 +28,15 @@ def exchange(ticket, op, request, trace=None):
     if len(packet)!=61 or not hmac.compare_digest(packet[29:],hmac.digest(key,packet[:29],"sha256")):
         raise ValueError("Unauthenticated table reply")
     reply=PUBLIC.unpack(packet[:29])
-    if reply[:5]!=(op|128,group,ticket["player"],challenge,request) or reply[-1]:
+    if reply[:4]!=(op|128,group,ticket["player"],challenge) or (op!=7 and reply[4]!=request):
         raise ValueError("Mismatched table reply")
+    return body,packet[:29]
+
+
+def exchange(ticket, op, request, trace=None):
+    body,packet=signed_reply(ticket,op,request)
+    reply=PUBLIC.unpack(packet)
+    if reply[-1]:raise ValueError("Unsupported public reply")
     if trace is not None:trace.append((body.hex(),packet[:29].hex()))
     return reply[5:8]
 

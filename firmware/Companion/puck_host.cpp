@@ -18,7 +18,7 @@ struct Profile {
 };
 Profile profile{};
 enum SavePhase : uint8_t { None, AwaitRoll, Rolled, Delivered };
-struct Encounter {
+struct LegacyEncounter {
     uint8_t group[8];
     Member dm;
     uint32_t request;
@@ -26,10 +26,18 @@ struct Encounter {
     uint8_t face;
     int8_t bonus;
 };
+enum VoteState : uint8_t { NoVote, Voting, Rejected, Granted };
+struct Encounter : LegacyEncounter {
+    Member candidate;
+    uint32_t proposal;
+    uint8_t voters, yes;
+    VoteState status;
+    char candidateName[16];
+};
 Encounter encounter{};
 bool commit(const Encounter &next){
     Preferences p;
-    if(!p.begin("qw-host",false) || p.putBytes("session1",&next,sizeof(next))!=sizeof(next))return false;
+    if(!p.begin("qw-host",false) || p.putBytes("session2",&next,sizeof(next))!=sizeof(next))return false;
     encounter=next;return true;
 }
 WiFiUDP udp;
@@ -49,8 +57,14 @@ bool read(){
 bool launch(){
     encounter={};
     Preferences store;
-    if(store.begin("qw-host",true) && store.getBytesLength("session1")==sizeof(encounter))
-        store.getBytes("session1",&encounter,sizeof(encounter));
+    if(store.begin("qw-host",true)){
+        if(store.isKey("session2")){
+            if(store.getBytesLength("session2")!=sizeof(encounter) ||
+               store.getBytes("session2",&encounter,sizeof(encounter))!=sizeof(encounter))return false;
+        }else if(store.getBytesLength("session1")==sizeof(LegacyEncounter)){
+            store.getBytes("session1",static_cast<LegacyEncounter*>(&encounter),sizeof(LegacyEncounter));
+        }
+    }
     if(memcmp(encounter.group,profile.group,8))encounter={};
     snprintf(network,sizeof(network),"Questwheel-%02X%02X%02X%02X",profile.group[0],profile.group[1],profile.group[2],profile.group[3]);
     IPAddress ip(192,168,48,1);
@@ -89,10 +103,10 @@ const uint8_t *group(){return profile.group;}
 const char *password(){return profile.password;}
 const char *ssid(){return network;}
 bool admit(uint32_t id,const uint8_t *secret){
-    if(!running || !id || encounter.dm.id)return false;
+    if(!running || !id || encounter.dm.id || encounter.status==Voting || id==profile.founder)return false;
     Profile next=profile;
+    for(const auto &s:next.seats)if(s.id==id)return memcmp(s.secret,secret,32)==0;
     for(auto &s:next.seats){
-        if(s.id==id)return memcmp(s.secret,secret,32)==0;
         if(!s.id){s.id=id;memcpy(s.secret,secret,32);if(!save(next))return false;profile=next;return true;}
     }
     return false;
@@ -103,12 +117,42 @@ unsigned players(){
 }
 unsigned savePhase(){return encounter.phase;}
 uint32_t requestId(){return encounter.request;}
-bool admitDM(uint32_t id,const uint8_t *secret){
-    // This slice supports the founder's unanimous vote at a two-seat table.
-    if(!running || !id || players())return false;
+unsigned ballotState(){return encounter.status;}
+unsigned approvals(){return __builtin_popcount(encounter.yes);}
+unsigned eligible(){return __builtin_popcount(encounter.voters);}
+uint32_t proposalId(){return encounter.proposal;}
+static void grantIfUnanimous(Encounter &next){
+    if(next.status==Voting && next.voters && next.yes==next.voters){
+        next.dm=next.candidate;next.status=Granted;
+        next.request=0;next.phase=None;next.face=0;next.bonus=0;
+    }
+}
+bool proposeDM(uint32_t id,const uint8_t *secret,const char *name){
+    if(!running || !id || id==profile.founder || players()>6)return false;
     if(encounter.dm.id)return encounter.dm.id==id && !memcmp(secret,encounter.dm.secret,32);
-    Encounter next{};memcpy(next.group,profile.group,8);
-    next.dm.id=id;memcpy(next.dm.secret,secret,32);return commit(next);
+    if(encounter.status==Voting)return encounter.candidate.id==id && !memcmp(secret,encounter.candidate.secret,32);
+    if(encounter.proposal==UINT32_MAX)return false;
+    auto next=encounter;
+    next.voters=1;next.yes=1; // The founder explicitly approved on the dial.
+    for(unsigned i=0;i<7;i++){
+        if(profile.seats[i].id==id)return false;
+        if(profile.seats[i].id)next.voters|=1u<<(i+1);
+    }
+    memcpy(next.group,profile.group,8);next.candidate.id=id;
+    memcpy(next.candidate.secret,secret,32);strlcpy(next.candidateName,name,sizeof(next.candidateName));
+    next.status=Voting;++next.proposal;grantIfUnanimous(next);return commit(next);
+}
+static bool guestVote(uint32_t proposal,uint32_t sender,bool yes){
+    if(!proposal || proposal!=encounter.proposal)return false;
+    for(unsigned i=0;i<7;i++)if(profile.seats[i].id==sender){
+        const unsigned bit=1u<<(i+1);
+        if(!(encounter.voters&bit))return false;
+        if(encounter.status!=Voting || (encounter.yes&bit))return true;
+        auto next=encounter;
+        if(yes)next.yes|=bit;else next.status=Rejected;
+        grantIfUnanimous(next);return commit(next);
+    }
+    return false;
 }
 bool recordRoll(uint32_t founder,int face,int bonus){
     if(!running || founder!=profile.founder || encounter.phase!=AwaitRoll ||
@@ -120,7 +164,24 @@ static bool process(uint8_t *p,uint32_t sender){
     if(op==1){p[0]=2;return true;}
     uint32_t request=0;
     for(int i=21;i<25;i++)request=(request<<8)|p[i];
+    if(op>=7 && op<=13){
+        if(op==7){for(int i=0;i<4;i++)p[21+i]=encounter.proposal>>(24-i*8);}
+        else if(!request || request!=encounter.proposal)return false;
+        if((op==8 || op==9) && !guestVote(request,sender,op==8))return false;
+        p[0]=op|128;
+        if(op>=10)memcpy(p+25,encounter.candidateName+4*(op-10),4);
+        else {p[25]=encounter.status;p[26]=approvals();p[27]=eligible();p[28]=0;}
+        return true;
+    }
     if(op==3){ // Authenticated leave by the seat itself.
+        if(sender==encounter.dm.id){
+            if(encounter.phase==AwaitRoll || encounter.phase==Rolled)return false;
+            Encounter empty{};memcpy(empty.group,profile.group,8);empty.proposal=encounter.proposal;
+            if(!commit(empty))return false;p[0]=0x83;return true;
+        }
+        if(encounter.status==Voting){
+            auto cancelled=encounter;cancelled.status=Rejected;if(!commit(cancelled))return false;
+        }
         Profile next=profile;
         for(auto &m:next.seats)if(m.id==sender){
             m={};if(!save(next))return false;profile=next;p[0]=0x83;return true;
