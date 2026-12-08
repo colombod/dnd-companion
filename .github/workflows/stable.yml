@@ -1,0 +1,37 @@
+name: Mirror stable Questwheel OTA
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: stable-feed
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Mirror verified stable release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEST: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repositories/1488674357/releases/latest > source.json
+          tag=$(jq -er '.tag_name | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' source.json)
+          for file in companion.json waveshare-esp32-s3-knob-touch-lcd-1.8.bin "first-usb-${tag#v}.zip"; do
+            jq -er --arg file "$file" '.assets[] | select(.name==$file) | (.digest | ltrimstr("sha256:")) + "  " + .name' source.json >> SHA256SUMS
+          done
+          test "$(wc -l < SHA256SUMS)" -eq 3
+          if [[ "$(gh release view -R "$DEST" --json tagName --jq .tagName)" == "$tag" ]]; then
+            gh api "repos/$DEST/releases/tags/$tag" > mirror.json
+            for file in companion.json waveshare-esp32-s3-knob-touch-lcd-1.8.bin "first-usb-${tag#v}.zip"; do
+              test "$(jq -r --arg f "$file" '.assets[]|select(.name==$f)|.digest' mirror.json)" = "$(jq -er --arg f "$file" '.assets[]|select(.name==$f)|.digest' source.json)"
+            done
+            exit 0
+          fi
+          gh release download "$tag" -R colombod/questwheel -p companion.json -p waveshare-esp32-s3-knob-touch-lcd-1.8.bin -p "first-usb-${tag#v}.zip"
+          sha256sum --check SHA256SUMS
+          test "$(gh api repositories/1488674357/releases/latest --jq .tag_name)" = "$tag"
+          gh release create "$tag" -R "$DEST" --latest --title "Questwheel ${tag#v}" --notes "Stable OTA compatibility files from the Questwheel release." companion.json waveshare-esp32-s3-knob-touch-lcd-1.8.bin "first-usb-${tag#v}.zip"
